@@ -1,0 +1,56 @@
+<section class="machines wide" aria-labelledby="machines">
+  <div class="aside">
+    <h2 id="machines">Two old laptops</h2>
+    <p>I had some old laptops lying around at home, so I put them to use. There's no rack and no server. They're on the home Wi-Fi, like any other laptop, and closing the lid doesn't put them to sleep.</p>
+  </div>
+
+  <svg hidden aria-hidden="true">
+    <symbol id="scale-percent" viewBox="0 0 48 144">
+      <path class="over" d="M20 12h6v12h-6z"/>
+      <path d="{{range ticks 0 100 5}}M20 {{.Y}}h{{if .Long}}10{{else}}6{{end}}{{end}}"/>
+      {{range ticks 0 100 20}}<text x="44" y="{{.Y}}">{{.Number}}</text>{{end}}
+    </symbol>
+    <symbol id="scale-heat" viewBox="0 0 48 144">
+      <path class="over" d="M20 12h6v15h-6z"/>
+      <path d="{{range ticks 20 100 5}}M20 {{.Y}}h{{if .Long}}10{{else}}6{{end}}{{end}}"/>
+      {{range ticks 20 100 20}}<text x="44" y="{{.Y}}">{{.Number}}</text>{{end}}
+    </symbol>
+  </svg>
+
+  {{range .Machines}}
+  <article class="machine" data-machine="{{.Name}}">
+    <div class="metal">
+      <h3><i class="lamp {{.Shape}}" id="{{.Name}}-lamp"></i>{{.Name}}</h3>
+      <dl>
+        <div><dt>Type</dt><dd>{{.Model}}</dd></div>
+        <div><dt>Processor</dt><dd>{{.Processor}}</dd></div>
+        <div><dt>Memory</dt><dd>{{.Memory}}</dd></div>
+        <div><dt>Disk</dt><dd>{{.Disk}}</dd></div>
+        <div><dt>Duty</dt><dd>{{.Duty}}</dd></div>
+      </dl>
+      <div class="hours"><span class="drums" id="{{.Name}}-hours" data-drums="5" role="img"></span><span>hours on its disk</span></div>
+    </div>
+    <div class="meters">
+      <div class="meter" id="{{.Name}}-cpu" role="meter" aria-label="Processor of {{.Name}}" aria-valuemin="0" aria-valuemax="100" data-unit="%"><svg aria-hidden="true"><use href="#scale-percent"/></svg><i></i><b></b><span>CPU</span></div>
+      <div class="meter" id="{{.Name}}-memory" role="meter" aria-label="Memory of {{.Name}}" aria-valuemin="0" aria-valuemax="100" data-unit="%"><svg aria-hidden="true"><use href="#scale-percent"/></svg><i></i><b></b><span>Memory</span></div>
+      <div class="meter" id="{{.Name}}-disk" role="meter" aria-label="Disk of {{.Name}}" aria-valuemin="0" aria-valuemax="100" data-unit="%"><svg aria-hidden="true"><use href="#scale-percent"/></svg><i></i><b></b><span>Disk</span></div>
+      <div class="meter" id="{{.Name}}-temperature" role="meter" aria-label="Temperature of {{.Name}}" aria-valuemin="20" aria-valuemax="100" data-unit="°C"><svg aria-hidden="true"><use href="#scale-heat"/></svg><i></i><b></b><span>Heat</span></div>
+    </div>
+    <p class="now" id="{{.Name}}-now"></p>
+  </article>
+  {{end}}
+
+  <div class="day" id="day">
+    <fieldset class="keys" id="day-keys">
+      <legend>The last 24 hours</legend>
+      <label><input type="radio" name="day" value="cpu" checked><span>CPU</span></label>
+      <label><input type="radio" name="day" value="memory"><span>Memory</span></label>
+      <label><input type="radio" name="day" value="temperature"><span>Heat</span></label>
+    </fieldset>
+    <div class="recorder-frame">
+      <p class="legend" id="day-legend"><time id="day-time"></time>{{range .Machines}}<span class="pen {{.Shape}}">{{.Name}} <b id="day-{{.Name}}"></b></span>{{end}}</p>
+      <div class="curves"><svg id="curves" aria-hidden="true"></svg><input type="range" id="day-cursor" min="0" max="96" value="96" aria-label="Time to read"></div>
+    </div>
+    <details class="numbers"><summary>The same in numbers</summary><table id="day-table"></table></details>
+  </div>
+</section>

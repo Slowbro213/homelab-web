@@ -30,7 +30,7 @@ func Build(from Sources) (hosting.Files, error) {
 	}
 	a := assets{web: from.Web, files: hosting.Files{}}
 	pages, err := template.New("").Funcs(template.FuncMap{
-		"asset": a.file, "style": a.style, "script": a.script, "note": note, "add": func(a, b int) int { return a + b },
+		"asset": a.file, "style": a.style, "script": a.script, "note": note, "ticks": ticks, "add": func(a, b int) int { return a + b },
 	}).ParseFS(from.Web, "pages/*.html")
 	if err != nil {
 		return nil, err
@@ -93,4 +93,19 @@ func (a assets) style(name string) (string, error) {
 func (a assets) script(name string) (string, error) {
 	content, err := bundle.Bundle(a.web, name, a.file)
 	return a.add(strings.TrimSuffix(name, ".ts")+".js", content), err
+}
+
+// Tick is a mark on the scale of a meter.
+type Tick struct {
+	Number int
+	Y      float64
+	Long   bool
+}
+
+// ticks makes a scale of 120 pixels that begins 12 pixels from the top.
+func ticks(from, to, step int) (list []Tick) {
+	for n := from; n <= to; n += step {
+		list = append(list, Tick{n, 132 - 120*float64(n-from)/float64(to-from), n%10 == 0})
+	}
+	return list
 }

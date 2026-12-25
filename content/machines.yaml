@@ -1,0 +1,16 @@
+# The two laptops, as they're described on their plates. Everything that changes comes
+# from keyhole.
+- name: cachyos
+  shape: round
+  model: Lenovo IdeaPad 1 15AMN7
+  processor: AMD Ryzen 3 7320U, 8 threads
+  memory: 13.4 GiB
+  disk: 256 GB, NVMe
+  duty: Decides what runs where, and runs most of it
+- name: tux
+  shape: square
+  model: Dell Latitude E5470
+  processor: Intel Core i5-6200U, 4 threads
+  memory: 7.7 GiB
+  disk: 256 GB, SATA, from 2017
+  duty: Takes its share, and builds all images

@@ -1,6 +1,7 @@
 // Connects every instrument on the panel with keyhole.
 import { Connection, type News } from "./connection.ts";
 import * as happened from "./happened.ts";
+import * as machines from "./machines.ts";
 import * as map from "./map.ts";
 import * as press from "./press.ts";
 import * as recorder from "./recorder.ts";
@@ -14,11 +15,13 @@ function show(news: News) {
   press.show(news);
   happened.show(news);
   map.show(news);
+  machines.show(news);
   strip.tick(news);
 }
 
 const line = new Connection(keyhole, show);
 press.connect(keyhole);
+machines.connect(keyhole);
 document.addEventListener("visibilitychange", () => line.watch(!document.hidden));
 line.watch(!document.hidden);
 setInterval(() => strip.tick(line.news), 1000);

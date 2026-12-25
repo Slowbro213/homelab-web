@@ -15,9 +15,13 @@ import (
 
 // Texts is everything that the page says and that isn't written in its template.
 type Texts struct {
-	Floors [][]Zone // the map, from top to bottom
-	Parts  []Part
+	Floors   [][]Zone // the map, from top to bottom
+	Parts    []Part
+	Machines []Machine
 }
+
+// Machine is what's written on a laptop's plate.
+type Machine struct{ Name, Shape, Model, Processor, Memory, Disk, Duty string }
 
 // Zone is an area of the map.
 type Zone struct {
@@ -45,8 +49,7 @@ type Name struct{ ID, Title string }
 
 func read(from Sources) (Texts, error) {
 	var texts Texts
-	err := texts.readParts(from)
-	return texts, err
+	return texts, errors.Join(texts.readParts(from), load(from.Content, "machines.yaml", &texts.Machines))
 }
 
 // Parts returns the parts without what the network rules say about them.

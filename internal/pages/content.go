@@ -18,10 +18,21 @@ type Texts struct {
 	Floors   [][]Zone // the map, from top to bottom
 	Parts    []Part
 	Machines []Machine
+	Gate     Gate
 }
 
 // Machine is what's written on a laptop's plate.
 type Machine struct{ Name, Shape, Model, Processor, Memory, Disk, Duty string }
+
+// Gate is the manifest that visitors try to get past the guards.
+type Gate struct {
+	Switches []struct{ ID, Title, Why string }
+	Lines    []struct {
+		Text   string `json:"text"`
+		If     string `json:"if"`
+		Unless string `json:"unless"`
+	}
+}
 
 // Zone is an area of the map.
 type Zone struct {
@@ -49,7 +60,7 @@ type Name struct{ ID, Title string }
 
 func read(from Sources) (Texts, error) {
 	var texts Texts
-	return texts, errors.Join(texts.readParts(from), load(from.Content, "machines.yaml", &texts.Machines))
+	return texts, errors.Join(texts.readParts(from), load(from.Content, "machines.yaml", &texts.Machines), texts.Gate.read(from))
 }
 
 // Parts returns the parts without what the network rules say about them.
@@ -95,6 +106,31 @@ func Of(parts []Part, space, name string) string {
 }
 
 var plainID = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+
+func (g *Gate) read(from Sources) error {
+	if err := load(from.Content, "gate.yaml", &g.Switches); err != nil {
+		return err
+	}
+	var file struct {
+		Switches []string `json:"switches"`
+		Lines    any      `json:"lines"`
+	}
+	file.Lines = &g.Lines
+	text, err := fs.ReadFile(from.Protocol, "gate.json")
+	if err == nil {
+		err = json.Unmarshal(text, &file)
+	}
+	if err != nil {
+		return fmt.Errorf("gate.json: %w", err)
+	}
+	// keyhole wants to hear them in this order.
+	if !slices.EqualFunc(g.Switches, file.Switches, func(s struct{ ID, Title, Why string }, id string) bool {
+		return s.ID == id && s.Title != "" && s.Why != ""
+	}) {
+		return fmt.Errorf("content/gate.yaml doesn't have exactly the switches of gate.json: %v", file.Switches)
+	}
+	return nil
+}
 
 func (t *Texts) readParts(from Sources) error {
 	zones, parts, err := Parts(from.Content)

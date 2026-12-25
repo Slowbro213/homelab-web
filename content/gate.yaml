@@ -1,0 +1,19 @@
+# What the six switches at the guards say. protocol/gate.json has what they do.
+- id: memory
+  title: Ask for 64 GiB of memory
+  why: The bigger laptop has 13.4. Whoever takes all of it takes the others down, too.
+- id: root
+  title: Run as root
+  why: If it ever breaks out of its box, it's root on the laptop as well.
+- id: privileged
+  title: Be privileged
+  why: Then there's hardly a box left to break out of.
+- id: disk
+  title: Open the laptop's disk
+  why: Everybody's data is on it.
+- id: network
+  title: Use the laptop's own network
+  why: None of the rules about who may talk to whom would count for it.
+- id: latest
+  title: Take whatever image is the latest
+  why: Tomorrow that's another one, and nobody could say which one ran today.

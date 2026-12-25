@@ -1,0 +1,25 @@
+<section class="gate wide" aria-labelledby="gate">
+  <div class="aside">
+    <h2 id="gate">Get something past the guards</h2>
+    <p>This is a real request to start a program. Every switch makes it worse. It goes to the real Kubernetes on my laptops, but only as a rehearsal, so nothing starts either way.</p>
+    <p>There are 64 ways to set the switches, and the guards let one of them through. <a href="{{note "kubernetes/security"}}">My notes about security</a></p>
+  </div>
+  <form class="group wishes" id="wishes" data-ways="64">
+    <h3 class="title">Your request</h3>
+    <ul>
+      {{range .Gate.Switches}}<li><label class="wish"><input type="checkbox" name="wish" value="{{.ID}}" class="unseen"><span class="bat" aria-hidden="true"></span><span><b>{{.Title}}</b><small>{{.Why}}</small></span></label></li>
+      {{end}}
+    </ul>
+    <button type="submit" class="key big">Show it to the guards</button>
+  </form>
+  <div class="guards">
+    <ol id="windows">
+      <li class="window" data-guard="limits"><b>Limits</b><span></span></li>
+      <li class="window" data-guard="pod-security"><b>Pod Security</b><span></span></li>
+      <li class="window" data-guard="kyverno"><b>Kyverno</b><span></span></li>
+    </ol>
+    <div class="verdict" id="verdict" role="status"><p>The guards haven't seen it yet.</p></div>
+  </div>
+  <pre class="manifest" tabindex="0" aria-label="The request, as Kubernetes gets it">{{range .Gate.Lines}}<span{{with .If}} data-if="{{.}}"{{end}}{{with .Unless}} data-unless="{{.}}"{{end}}>{{.Text}}
+</span>{{end}}</pre>
+</section>

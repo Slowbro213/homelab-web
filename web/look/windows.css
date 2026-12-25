@@ -1,0 +1,17 @@
+/* Windows of dull glass with a lamp behind them, like in the alarm panel of a power
+   station. */
+
+.window {
+  --lit: #f7f1dd;
+  position: relative; display: grid; place-content: center; justify-items: center; gap: 3px; min-height: calc(3 * var(--t)); padding: 8px 10px; text-align: center;
+  color: #1d1a14cc; background: linear-gradient(#b8b09a, #a19983); border: 3px solid #14110e; border-radius: 3px; box-shadow: inset 0 0 14px #0006;
+  font: 400 14px/17px var(--engraved); letter-spacing: .05em; text-transform: uppercase;
+}
+.window b { font-weight: 400; }
+.window span { font-size: 12px; line-height: 14px; letter-spacing: .02em; text-transform: none; }
+.window span:empty { display: none; }
+.window.lit { color: #14110e; background: radial-gradient(#fffdf4, var(--lit) 70%); box-shadow: 0 0 16px color-mix(in srgb, var(--lit), transparent 45%); }
+.window.alarm { --lit: #ff7d68; }
+.window.alarm.lit { background: radial-gradient(#ffc4b5, #ff7d68 75%); }
+.window.caution { --lit: #ffc04a; }
+.window.caution.lit { background: radial-gradient(#ffecc0, #ffc04a 75%); }

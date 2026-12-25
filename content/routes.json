@@ -1,0 +1,191 @@
+{
+  "alarm-clock": {
+    "asks": [
+      "pgadmin"
+    ]
+  },
+  "argocd": {
+    "asks": [
+      "alarm-clock",
+      "gitea",
+      "traefik"
+    ],
+    "online": "internet"
+  },
+  "authentik": {
+    "asks": [
+      "longhorn",
+      "postgres",
+      "prometheus"
+    ]
+  },
+  "certificates": {
+    "online": "internet"
+  },
+  "chess": {
+    "asks": [
+      "alarm-clock",
+      "postgres"
+    ],
+    "online": "internet"
+  },
+  "cloudnativepg": {
+    "asks": [
+      "postgres"
+    ]
+  },
+  "dedup": {
+    "asks": [
+      "alarm-clock",
+      "vault"
+    ],
+    "online": "internet"
+  },
+  "disks": {},
+  "falco": {
+    "asks": [
+      "prometheus"
+    ],
+    "online": "internet"
+  },
+  "ghosts": {},
+  "gitea": {
+    "asks": [
+      "postgres",
+      "traefik"
+    ],
+    "online": "internet"
+  },
+  "glovebox": {},
+  "keda": {
+    "asks": [
+      "dedup"
+    ]
+  },
+  "keyhole": {
+    "asks": [
+      "prometheus"
+    ]
+  },
+  "kubernetes": {},
+  "kyverno": {},
+  "loki": {
+    "asks": [
+      "prometheus",
+      "rustfs"
+    ]
+  },
+  "longhorn": {
+    "online": "cloudflare"
+  },
+  "nats": {},
+  "pgadmin": {
+    "asks": [
+      "postgres"
+    ]
+  },
+  "postgres": {
+    "online": "cloudflare"
+  },
+  "programming-club": {
+    "asks": [
+      "alarm-clock",
+      "postgres",
+      "redis"
+    ],
+    "online": "internet"
+  },
+  "prometheus": {
+    "asks": [
+      "alarm-clock",
+      "argocd",
+      "disks",
+      "falco",
+      "kubernetes",
+      "loki",
+      "nats",
+      "postgres",
+      "redis",
+      "traefik",
+      "vault",
+      "vault-operator",
+      "velero"
+    ],
+    "online": "internet"
+  },
+  "redis": {},
+  "runner": {
+    "asks": [
+      "traefik"
+    ],
+    "online": "internet"
+  },
+  "rustfs": {
+    "asks": [
+      "vault"
+    ]
+  },
+  "tailscale": {
+    "asks": [
+      "alarm-clock",
+      "argocd",
+      "authentik",
+      "gitea",
+      "prometheus",
+      "rustfs",
+      "vault"
+    ],
+    "online": "internet"
+  },
+  "this-page": {},
+  "traefik": {
+    "asks": [
+      "argocd",
+      "authentik",
+      "chess",
+      "dedup",
+      "ghosts",
+      "gitea",
+      "glovebox",
+      "keyhole",
+      "programming-club",
+      "prometheus",
+      "this-page",
+      "website",
+      "whoami",
+      "zot"
+    ]
+  },
+  "tunnel": {
+    "asks": [
+      "traefik"
+    ],
+    "online": "internet"
+  },
+  "vault": {
+    "asks": [
+      "postgres"
+    ],
+    "online": "cloudflare"
+  },
+  "vault-operator": {
+    "asks": [
+      "vault"
+    ]
+  },
+  "velero": {
+    "online": "cloudflare"
+  },
+  "website": {
+    "asks": [
+      "alarm-clock"
+    ]
+  },
+  "whoami": {},
+  "zot": {
+    "asks": [
+      "rustfs",
+      "traefik"
+    ]
+  }
+}

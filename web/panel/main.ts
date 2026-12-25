@@ -1,6 +1,7 @@
 // Connects every instrument on the panel with keyhole.
 import { Connection, type News } from "./connection.ts";
 import * as happened from "./happened.ts";
+import * as map from "./map.ts";
 import * as press from "./press.ts";
 import * as recorder from "./recorder.ts";
 import * as strip from "./strip.ts";
@@ -12,6 +13,7 @@ function show(news: News) {
   recorder.show(news);
   press.show(news);
   happened.show(news);
+  map.show(news);
   strip.tick(news);
 }
 

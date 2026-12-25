@@ -1,0 +1,380 @@
+# What's on the map, in the order in which it's shown.
+#
+# space  the namespace. Keyhole only names those in protocol/parts.txt.
+# pods   how the names of its pods begin, if it shares the namespace with others. The
+#        part without this gets the rest.
+# lamps  how many sockets it has. More pods than that make it grow.
+# column where it stands on a wide screen, from 1 to 5
+# read   a page about it on thanaspapa.com/homelab
+# visit  where anyone can use it
+
+zones:
+  - id: in
+    title: The way in
+    floor: 1
+  - id: visit
+    title: What people visit
+    floor: 1
+  - id: keep
+    title: Where things are kept
+    floor: 1
+  - id: watch
+    title: Who keeps watch
+    floor: 2
+  - id: run
+    title: Who runs the place
+    floor: 2
+
+parts:
+  - id: tunnel
+    title: Tunnel
+    space: cloudflare
+    zone: in
+    column: 1
+    lamps: 2
+    what: Keeps a line open to Cloudflare, from the inside out. Everyone who visits one of my websites comes in through it, and so did you.
+    why: My provider puts many homes behind one address, so a port that I open here can't be reached from outside. With the tunnel, none has to be open.
+    read: kubernetes/networking-and-access
+
+  - id: traefik
+    title: Traefik
+    space: kube-system
+    pods: [traefik, svclb-traefik]
+    zone: in
+    column: 1
+    lamps: 3
+    what: Reads which address a request is for, and hands it to the right app. Nearly everything passes through here.
+    why: One gate means one place with rules. An app that isn't behind it can't be reached at all.
+    read: kubernetes/networking-and-access
+
+  - id: tailscale
+    title: Tailscale
+    space: tailscale
+    zone: in
+    column: 1
+    lamps: 10
+    what: The way in for me. My dashboards can only be reached from my own devices, through a private network.
+    why: One of the lamps looks after the others, and each of those is the door to one dashboard.
+    read: kubernetes/networking-and-access
+
+  - id: authentik
+    title: Authentik
+    space: authentik
+    zone: in
+    column: 1
+    lamps: 2
+    what: Asks who you are. I sign in once, and that's good for most of my dashboards.
+    why: A few dashboards don't have a login at all, so this one puts its own in front of them.
+    read: kubernetes/networking-and-access
+
+  - id: certificates
+    title: cert-manager
+    space: cert-manager
+    zone: in
+    column: 1
+    lamps: 4
+    what: Issues the certificates that programs in here show each other, and renews them in time.
+    why: It once renewed my own authority as well, with a new key, and no laptop could download an image any more. Now that key stays the same for ten years.
+    read: kubernetes/networking-and-access
+
+  - id: website
+    title: thanaspapa.com
+    space: website
+    zone: visit
+    column: 2
+    lamps: 3
+    what: My website, with my notes about this homelab, and a lobby in which all visitors are ghosts.
+    why: After an hour without visitors, it goes to sleep. The next one waits a moment for the first page.
+    read: kubernetes/scaling-to-zero
+    visit: https://thanaspapa.com
+
+  - id: ghosts
+    title: Ghosts
+    space: ghosts
+    zone: visit
+    column: 2
+    lamps: 1
+    what: Lets the visitors in the lobby of my website see each other. It knows where they float, and nothing else about them.
+    visit: https://thanaspapa.com
+
+  - id: this-page
+    title: This page
+    space: homelab-web
+    zone: visit
+    column: 2
+    lamps: 2
+    what: Hands out the page you're looking at. There's one copy on each laptop.
+    why: The page itself is only files. Everything on it that moves comes from Keyhole.
+    visit: https://git.thanaspapa.com/thanas-papa/homelab-web
+
+  - id: keyhole
+    title: Keyhole
+    space: keyhole
+    zone: visit
+    column: 2
+    lamps: 3
+    what: Tells you what you see here. It's three programs. One talks to you, one looks at the cluster, and one does what the red button says.
+    why: The one that you can reach has no keys to anything. There's more about that at the bottom of this page.
+    visit: https://git.thanaspapa.com/thanas-papa/keyhole
+
+  - id: glovebox
+    title: Glovebox
+    space: glovebox
+    zone: visit
+    column: 2
+    lamps: 4
+    what: The lamps at the top of this page. It's the only place in here where a visitor can break something.
+    why: A glovebox in a laboratory has gloves in its side, for touching what you'd rather not touch.
+
+  - id: dedup
+    title: Dedup
+    space: dedup
+    zone: visit
+    column: 3
+    lamps: 11
+    what: Finds the picture that a cropped, flipped or watermarked copy was made from. It's a big project of its own, and brings its own databases.
+    why: The three that sleep need a lot of memory, and only start when there's a photo to compare.
+    read: kubernetes/scaling-to-zero
+    visit: https://dedup.thanaspapa.com
+
+  - id: chess
+    title: Chess Review
+    space: chess
+    zone: visit
+    column: 3
+    lamps: 3
+    what: Goes through my chess games with Stockfish and explains, in plain words, where it all went wrong.
+    why: It sleeps when nobody's looking. A small proxy stays awake for it and holds the first visitor for a moment.
+    read: kubernetes/building-and-releasing-applications
+    visit: https://chess.thanaspapa.com
+
+  - id: programming-club
+    title: Programming Club
+    space: programmingclub
+    zone: visit
+    column: 3
+    lamps: 7
+    what: The website of my university's programming club, with events, and with challenges that run the code you submit.
+    visit: https://pclub.thanaspapa.com
+
+  - id: gitea
+    title: Gitea
+    space: gitea
+    zone: visit
+    column: 3
+    lamps: 3
+    what: Holds the code of my projects. Anyone can read what's public.
+    why: Two of the lamps are a small proxy in front of it. It lets visitors read, and nobody log in or push.
+    read: kubernetes/building-and-releasing-applications
+    visit: https://git.thanaspapa.com
+
+  - id: whoami
+    title: whoami
+    space: apps
+    zone: visit
+    column: 3
+    lamps: 1
+    what: Answers every request with what was in it. It was the first thing that ever ran here, to see whether anything works at all.
+    read: kubernetes/networking-and-access
+
+  - id: postgres
+    title: PostgreSQL
+    space: databases
+    zone: keep
+    column: 4
+    lamps: 3
+    what: The database of Gitea, Authentik, Chess Review and the Programming Club. One copy writes, and two follow it.
+    why: If the laptop with the writing copy is lost, another copy could take over, but only if the laptop with the control plane is still there. With two laptops, that's as good as it gets. Every change also goes to a storage outside my home.
+    read: kubernetes/data-services
+
+  - id: redis
+    title: Redis
+    space: redis
+    zone: keep
+    column: 4
+    lamps: 1
+    what: Keeps things in memory that only matter for a while, like who's logged in to the Programming Club.
+    read: kubernetes/data-services
+
+  - id: nats
+    title: NATS
+    space: nats
+    zone: keep
+    column: 4
+    lamps: 1
+    what: Passes messages between apps. At the moment, none of mine has anything to say, so its rules don't let any of them in.
+    read: kubernetes/data-services
+
+  - id: rustfs
+    title: RustFS
+    space: rustfs
+    zone: keep
+    column: 4
+    lamps: 1
+    what: Stores whole files. Every log and every image that I've built ends up here.
+    why: I used MinIO before, until its images disappeared from the internet. Both speak the same language, so I only had to copy the files.
+    read: kubernetes/data-services
+
+  - id: zot
+    title: Zot
+    space: registry
+    zone: keep
+    column: 4
+    lamps: 1
+    what: My own registry for images. When one of my apps starts, this is where it's downloaded from.
+    read: kubernetes/building-and-releasing-applications
+
+  - id: longhorn
+    title: Longhorn
+    space: longhorn-system
+    zone: keep
+    column: 5
+    lamps: 22
+    what: Turns the free space on both SSDs into disks for whatever needs one. That takes more programs than anything else in here.
+    why: Only the disks of Vault and RustFS exist twice. When all of them did, every hiccup of the Wi-Fi made tux copy everything again, and that wears out an old SSD.
+    read: kubernetes/persistent-volumes
+
+  - id: vault
+    title: Vault
+    space: vault
+    zone: keep
+    column: 5
+    lamps: 1
+    what: Keeps passwords and keys, and only hands them out to those who may have them. It also changes some of them by itself, like Gitea's database password every Monday.
+    why: It starts locked. The key comes from a small program at Cloudflare that pretends to be a service of Amazon's, and that saves me a dollar a month.
+    read: kubernetes/secrets-management
+
+  - id: velero
+    title: Velero
+    space: velero
+    zone: keep
+    column: 5
+    lamps: 1
+    what: Sends a backup of the cluster to a storage outside my home every Sunday. Databases and Vault have their own, and theirs go out more often.
+    why: I've tried the way back, in a virtual machine that was cut off from everything. Vault was there again after 95 seconds, and all 373 tables of the databases after 53.
+    read: kubernetes/persistent-volumes
+
+  - id: prometheus
+    title: Prometheus
+    space: monitoring
+    zone: watch
+    column: 1
+    lamps: 10
+    what: Asks everything in here for its numbers once a minute, and writes to me when something's wrong.
+    why: A second, tiny one runs on the other laptop. When I switched off tux for the first time, nobody told me, because the one who should have was on tux.
+    read: kubernetes/monitoring-and-logging
+
+  - id: falco
+    title: Falco
+    space: falco
+    zone: watch
+    column: 1
+    lamps: 2
+    what: Watches what programs ask of the kernel, and raises an alarm when one does something that it shouldn't.
+    why: You can't see its lamps. Whether the guard is awake is the one thing in here that strangers don't need to know.
+    read: kubernetes/security
+
+  - id: disks
+    title: smartctl
+    space: smartctl-exporter
+    zone: watch
+    column: 1
+    lamps: 2
+    what: Asks both SSDs how they feel, meaning how old, how worn and how warm they are.
+    read: nixos/hosts
+
+  - id: loki
+    title: Loki
+    space: logging
+    zone: watch
+    column: 2
+    lamps: 6
+    what: Keeps for a week what every program writes into its log, so I can also ask those that aren't there any more.
+    why: For seven months, I had forgotten one line in its settings, and it never deleted anything.
+    read: kubernetes/monitoring-and-logging
+
+  - id: kyverno
+    title: Kyverno
+    space: kyverno
+    zone: watch
+    column: 2
+    lamps: 3
+    what: Reads everything that's about to run in here, and refuses what breaks the rules. You can try to get past it further down.
+    read: kubernetes/security
+
+  - id: argocd
+    title: Argo CD
+    space: argocd
+    zone: run
+    column: 3
+    lamps: 9
+    what: Compares the cluster with my Git repository, and makes the cluster match. I don't install anything by hand.
+    why: Its dashboard sleeps most of the time. The part that watches Git never does.
+    read: kubernetes/gitops
+
+  - id: alarm-clock
+    title: Sablier
+    space: pgadmin
+    pods: [pgadmin-wake]
+    zone: run
+    column: 3
+    lamps: 1
+    what: The alarm clock. It wakes apps when somebody visits them, and puts them to bed when nobody has for a while.
+    read: kubernetes/scaling-to-zero
+
+  - id: keda
+    title: KEDA
+    space: keda
+    zone: run
+    column: 3
+    lamps: 2
+    what: Looks into Dedup's queue every five seconds, and starts the program that compares photos when there's one waiting.
+    read: kubernetes/scaling-to-zero
+
+  - id: cloudnativepg
+    title: CloudNativePG
+    space: cnpg-system
+    zone: run
+    column: 4
+    lamps: 2
+    what: Looks after PostgreSQL. It starts the copies, decides which one writes, and sends the backups away.
+    read: kubernetes/data-services
+
+  - id: kubernetes
+    title: Kubernetes
+    space: kube-system
+    zone: run
+    column: 4
+    lamps: 5
+    what: What k3s brings along. One of these knows the name of everything in here, and another one counts how much memory it needs.
+    why: Everybody may ask it for names, so those lines aren't drawn. They'd be all over the wall.
+    read: nixos/kubernetes-setup
+
+  - id: vault-operator
+    title: Vault operator
+    space: vault-secrets-operator
+    zone: run
+    column: 4
+    lamps: 1
+    what: Carries secrets from Vault to the apps that need them, and restarts an app when its password has changed.
+    why: It once logged in twice within a tenth of a second and kept the wrong one of the two. More about that in the log book.
+    read: kubernetes/secrets-management
+
+  - id: runner
+    title: Runner
+    space: gitea-runners
+    zone: run
+    column: 5
+    lamps: 1
+    what: Builds my apps whenever I push code, and refuses to release one with a known hole in it.
+    why: It doesn't have a key to the cluster. All it can do is write into Git which version should run.
+    read: kubernetes/building-and-releasing-applications
+
+  - id: pgadmin
+    title: pgAdmin
+    space: pgadmin
+    zone: run
+    column: 5
+    lamps: 1
+    what: A dashboard for looking into the databases. It was the first app that I taught to sleep.
+    read: kubernetes/scaling-to-zero

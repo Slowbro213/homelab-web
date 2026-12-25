@@ -14,7 +14,9 @@ func files(pairs ...string) fstest.MapFS {
 	return fsys
 }
 
-func online(name string) (string, error) { return "/assets/" + name[strings.LastIndex(name, "/")+1:], nil }
+func online(name string) (string, error) {
+	return "/assets/" + name[strings.LastIndex(name, "/")+1:], nil
+}
 
 func TestScripts(t *testing.T) {
 	got, err := Bundle(files(

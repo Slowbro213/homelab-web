@@ -36,7 +36,7 @@ Everything that runs, as JSON. Times are in Unix seconds, and `null` means that 
 | `v` | The version, 2, as in all answers below. |
 | `now`, `age` | What time it is here, and how many seconds ago somebody looked. |
 | `machines` | Both of them, in the same order as in `/status`. `cpu`, `memory`, `disk` and `battery` are in percent, `temperature` in °C, `in` and `out` in bytes a second. `boot` is when it was started, and `diskHours` how long its disk has been on in all its life. |
-| `parts` | The namespaces that visitors may know, by name. `asleep` are the apps in it that are switched off until somebody needs them. About a part that is `sealed` there's nothing else to know. |
+| `parts` | The namespaces that visitors may know, by name. All of them are in `parts.txt`. `asleep` are the apps in it that are switched off until somebody needs them. About a part that is `sealed` there's nothing else to know. |
 | `parts[].pods` | `on` is a machine or empty, `state` is `on`, `starting` or `stopping`. `cpu` is in thousandths of a core, `memory` in MiB. |
 | `others` | How many more pods there are that visitors don't get to see. |
 | `facts` | About Argo CD (`apps`, `synced`, and its last `changes`), the last good `backup`, Vault's own (`vault`), the database cluster (`postgres`), and the number of `volumes` and network `rules`. |

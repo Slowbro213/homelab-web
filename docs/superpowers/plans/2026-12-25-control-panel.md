@@ -50,19 +50,19 @@ type Machine = { name: string; role: "control-plane" | "worker"; up: boolean | n
 type Part = { name: string; pods: Pod[]; asleep: string[]; sealed?: true };         // a namespace; others = pods of hidden ones
 type Pod = { name: string; on: string; state: "on" | "starting" | "stopping"; restarts: number; since: number | null; cpu: number | null; memory: number | null };
 type Facts = { apps: number | null; synced: number | null; changes: Change[]; backup: number | null; vault: number | null;
-  postgres: { copies: number; primary: string | null; behind: number | null } | null; volumes: number | null; rules: number | null };
-type Change = { app: string; at: number; commit: string; public: boolean };          // public: a commit of the repo on GitHub
+  postgres: { copies: number; primary: string; behind: number | null } | null; volumes: number | null; rules: number | null };
+type Change = { app: string; at: number; commit?: string; repo?: string };           // both only if anyone can look it up
 type Day = { v: 2; start: number; step: number; machines: { name: string; cpu: (number | null)[]; memory: (number | null)[]; temperature: (number | null)[] }[] };
 type Box = { v: 2; glove: boolean; wanted: number; version: string; lamps: Lamp[]; run: Run | null; wait: number; waits: Record<string, number> };
-type Lamp = { id: string; on: string | null; state: "waiting" | "starting" | "on" | "stopping"; version: string };
+type Lamp = { id: string; on: string; state: "waiting" | "starting" | "on" | "stopping"; version: string };
 type Run = { id: number; what: string; ms: number; done: boolean; steps: Step[] };   // the running one, or else the last one
 type Step = { ms: number; what: StepName; lamp?: string; on?: string };
 type StepName = "asked" | "changed" | "deleted" | "made" | "placed" | "started" | "ready" | "gone" | "reverted" | "helped" | "failed";
-type Verdict = { v: 2; ms: number; result: "passed" | "stopped" | "unclear"; by: "limits" | "pod-security" | "kyverno" | null; reasons: { rule: string; text: string }[] };
+type Verdict = { v: 2; ms: number; result: "passed" | "stopped" | "unclear"; by: "limits" | "pod-security" | "kyverno" | ""; reasons: { rule: string; text: string }[] };
 ```
 
 Times are Unix seconds. CPU of a pod is in thousandths of a core, memory in MiB. A machine's are in percent. `null` is
-"nobody knows".
+"nobody knows", and an empty name of a machine is "none yet".
 
 ### A lamp
 
@@ -95,19 +95,19 @@ Times are Unix seconds. CPU of a pod is in thousandths of a core, memory in MiB.
 | `internal/web/{panel,live,box}.go` | The new answers |
 | `internal/madeup/` | A made-up homelab that acts like the real one |
 
-- [ ] **A1: What may be told.** `panel` with its types, `Parse(text, machines) (Panel, error)`, `Names.Public(ns)`, `Hidden(namespaces) Words`, `Words.In(name) bool`.
+- [x] **A1: What may be told.** `panel` with its types, `Parse(text, machines) (Panel, error)`, `Names.Public(ns)`, `Hidden(namespaces) Words`, `Words.In(name) bool`.
   Tests: a good panel passes; an unknown part, an unknown machine, a name with a capital, a slash or 64 letters, a negative number, 500 pods, or an unknown field is refused. Hidden words: from `[website, cloudflare, acme-shop, cloudflare-pal]` come `acme`, `shop`, `pal` and not `cloudflare`.
-- [ ] **A2: The box and the gate.** `box.Parse`, `box.Experiments`, `gate.Parse("root,latest") (Choice, error)`, `Choice.YAML() string`.
+- [x] **A2: The box and the gate.** `box.Parse`, `box.Experiments`, `gate.Parse("root,latest") (Choice, error)`, `Choice.YAML() string`.
   Tests: 64 choices give 64 different manifests that all parse; wrong order, doubles and unknown names are refused.
-- [ ] **A3: Keyhole answers.** Panel, day, stream, wishes, verdicts, limits.
+- [x] **A3: Keyhole answers.** Panel, day, stream, wishes, verdicts, limits.
   Tests: old tests unchanged; a second run gets 409 while one is on; the stream sends the state at once and on every change; more than 6 streams of one address get 429; a wish that glove never fetches ends in 503; nothing but known names gets through.
-- [ ] **A4: Lookout sees more.** `survey.Metrics(r, wanted, func(name, labels, value))`, `survey.Look`, `survey.Day`.
+- [x] **A4: Lookout sees more.** `survey.Metrics(r, wanted, func(name, labels, value))`, `survey.Look`, `survey.Day`.
   Tests on recorded answers: pods land on the right machine and in the right part; hidden ones are only counted; finished jobs are left out; missing sources leave `null`.
-- [ ] **A5: Glove.** `kube.Client`, `glove.Run(ctx)`.
+- [x] **A5: Glove.** `kube.Client`, `glove.Run(ctx)`.
   Tests against a small fake API: each experiment's requests and steps, a restart in the middle of a run, refusals of all guards, addresses in an error text.
-- [ ] **A6: The lamp.** Tests: it isn't ready in its first moment, goes on answering for 3 s after SIGTERM, never gets ready when broken.
-- [ ] **A7: Pretend.** The same page against a made-up homelab: `go run ./cmd/pretend`.
-- [ ] **A8: Manifests and words.** `deploy/k8s` (glove), `deploy/glovebox` (lamps), `protocol/`, README, Dockerfile.
+- [x] **A6: The lamp.** Tests: it isn't ready in its first moment, goes on answering for 3 s after SIGTERM, never gets ready when broken.
+- [x] **A7: Pretend.** The same page against a made-up homelab: `go run ./cmd/pretend`.
+- [x] **A8: Manifests and words.** `deploy/k8s` (glove), `deploy/glovebox` (lamps), `protocol/`, README, Dockerfile.
 
 Check: `go vet ./... && go test -race ./...`
 

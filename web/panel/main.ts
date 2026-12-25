@@ -1,5 +1,6 @@
 // Connects every instrument on the panel with keyhole.
 import { Connection, type News } from "./connection.ts";
+import * as asleep from "./asleep.ts";
 import * as gate from "./gate.ts";
 import * as happened from "./happened.ts";
 import * as machines from "./machines.ts";
@@ -19,6 +20,7 @@ function show(news: News) {
   map.show(news);
   machines.show(news);
   gate.show(news);
+  asleep.show(news);
   strip.tick(news);
 }
 

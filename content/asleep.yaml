@@ -1,0 +1,50 @@
+# What's switched off until somebody needs it. `name` is the Deployment or StatefulSet
+# in its namespace, and `visit` is where visitors can wake it.
+- title: thanaspapa.com
+  space: website
+  name: website
+  copies: 2
+  rule: Sleeps after an hour without a visitor.
+  visit: https://thanaspapa.com/
+- title: Chess Review
+  space: chess
+  name: chess
+  copies: 2
+  rule: Sleeps after 30 minutes without a visitor.
+  visit: https://chess.thanaspapa.com/
+- title: Programming Club
+  space: programmingclub
+  name: programmingclub-web
+  copies: 1
+  rule: Sleeps after 30 minutes without a visitor.
+  visit: https://pclub.thanaspapa.com/
+- title: Dedup's worker
+  space: dedup
+  name: pipeline
+  copies: 1
+  rule: A photo in its queue wakes it. It sleeps 5 minutes after the last one.
+- title: Neo4j
+  space: dedup
+  name: neo4j
+  copies: 1
+  rule: The worker wakes it first, because it can't work without it.
+- title: Dedup's graph
+  space: dedup
+  name: graph
+  copies: 1
+  rule: Wakes when somebody looks through their photos, or when the worker does.
+- title: Grafana
+  space: monitoring
+  name: monitoring-grafana
+  copies: 1
+  rule: Only I can wake it. Prometheus goes on measuring without it.
+- title: Argo CD's dashboard
+  space: argocd
+  name: argocd-server
+  copies: 1
+  rule: Only I can wake it. The part that watches Git never sleeps.
+- title: pgAdmin
+  space: pgadmin
+  name: pgadmin
+  copies: 1
+  rule: Only I can wake it. It was the first one that learned to sleep.

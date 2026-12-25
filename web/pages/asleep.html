@@ -1,0 +1,18 @@
+<section class="asleep wide" aria-labelledby="asleep">
+  <div class="aside">
+    <h2 id="asleep">Asleep</h2>
+    <p>Memory is the first thing I run out of on my laptops. So most apps are switched off until somebody wants something from them. A small program takes that first request, starts the app, and lets the request go on once the app is there.</p>
+    <p>It can't tell a person from a bot, though. A bot that comes by often enough keeps an app up all day. <a href="{{note "kubernetes/scaling-to-zero"}}">How that works</a></p>
+    <p id="naps-count"></p>
+  </div>
+  <ul class="naps" id="naps">
+    {{range .Asleep}}<li class="nap{{if .Visit}} public{{end}}" data-space="{{.Space}}" data-name="{{.Name}}" data-copies="{{.Copies}}"{{with .Visit}} data-visit="{{.}}"{{end}}>
+      <h3>{{.Title}}</h3>
+      <span class="glass" aria-hidden="true">{{range $i := .Copies}}<i class="lamp round"></i>{{end}}</span>
+      <p class="state"></p>
+      <p class="rule">{{.Rule}}</p>
+      {{with .Visit}}<p class="act"><button type="button" class="key" hidden>Wake it up</button> <a href="{{.}}">Go there</a></p>{{end}}
+    </li>
+    {{end}}
+  </ul>
+</section>

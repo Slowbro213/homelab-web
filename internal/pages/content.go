@@ -19,10 +19,18 @@ type Texts struct {
 	Parts    []Part
 	Machines []Machine
 	Gate     Gate
+	Asleep   []Sleeper
 }
 
 // Machine is what's written on a laptop's plate.
 type Machine struct{ Name, Shape, Model, Processor, Memory, Disk, Duty string }
+
+// Sleeper is something that's switched off until it's needed.
+type Sleeper struct {
+	Title, Space, Name string
+	Copies             int
+	Rule, Visit        string
+}
 
 // Gate is the manifest that visitors try to get past the guards.
 type Gate struct {
@@ -60,7 +68,7 @@ type Name struct{ ID, Title string }
 
 func read(from Sources) (Texts, error) {
 	var texts Texts
-	return texts, errors.Join(texts.readParts(from), load(from.Content, "machines.yaml", &texts.Machines), texts.Gate.read(from))
+	return texts, errors.Join(texts.readParts(from), load(from.Content, "machines.yaml", &texts.Machines), load(from.Content, "asleep.yaml", &texts.Asleep), texts.Gate.read(from))
 }
 
 // Parts returns the parts without what the network rules say about them.

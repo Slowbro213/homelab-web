@@ -28,7 +28,7 @@ export function share(spots: Spot[], parts: Part[]): Map<string, Share> {
 
 // The letters that Kubernetes makes names with. It leaves out those that could make words.
 const chance = "[bcdf-hj-np-tv-xz2456789]";
-const endings = [new RegExp(`-${chance}{6,10}-${chance}{5}$`), new RegExp(`-${chance}{5}$`), /-\d+$/];
+const endings = [new RegExp(`-(${chance}{6,10}|[0-9a-f]{8})-${chance}{5}$`), new RegExp(`-${chance}{5}$`), /-\d+$/];
 
 /** The name of a pod without what makes it different from its copies. */
 export function workload(name: string): string {

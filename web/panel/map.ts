@@ -1,6 +1,7 @@
 // The wall with everything that runs: its lamps, the plates that say what a part is,
 // and the lines to whatever it may talk to.
 import { isOld, type News } from "./connection.ts";
+import { roll } from "./drums.ts";
 import { get, lampClass, make, say } from "./dom.ts";
 import { rows, share, size, span, type Share, type Spot } from "./pods.ts";
 import { draw, Wall, type Block, type Way } from "./router.ts";
@@ -36,9 +37,14 @@ export function show(news: News) {
   }
   const pods = news.panel!.parts.flatMap((p) => p.pods).filter((p) => p.state !== "stopping");
   const on = (name: string) => pods.filter((p) => p.on === name).length;
-  const asleep = news.panel!.parts.reduce((n, p) => n + p.asleep.length, 0);
-  say(count, `${pods.length} pods are on right now, which are programs, or a few that belong together. The ${on("cachyos")} round lamps are on cachyos, and the ${on("tux")} square ones on tux. ` +
-    `${many(asleep, "app is", "apps are")} asleep until somebody needs ${asleep === 1 ? "it" : "them"}, and ${many(news.panel!.others, "more pod belongs", "more pods belong")} to projects that I don't show here.`);
+  const asleep = news.panel!.parts.reduce((n, p) => n + p.asleep.length, 0), { others, facts, now: time } = news.panel!;
+  say(count, `${pods.length} lamps are on. Each one is a pod, which is a program, or a few that belong together. The ${on("cachyos")} round ones run on cachyos, and the ${on("tux")} square ones on tux. ` +
+    `${many(asleep, "app is", "apps are")} asleep until somebody needs ${asleep === 1 ? "it" : "them"}.${others ? ` ${many(others, "more pod belongs", "more pods belong")} to projects that I don't show here.` : ""}`);
+  const tally: Record<string, number | null> = {
+    pods: pods.length + others, apps: facts.apps, synced: facts.synced, rules: facts.rules, volumes: facts.volumes,
+    backup: facts.backup === null ? null : Math.max(0, (time - facts.backup) / 3600),
+  };
+  for (const [name, number] of Object.entries(tally)) roll(get(`tally-${name}`), number);
 }
 
 function light({ now, lamps, link, title }: Place) {
@@ -61,9 +67,9 @@ function tell({ now, pods_ }: Place) {
   const list = rows(now?.pods ?? []).map((row) => {
     const lamps = make("span", "lamps", ...row.pods.map((p) => make("i", lampClass(p.on, p.state))));
     const age = row.since === null ? "" : `for ${span(time - row.since)}`;
-    return make("li", "", make("b", "", row.name), make("span", "size", [age, size(row.memory)].filter(Boolean).join(", ")), lamps);
+    return make("li", "", lamps, make("b", "", row.name), make("span", "size", [age, size(row.memory)].filter(Boolean).join(", ")));
   });
-  for (const name of now?.asleep ?? []) list.push(make("li", "", make("b", "", name), make("span", "size", "asleep"), make("span", "lamps", make("i", "lamp round"))));
+  for (const name of now?.asleep ?? []) list.push(make("li", "", make("span", "lamps", make("i", "lamp round")), make("b", "", name), make("span", "size", "asleep")));
   pods_.replaceChildren(...list);
 }
 

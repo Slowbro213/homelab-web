@@ -9,7 +9,7 @@ test("names lose what's random in them, and nothing else", () => {
   for (const [name, want] of [
     ["http-wake-78fc5c7584-2cjx4", "http-wake"], ["alloy-logs-747pp", "alloy-logs"], ["postgres-ha-4", "postgres-ha"], ["vault-0", "vault"],
     ["gitea-public-readonly-proxy-7747477cdc-9mldf", "gitea-public-readonly-proxy"], ["programmingclub-readonly-proxy-69b64cdfb9-hbv4q", "programmingclub-readonly-proxy"],
-    ["csi-attacher-68b5c56c9f-gwchh", "csi-attacher"], ["ts-argocd-tailscale-xmxjv-0", "ts-argocd-tailscale-xmxjv"], ["gitea", "gitea"], ["argocd-image-updater-controller-f46c58466-m7tms", "argocd-image-updater-controller"],
+    ["csi-attacher-68b5c56c9f-gwchh", "csi-attacher"], ["ts-argocd-tailscale-xmxjv-0", "ts-argocd-tailscale-xmxjv"], ["gitea", "gitea"], ["svclb-traefik-78a70c95-dq7p8", "svclb-traefik"], ["argocd-image-updater-controller-f46c58466-m7tms", "argocd-image-updater-controller"],
   ] as const) assert.equal(workload(name), want);
 });
 

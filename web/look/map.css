@@ -22,7 +22,6 @@
   .columns { display: flex; }
   .columns ul { display: grid; gap: var(--t); align-content: start; }
   .map { grid-template-columns: calc(38 * var(--t)) 1fr; }
-  .map .aside { grid-column: 1 / -1; }
 }
 
 .part a {
@@ -75,11 +74,11 @@
 .ways dt { font: 400 13px/20px var(--engraved); letter-spacing: .06em; text-transform: uppercase; color: var(--plate-soft); }
 .pods { display: grid; gap: 4px; }
 .pods:empty { display: none; }
-.pods li { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding-block: 5px; border-top: 1px solid var(--plate-edge); }
+.pods li { display: grid; grid-template-columns: auto 1fr auto; gap: 0 8px; padding-block: 5px; border-top: 1px solid var(--plate-edge); }
 .pods b { font: 400 13px/18px var(--mono); overflow-wrap: anywhere; }
 .pods .size { font-size: 13px; line-height: 18px; text-align: right; white-space: nowrap; }
-.pods .lamps { grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, 20px); margin-left: -3px; }
-.pods .lamp { margin: 3px; }
+.pods .lamps { display: flex; flex-wrap: wrap; align-content: start; max-width: 60px; margin-left: -3px; }
+.pods .lamp { margin: 2px 3px; }
 .more { display: flex; gap: 6px 20px; flex-wrap: wrap; }
 
 /* With JavaScript, only the chosen part's plate is there. Without it, all of them are. */
@@ -94,3 +93,9 @@
 }
 .close { display: none; }
 @media (max-width: 1199px) { .close { display: block; position: absolute; top: 12px; right: 12px; padding: 4px 12px; border: 1px solid var(--plate-soft); border-radius: 4px; background: none; cursor: pointer; font: 400 14px/20px var(--engraved); } .about-part { position: relative; } }
+
+/* Numbers about all of it. */
+.tally { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; align-self: start; padding: 20px; border-radius: 6px; background: var(--bakelite); color: var(--ivory); box-shadow: inset 0 0 0 1px var(--bakelite-edge), 0 2px 5px var(--shade); }
+.tally div { display: grid; gap: 6px; align-content: start; }
+.tally dt { order: 1; font: 400 14px/18px var(--engraved); letter-spacing: .02em; }
+@media (min-width: 480px) and (max-width: 1199px) { .tally { grid-template-columns: repeat(3, 1fr); } }

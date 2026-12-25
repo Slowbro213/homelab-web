@@ -1,0 +1,21 @@
+<section class="way wide" aria-labelledby="way">
+  <div class="aside">
+    <h2 id="way">How you got here</h2>
+    <p>Nobody can call my laptops. No port is open on the router, and my provider shares one address between many homes. So the laptops call out, and your request comes in on that line.</p>
+  </div>
+  <div class="route" id="route">
+    <i id="pulse" aria-hidden="true"></i>
+    <ol id="stations">
+      <li><i class="lamp round on"></i><h3>You</h3><p>Your browser asks for this address, and gets one that belongs to Cloudflare. My own address isn't in there.</p></li>
+      <li><i class="lamp round"></i><h3>Cloudflare <b id="colo"></b></h3><p>The building nearest to you takes the request. Nobody but Cloudflare knows the way to my home.</p></li>
+      <li><i class="lamp round"></i><h3>The tunnel</h3><p>Two copies of a small program at home keep a line open to Cloudflare. They made the call, so nothing has to listen for one.</p></li>
+      <li><i class="lamp round"></i><h3>Traefik</h3><p>It reads which address the request is for, and hands it to a program that may get it. Everything else ends here.</p></li>
+      <li><i class="lamp round" id="answered-lamp"></i><h3>A lamp <b id="answered"></b></h3><p>One of the copies answers with its own name. That's all it can do.</p></li>
+    </ol>
+  </div>
+  <div class="took">
+    <div class="ruler" id="ruler" hidden><span id="ruler-near"></span><span id="ruler-far"></span></div>
+    <p id="took" role="status">Your browser can measure this. It needs JavaScript for that.</p>
+    <button type="button" class="key" id="ask-again">Ask again</button>
+  </div>
+</section>

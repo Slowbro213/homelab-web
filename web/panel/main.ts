@@ -6,6 +6,7 @@ import * as map from "./map.ts";
 import * as press from "./press.ts";
 import * as recorder from "./recorder.ts";
 import * as strip from "./strip.ts";
+import * as way from "./way.ts";
 
 const keyhole = document.documentElement.dataset.keyhole ?? "";
 document.documentElement.classList.add("on");
@@ -22,6 +23,7 @@ function show(news: News) {
 const line = new Connection(keyhole, show);
 press.connect(keyhole);
 machines.connect(keyhole);
+way.begin();
 document.addEventListener("visibilitychange", () => line.watch(!document.hidden));
 line.watch(!document.hidden);
 setInterval(() => strip.tick(line.news), 1000);

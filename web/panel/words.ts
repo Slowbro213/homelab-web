@@ -1,0 +1,127 @@
+// The sentences on the first instrument.
+import type { News } from "./connection.ts";
+import type { Experiment, Run, StepName } from "./protocol.ts";
+import type { Count } from "./tape.ts";
+
+export const names: Record<Experiment, string> = {
+  one: "One lamp", all: "All lamps", new: "New version", bad: "Broken version", drift: "Behind Git's back",
+};
+
+export const plans: Record<Experiment, string> = {
+  one: "One of the three programs gets deleted. It has five seconds to finish what it's doing.",
+  all: "All three get killed at the same moment, without a warning. Nobody can answer you until new ones are up.",
+  new: "The three get replaced by a new version, one after the other. My real projects are released the same way.",
+  bad: "A new version that never gets ready. After 12 seconds, it's taken back.",
+  drift: "Five lamps instead of three, changed in the cluster and not in Git. Argo CD won't like that.",
+};
+
+export function seconds(ms: number): string {
+  const s = ms / 1000;
+  return `${s < 10 ? s.toFixed(1) : Math.round(s)} seconds`;
+}
+
+export function many(n: number, one: string, more = `${one}s`): string {
+  return `${n} ${n === 1 ? one : more}`;
+}
+
+export function list(all: string[]): string {
+  return all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)}`;
+}
+
+const date = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "Europe/Tirane" });
+
+/** How long ago something was, as roughly as people say it. */
+export function ago(now: number, then: number): string {
+  const minutes = Math.round((now - then) / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${many(minutes, "minute")} ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${many(hours, "hour")} ago`;
+  const days = Math.round(hours / 24);
+  return days < 14 ? `${many(days, "day")} ago` : `on ${date.format(then)}`;
+}
+
+export type Button = { can: boolean; title: string; text: string };
+
+/** What the button says for an experiment. `mine` is the visitor's own run. */
+export function button(news: News, what: Experiment, mine: number | null, now: number): Button {
+  const locked = (title: string, text: string): Button => ({ can: false, title, text });
+  const { box } = news;
+  if (news.there === null) return locked("One moment", "Looking for the homelab.");
+  if (!news.there) return locked("Out of order", "My homelab doesn't answer. It may be off, or my internet is.");
+  if (!box) return locked("One moment", "Looking at the lamps.");
+  if (!box.glove) return locked("Locked", "The program that does what this button says isn't there. Everything else works.");
+  if (box.run && !box.run.done) {
+    return box.run.id === mine ? locked("Working", plans[box.run.what]) : locked("Not your turn", `Somebody else has just pressed it: ${names[box.run.what].toLowerCase()}. You can watch.`);
+  }
+  const since = (now - news.boxAt) / 1000;
+  const rest = Math.ceil(box.wait - since), own = Math.ceil((box.waits[what] ?? 0) - since);
+  if (own > rest && own > 0) {
+    const time = own > 90 ? `${Math.ceil(own / 60)} minutes` : many(own, "second");
+    return locked("Take another one", `Argo CD gets slower at this if it's done too often. In ${time}, it's ready again.`);
+  }
+  if (rest > 0) return locked("One moment", `The lamps get ${many(rest, "second")} of rest.`);
+  return { can: true, title: "Ready", text: plans[what] };
+}
+
+/** What a run meant for the one who was watching. */
+export function report(run: Run, count: Count): string {
+  if (run.steps.some((s) => s.what === "failed")) return `${names[run.what]}: this one really went wrong, and I'll have to look at it myself.`;
+  const time = `${names[run.what]}: ${seconds(run.ms)} from the button until all was well.`;
+  if (count.asked < 2) return time;
+  const asked = `Your browser asked ${many(count.asked, "time")} in the meantime`;
+  if (count.missed === 0) return `${time} ${asked}, and somebody answered every time.`;
+  return `${time} ${asked} and got no answer ${count.missed === 1 ? "once" : many(count.missed, "time")}${count.dark > 300 ? `, for ${seconds(count.dark)}` : ""}.`;
+}
+
+export type Line = { ms: number; who: string; text: string };
+
+// Steps of the same kind within this many milliseconds are one line.
+const together = 700;
+
+/** The run as a list: who did what, and when. */
+export function story(run: Run, mine: boolean): Line[] {
+  const groups: { ms: number; what: StepName; lamps: string[]; on: string[] }[] = [];
+  for (const step of run.steps) {
+    let group = groups.findLast((g) => g.what === step.what);
+    if (!group || step.ms - group.ms > together || !step.lamp) groups.push(group = { ms: step.ms, what: step.what, lamps: [], on: [] });
+    if (step.lamp) group.lamps.push(step.lamp);
+    if (step.on && !group.on.includes(step.on)) group.on.push(step.on);
+  }
+  const seen = { deleted: 0 };
+  return groups.map(({ ms, what, lamps, on }) => {
+    const [who, text] = tell(run.what, what, list(lamps), lamps.length, list(on), mine, seen);
+    return { ms, who, text };
+  });
+}
+
+function tell(run: Experiment, what: StepName, lamps: string, n: number, on: string, mine: boolean, seen: { deleted: number }): [who: string, text: string] {
+  const kubelet = on ? `Kubelet on ${on}` : "Kubelet";
+  switch (what) {
+    case "asked": return [mine ? "You" : "A visitor", "pressed the button."];
+    case "changed": switch (run) {
+      case "bad": return ["Glove", "writes a version into the Deployment that can't work."];
+      case "drift": return ["Glove", "tells the Deployment that it wants five lamps. Git still says three."];
+      default: return ["Glove", "writes a new version into the Deployment, and does nothing else."];
+    }
+    case "deleted": switch (run) {
+      case "one": return ["Glove", `deletes ${lamps}. It gets five seconds to finish.`];
+      case "bad": return ["Deployment", `doesn't need ${lamps} any more.`];
+      case "drift": return ["ReplicaSet", `counts five lamps, wants three, and sends ${lamps} away.`];
+      default: return ["Deployment", seen.deleted++ ? `lets ${lamps} go, too.` : `sees that the new lamp works, and lets ${lamps} go.`];
+    }
+    case "made": switch (run) {
+      case "one": return ["ReplicaSet", `counts two lamps, wants three, and orders ${lamps}.`];
+      case "all": return ["ReplicaSet", `counts none, wants three, and orders ${lamps}.`];
+      case "drift": return ["ReplicaSet", `counts three lamps, wants five, and orders ${lamps}.`];
+      default: return ["Deployment", `orders ${lamps} in the new version.`];
+    }
+    case "placed": return ["Scheduler", `picks ${on} for ${n > 1 ? "them" : lamps}.`];
+    case "started": return [kubelet, `has started ${lamps}, and asks whether ${n > 1 ? "they're" : "it's"} ready.`];
+    case "ready": return [kubelet, `hears that ${lamps} ${n > 1 ? "are" : "is"} ready. From now on, ${n > 1 ? "they answer" : "it answers"} visitors.`];
+    case "gone": return run === "all" ? ["Glove", `kills ${lamps}.`] : [kubelet, `says that ${lamps} ${n > 1 ? "are" : "is"} gone.`];
+    case "reverted": return run === "drift" ? ["Argo CD", "has compared the cluster with Git, and wants three lamps again."] : ["Glove", "takes the broken version back."];
+    case "helped": return ["Glove", "puts it back itself, because Argo CD hasn't noticed for a minute."];
+    case "failed": return ["Glove", "has waited long enough and gives up."];
+  }
+}

@@ -1,0 +1,43 @@
+<section class="hero wide" id="button">
+  <h1>The red button is real.</h1>
+  <p class="lede">Two old laptops in my home run everything I host. This is their control panel, and it's live. The button breaks something in there, and Kubernetes has to fix it while you watch.</p>
+
+  <div class="selector group" id="selector" role="radiogroup" aria-labelledby="selector-title">
+    <h2 class="title" id="selector-title">What should break?</h2>
+    <svg class="fan" viewBox="0 0 96 240" aria-hidden="true"><path d="M6 66 39 24H92M25 89 58 72H92M33 120H92M25 151l33 17H92M6 174l33 42H92"/></svg>
+    <span class="knob" aria-hidden="true"></span>
+    <label><input type="radio" name="what" value="one" checked><b>One lamp</b><span>deleted, with 5 s notice</span></label>
+    <label><input type="radio" name="what" value="all"><b>All lamps</b><span>killed at the same moment</span></label>
+    <label><input type="radio" name="what" value="new"><b>New version</b><span>one lamp after the other</span></label>
+    <label><input type="radio" name="what" value="bad"><b>Broken version</b><span>a release that can't work</span></label>
+    <label><input type="radio" name="what" value="drift"><b>Behind Git's back</b><span>two lamps too many</span></label>
+  </div>
+
+  <div class="trigger group">
+    <h2 class="title">Press twice</h2>
+    <div class="guard" id="guard">
+      <button class="red" id="press" type="button" aria-describedby="ready what" aria-disabled="true"><span class="unseen" id="press-text">Lift the cover off the red button</span></button>
+      <span class="cover" aria-hidden="true"></span>
+    </div>
+    <div class="about" aria-live="polite">
+      <p class="ready" id="ready">Locked</p>
+      <p id="what">The button needs JavaScript.</p>
+    </div>
+  </div>
+
+  <section class="recorder" aria-labelledby="recorder">
+    <h2 class="unseen" id="recorder">Three lamps, and who answers you</h2>
+    <div class="counts">
+      <p class="counter"><span>Wanted</span><b id="wanted">–</b></p>
+      <p class="counter"><span>Lit</span><b id="lit">–</b></p>
+      <p class="differs" id="differs" hidden>Not as wanted</p>
+    </div>
+    <div class="paper"><canvas id="paper" aria-hidden="true"></canvas></div>
+    <ol class="sockets" id="sockets" aria-label="Lamps">
+      {{range 6}}<li><span class="lamp empty"></span><b></b><span></span></li>
+      {{end}}
+    </ol>
+    <p class="nobody">Nobody</p>
+    <p class="report" id="report" aria-live="polite">Your browser asks for a lamp once a second. Every mark is an answer, next to the lamp that gave it.</p>
+  </section>
+</section>

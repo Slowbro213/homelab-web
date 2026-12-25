@@ -1,0 +1,108 @@
+/* What everything else is mounted on: colors, letters, and the wall of tiles. */
+
+@font-face { font-family: "Panel Gothic"; src: url("../fonts/panel-gothic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Panel Gothic Narrow"; src: url("../fonts/panel-gothic-narrow.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "B612"; src: url("../fonts/b612.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "B612"; font-weight: 700; src: url("../fonts/b612-bold.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "B612 Mono"; src: url("../fonts/b612-mono.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "B612 Mono"; font-weight: 700; src: url("../fonts/b612-mono-bold.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  /* The first color is with the room light on, the second one with it off. */
+  color-scheme: light dark;
+  --wall: light-dark(#b9ccba, #17211d);
+  --grout: light-dark(#a2b7a5, #0d1411);
+  --edge: light-dark(#c6d7c7, #1e2a25);
+  --ink: light-dark(#13201a, #e2e9dc);
+  --soft: light-dark(#33483d, #a7b8aa);
+  --line: light-dark(#2c4236, #6f8577);
+  --plate: light-dark(#f4eedd, #222d28);
+  --plate-edge: light-dark(#d5ccb2, #33413a);
+  --plate-ink: light-dark(#191813, #ece7d6);
+  --plate-soft: light-dark(#5b5646, #b3b7a3);
+  --bakelite: light-dark(#1f1c1a, #0c0b0a);
+  --bakelite-edge: light-dark(#4b4540, #3a3531);
+  --ivory: #f1ead5;
+  --red: #c9281d;
+  --trouble: light-dark(#b3150d, #ff7a66);
+  --paper: light-dark(#f8f1da, #e4d4a6);
+  --paper-line: light-dark(#c9d3b4, #b5ae7e);
+  --paper-ink: #1d1a14;
+  --glow: light-dark(#ffa52066, #ffae3aa6);
+  --shade: light-dark(#0b150f33, #00000080);
+
+  --t: 24px;
+  --n: 12;
+  --w: calc(var(--n) * var(--t));
+  --shift: 12px;
+
+  --engraved: "Panel Gothic", "Arial Rounded MT Bold", sans-serif;
+  --narrow: "Panel Gothic Narrow", "Panel Gothic", "Arial Narrow", sans-serif;
+  --text: "B612", Verdana, sans-serif;
+  --mono: "B612 Mono", "DejaVu Sans Mono", monospace;
+}
+:root[data-light="on"] { color-scheme: light; }
+:root[data-light="off"] { color-scheme: dark; }
+
+/* The page is always a whole number of tiles wide. With an odd one, the wall moves by
+   half a tile to stay in line. */
+@media (min-width: 360px) { :root { --n: 14; } }
+@media (min-width: 384px) { :root { --n: 15; --shift: 0px; } }
+@media (min-width: 408px) { :root { --n: 16; --shift: 12px; } }
+@media (min-width: 480px) { :root { --n: 18; } }
+@media (min-width: 600px) { :root { --n: 24; } }
+@media (min-width: 768px) { :root { --n: 30; } }
+@media (min-width: 912px) { :root { --n: 36; } }
+@media (min-width: 1056px) { :root { --n: 42; } }
+@media (min-width: 1200px) { :root { --n: 48; } }
+@media (min-width: 1320px) { :root { --n: 52; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-padding-top: calc(3 * var(--t)); -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+body {
+  min-width: 312px;
+  color: var(--ink);
+  font: 16px/24px var(--text);
+  background:
+    linear-gradient(var(--grout), var(--grout)) calc(50% + var(--shift)) 0 / 1px 100%,
+    url("../art/tiles.svg") 50% 0,
+    var(--wall);
+  background:
+    linear-gradient(to right, var(--edge) 1px, transparent 1px 23px, var(--grout) 23px) calc(50% + var(--shift)) 0 / 24px 24px,
+    linear-gradient(to bottom, var(--edge) 1px, transparent 1px 23px, var(--grout) 23px) 0 0 / 24px 24px,
+    url("../art/tiles.svg") calc(50% + var(--shift)) 0,
+    var(--wall);
+  overflow-x: clip;
+}
+.wide { width: var(--w); margin-inline: auto; }
+
+h1, h2, h3, legend, .engraved { font-family: var(--engraved); font-weight: 400; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+button, input, select { font: inherit; color: inherit; }
+ul, ol { padding: 0; list-style: none; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+code, .mono { font-family: var(--mono); font-variant-ligatures: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 0; top: 0; z-index: 20; padding: 12px 24px; background: var(--plate); color: var(--plate-ink); transform: translateY(-110%); }
+.skip:focus { transform: none; }
+
+/* Engraved into an ivory plate. */
+.label { font: 400 13px/12px var(--engraved); letter-spacing: .06em; text-transform: uppercase; }
+
+/* A painted line around what belongs together, with its name in a gap. The line takes no
+   room, so everything inside stays on the tiles. */
+.group { position: relative; }
+.group::before { content: ""; position: absolute; inset: 0; border: 2px solid var(--line); border-radius: 14px; pointer-events: none; }
+.group > .title {
+  position: absolute; top: -12px; left: 22px; padding: 0 10px; background: var(--wall);
+  font: 400 15px/24px var(--engraved); letter-spacing: .08em; text-transform: uppercase;
+}

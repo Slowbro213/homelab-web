@@ -1,0 +1,28 @@
+/* Who did what, on the paper that such printers used to have. */
+
+section > .aside { display: grid; gap: 18px; align-content: start; max-width: 62ch; }
+h2 { font-size: 34px; line-height: 36px; }
+@media (min-width: 768px) { h2 { font-size: 44px; line-height: 48px; } }
+
+.happened { display: grid; gap: calc(1.5 * var(--t)) var(--t); padding-block: calc(2 * var(--t)) calc(4 * var(--t)); }
+@media (min-width: 1056px) { .happened { grid-template-columns: calc(19 * var(--t)) 1fr; } }
+
+.printout {
+  --hole: light-dark(#8ea291, #0e1512);
+  min-height: calc(12 * var(--t)); padding: 0 calc(1.5 * var(--t)) var(--t); color: var(--paper-ink);
+  background:
+    radial-gradient(circle at 12px 12px, var(--hole) 4px, transparent 4.8px) 0 0 / 24px 24px repeat-y,
+    radial-gradient(circle at 12px 12px, var(--hole) 4px, transparent 4.8px) 100% 0 / 24px 24px repeat-y,
+    linear-gradient(90deg, var(--paper) 25px, #00000026 25px 26px, transparent 26px calc(100% - 26px), #00000026 calc(100% - 26px) calc(100% - 25px), var(--paper) calc(100% - 25px)),
+    repeating-linear-gradient(var(--paper) 0 48px, light-dark(#dfe9cf, #ccc592) 48px 96px);
+  box-shadow: 0 2px 5px var(--shade);
+}
+.printout h3 { padding: 12px 6px; font: 700 15px/24px var(--mono); }
+.printout li { display: grid; grid-template-columns: 9ch 1fr; gap: 0 2ch; padding: 0 6px; font: 400 14px/24px var(--mono); }
+.printout li.new { animation: print .28s steps(24) both; }
+.printout time { text-align: right; }
+.printout b { margin-right: 1ch; }
+.printout .none { display: block; }
+@keyframes print { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) { .printout li.new { animation: none; } }
+@media (max-width: 599px) { .printout li { grid-template-columns: 6.5ch 1fr; gap: 0 1ch; font-size: 13px; } .printout li, .printout h3 { padding-inline: 0; } }

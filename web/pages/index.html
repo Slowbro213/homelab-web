@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-keyhole="https://keyhole.thanaspapa.com" data-wake="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The control panel of my homelab</title>
+<meta name="description" content="Two old laptops in my home run everything I host. See all of it live, and press a red button that really breaks something.">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="{{asset "fonts/panel-gothic.woff2"}}">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="{{asset "fonts/b612.woff2"}}">
+<link rel="stylesheet" href="{{style "look/site.css"}}">
+<script src="{{script "panel/light.ts"}}"></script>
+<script src="{{script "panel/main.ts"}}" defer></script>
+</head>
+<body>
+<a class="skip" href="#button">Skip to the button</a>
+{{template "strip.html" .}}
+<main>
+{{template "button.html" .}}
+{{template "happened.html" .}}
+</main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+// Connects every instrument on the panel with keyhole.
+import { Connection, type News } from "./connection.ts";
+import * as happened from "./happened.ts";
+import * as press from "./press.ts";
+import * as recorder from "./recorder.ts";
+import * as strip from "./strip.ts";
+
+const keyhole = document.documentElement.dataset.keyhole ?? "";
+document.documentElement.classList.add("on");
+
+function show(news: News) {
+  recorder.show(news);
+  press.show(news);
+  happened.show(news);
+  strip.tick(news);
+}
+
+const line = new Connection(keyhole, show);
+press.connect(keyhole);
+document.addEventListener("visibilitychange", () => line.watch(!document.hidden));
+line.watch(!document.hidden);
+setInterval(() => strip.tick(line.news), 1000);
+strip.tick(line.news);

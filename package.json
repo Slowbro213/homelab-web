@@ -1,0 +1,14 @@
+{
+  "name": "homelab-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@10.9.3",
+  "scripts": {
+    "test": "node --test \"web/**/*.test.ts\"",
+    "types": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}

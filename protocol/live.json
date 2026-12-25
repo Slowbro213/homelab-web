@@ -1,0 +1,86 @@
+{
+  "panel": [
+    {
+      "what": "everything works",
+      "answer": {"v": 2, "now": 1798240100, "age": 4, "machines": [
+        {"name": "cachyos", "role": "control-plane", "up": true, "cpu": 15, "memory": 77, "temperature": 57, "disk": 21, "battery": 100, "plugged": true, "boot": 1795590274, "diskHours": 6467, "in": 33042, "out": 474950},
+        {"name": "tux", "role": "worker", "up": true, "cpu": 9, "memory": 52, "temperature": 64, "disk": 29, "battery": null, "plugged": null, "boot": 1797867076, "diskHours": 18226, "in": 330604, "out": 24820}
+      ], "parts": [
+        {"name": "chess", "pods": [], "asleep": ["chess"]},
+        {"name": "databases", "pods": [
+          {"name": "postgres-ha-4", "on": "cachyos", "state": "on", "restarts": 0, "since": 1795590000, "cpu": 25, "memory": 402}
+        ], "asleep": []},
+        {"name": "falco", "pods": [], "asleep": [], "sealed": true},
+        {"name": "website", "pods": [
+          {"name": "website-7d9c4-x7k2p", "on": "tux", "state": "on", "restarts": 2, "since": 1798237746, "cpu": 0, "memory": 31},
+          {"name": "website-7d9c4-9qw4z", "on": "", "state": "starting", "restarts": 0, "since": null, "cpu": null, "memory": null},
+          {"name": "website-old-m3n8t", "on": "cachyos", "state": "stopping", "restarts": 0, "since": 1798219146, "cpu": 0, "memory": 32}
+        ], "asleep": []}
+      ], "others": 11, "facts": {"apps": 61, "synced": 60, "changes": [
+        {"app": "website", "at": 1798237746, "commit": "a4736cd", "repo": "homelab"},
+        {"app": "monitoring", "at": 1798219359}
+      ], "backup": 1798049150, "vault": 1798167614, "postgres": {"copies": 3, "primary": "cachyos", "behind": 0}, "volumes": 17, "rules": 212}}
+    },
+    {
+      "what": "one machine is off, and nobody can ask about the rest",
+      "answer": {"v": 2, "pretend": true, "now": 1798240100, "age": 400, "machines": [
+        {"name": "cachyos", "role": "control-plane", "up": null, "cpu": null, "memory": null, "temperature": null, "disk": null, "battery": null, "plugged": null, "boot": null, "diskHours": null, "in": null, "out": null},
+        {"name": "tux", "role": "worker", "up": false, "cpu": null, "memory": null, "temperature": null, "disk": null, "battery": null, "plugged": null, "boot": null, "diskHours": null, "in": null, "out": null}
+      ], "parts": [], "others": 0, "facts": {"apps": null, "synced": null, "changes": [], "backup": null, "vault": null, "postgres": {"copies": 2, "primary": "", "behind": null}, "volumes": null, "rules": null}}
+    },
+    {
+      "what": "nobody has looked yet",
+      "answer": {"v": 2, "now": 1798240100, "age": null, "machines": [], "parts": [], "others": 0, "facts": {"apps": null, "synced": null, "changes": [], "backup": null, "vault": null, "postgres": null, "volumes": null, "rules": null}}
+    }
+  ],
+  "day": [
+    {
+      "what": "a day that has just begun",
+      "answer": {"v": 2, "start": 1798153200, "step": 900, "machines": [
+        {"name": "cachyos", "cpu": [12, 14, null], "memory": [77, 78, 77], "temperature": [60, 58, null]},
+        {"name": "tux", "cpu": [], "memory": [], "temperature": []}
+      ]}
+    }
+  ],
+  "box": [
+    {
+      "what": "quiet",
+      "answer": {"v": 2, "glove": true, "wanted": 3, "version": "12", "lamps": [
+        {"id": "x7k2p", "on": "tux", "state": "on", "version": "12"},
+        {"id": "9qw4z", "on": "cachyos", "state": "on", "version": "12"},
+        {"id": "m3n8t", "on": "tux", "state": "on", "version": "12"}
+      ], "run": null, "wait": 0, "waits": {}}
+    },
+    {
+      "what": "somebody has switched one off a moment ago",
+      "answer": {"v": 2, "glove": true, "wanted": 3, "version": "12", "lamps": [
+        {"id": "x7k2p", "on": "tux", "state": "on", "version": "12"},
+        {"id": "9qw4z", "on": "cachyos", "state": "on", "version": "12"},
+        {"id": "m3n8t", "on": "tux", "state": "stopping", "version": "12"},
+        {"id": "b4d8f", "on": "cachyos", "state": "starting", "version": "12"},
+        {"id": "h6j9k", "on": "", "state": "waiting", "version": "broken"}
+      ], "run": {"id": 1798163217, "what": "one", "at": 1798240099, "ms": 1240, "done": false, "steps": [
+        {"ms": 0, "what": "asked"},
+        {"ms": 31, "what": "deleted", "lamp": "m3n8t", "on": "tux"},
+        {"ms": 44, "what": "made", "lamp": "b4d8f"},
+        {"ms": 60, "what": "placed", "lamp": "b4d8f", "on": "cachyos"},
+        {"ms": 1100, "what": "started", "lamp": "b4d8f", "on": "cachyos"}
+      ]}, "wait": 0, "waits": {"drift": 212}}
+    },
+    {
+      "what": "the glove isn't there",
+      "answer": {"v": 2, "glove": false, "wanted": 3, "version": "0", "lamps": [], "run": null, "wait": 0, "waits": {}}
+    }
+  ],
+  "gate": [
+    {"what": "nobody had anything against it", "answer": {"v": 2, "ms": 31, "result": "passed", "by": "", "reasons": []}},
+    {
+      "what": "stopped",
+      "answer": {"v": 2, "ms": 38, "result": "stopped", "by": "pod-security", "reasons": [
+        {"rule": "runAsNonRoot != true", "text": "pod or container \"app\" must set securityContext.runAsNonRoot=true"},
+        {"rule": "runAsUser=0", "text": "pod must not set runAsUser=0"}
+      ]}
+    },
+    {"what": "something else went wrong", "answer": {"v": 2, "ms": 5000, "result": "unclear", "by": "", "reasons": []}}
+  ]
+}

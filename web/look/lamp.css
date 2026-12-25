@@ -1,0 +1,31 @@
+/* A lamp is a pod. It's round on one laptop and square on the other one. */
+
+.lamp {
+  --d: 48px;
+  position: relative; display: inline-block; flex: none;
+  width: var(--d); height: var(--d);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, light-dark(#9a8a68, #4c412c), light-dark(#6d5d3f, #2e2619) 55%, light-dark(#4a3d27, #1c170e));
+  box-shadow: 0 0 0 calc(var(--d) * .06 + 1px) #15120e, 0 0 0 calc(var(--d) * .06 + 2px) light-dark(#ffffff80, #ffffff1a);
+}
+.lamp.square { border-radius: 14%; }
+.lamp::before, .lamp::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+/* What shines is a layer of its own, so switching it on and off only changes how much of it is there. */
+.lamp::before {
+  background: radial-gradient(circle at 50% 46%, #fffbe9 0 14%, #ffe08a 38%, #ffb02e 68%, #d97c08);
+  box-shadow: 0 0 calc(var(--d) * .3) calc(var(--d) * .1) var(--glow), 0 0 calc(var(--d) * 1.1) calc(var(--d) * .22) var(--glow);
+  opacity: 0; transition: opacity .45s ease-out;
+}
+/* The room in the glass. */
+.lamp::after { background: radial-gradient(ellipse 60% 34% at 50% 17%, #ffffffb3, #ffffff00 90%); opacity: .55; }
+.lamp.on::before { opacity: 1; transition-duration: .09s; }
+.lamp.starting::before { opacity: .34; animation: blink 1s steps(2, jump-none) infinite; }
+.lamp.stopping::before { opacity: .45; transition-duration: 1s; }
+/* A socket without a lamp. */
+.lamp.empty { background: #0a0908; box-shadow: inset 0 0 0 1px #000, 0 0 0 1px #ffffff1f; scale: .5; }
+.lamp.empty::before, .lamp.empty::after { display: none; }
+.lamp.waiting { background: none; box-shadow: inset 0 0 0 2px var(--line); }
+.lamp.waiting::after { display: none; }
+.lamp.trouble::before { background: radial-gradient(circle at 50% 46%, #fff0ec 0 12%, #ff8d7a 36%, #ec2f1d 68%, #a3160b); --glow: #ff3a2673; }
+@keyframes blink { from { opacity: .1; } to { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .lamp::before { animation: none !important; } }

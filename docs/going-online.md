@@ -75,7 +75,7 @@ curl -sI https://homelab.thanaspapa.com | grep -i cf-cache-status     # twice; t
   who it was.
 - Show the guards a manifest with only `latest` switched on. That's the one that gets as far as Kyverno.
 - Wake one of the apps. This couldn't be tried on the copy.
-- `kubectl -n keyhole logs deployment/glove` should have no complaints.
+- `kubectl -n keyhole logs deployment/glove` should have no complaints, except for "no answer" while keyhole was starting.
 
 ## 7. Afterwards
 

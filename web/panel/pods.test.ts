@@ -42,7 +42,7 @@ test("sizes and times as people say them", () => {
 test("the wall in words", () => {
   const part = (pods: Pod[], asleep: string[] = []) => ({ name: "x", pods, asleep });
   assert.equal(summary({ parts: [part([pod("a-0"), pod("b-0", { on: "cachyos" }), pod("c-0", { state: "stopping" })], ["d"])], others: 11 }),
-    "2 lamps are on. Each one is a pod, which is a program, or a few that belong together. The 1 round one runs on cachyos, and the 1 square one on tux. 1 app is asleep until somebody needs it. 11 more pods belong to projects that I don't show here.");
+    "2 lamps are on. Each one is a pod, which is a program, or a few that belong together. The 1 round one runs on cachyos, and the 1 square one on tux. 1 app is asleep until somebody needs it. 11 more pods belong to Falco, or to projects that I don't show here.");
   assert.match(summary({ parts: [part([pod("b-0", { on: "cachyos" })])], others: 0 }), /^1 lamp is on\..* everything runs on cachyos right now\.$/);
   assert.match(summary({ parts: [part([pod("b-0")])], others: 0 }), /everything runs on tux/);
 });

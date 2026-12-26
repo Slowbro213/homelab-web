@@ -153,4 +153,4 @@ Check: `go vet ./... && go test -race ./...`
 
 ## Part E: hand over
 
-- [ ] **E1:** `docs/going-online.md`, README, CLAUDE.md, screenshots, and a short report.
+- [x] **E1:** `docs/going-online.md`, README, CLAUDE.md, screenshots, and a short report.

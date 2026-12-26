@@ -68,7 +68,7 @@ export function summary({ parts, others }: Pick<Panel, "parts" | "others">): str
   return [
     `${many(pods.length, "lamp is", "lamps are")} on. Each one is a pod, which is a program, or a few that belong together.`, where,
     asleep ? `${many(asleep, "app is", "apps are")} asleep until somebody needs ${asleep === 1 ? "it" : "them"}.` : "",
-    others ? `${many(others, "more pod belongs", "more pods belong")} to projects that I don't show here.` : "",
+    others ? `${many(others, "more pod belongs", "more pods belong")} to Falco, or to projects that I don't show here.` : "",
   ].filter(Boolean).join(" ");
 }
 

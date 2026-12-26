@@ -19,7 +19,8 @@ const keys = {
  * less motion, and with `plain`, for no scripts. Only one of its windows gets key presses, so checks that type need one each.
  */
 export async function openFirefox({ calm = false, plain = false } = {}) {
-  const prefs = { ...(calm && { "ui.prefersReducedMotion": 1 }), ...(plain && { "javascript.enabled": false }) };
+  // Without a window there's no graphics card either, and up to ten of these draw at the same time. So each draws half as often.
+  const prefs = { "layout.frame_rate": 30, ...(calm && { "ui.prefersReducedMotion": 1 }), ...(plain && { "javascript.enabled": false }) };
   const profile = await mkdtemp(join(tmpdir(), "firefox-"));
   const lines = Object.entries(prefs).map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});\n`);
   await writeFile(join(profile, "user.js"), lines.join(""));

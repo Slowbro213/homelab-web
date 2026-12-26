@@ -17,27 +17,31 @@ const wanted = {
 };
 const text = (selector) => document.querySelector(selector).textContent.trim();
 
-/** Waits until the page has an opinion, and a bit longer for all the rest. If it never has one, that shows in the texts. */
-async function ready(tab, state) {
-  await tab.until((want) => new RegExp(want).test(document.querySelector("#status").textContent.trim()), wanted[state]["#status"].source).catch(() => {});
+const says = (selector, want) => new RegExp(want).test(document.querySelector(selector).textContent.trim());
+
+/** Waits until the page has an opinion, and compares all of its texts. Those that say something may take a bit longer. */
+async function compare(tab, state, expect) {
+  await tab.until(says, "#status", wanted[state]["#status"].source).catch(() => {});
   await sleep(1500);
+  for (const [selector, want] of Object.entries(wanted[state])) {
+    if (want instanceof RegExp) await tab.until(says, selector, want.source).catch(() => {});
+    expect(`${state}: ${selector}`, await tab.run(text, selector), want);
+  }
 }
 
 export default async function ({ open, visitor, start, expect, picture }) {
   const browser = await open();
-  await Promise.all(Object.entries(wanted).filter(([state]) => state !== "away").map(async ([state, texts]) => {
+  await Promise.all(Object.keys(wanted).filter((state) => state !== "away").map(async (state) => {
     const { address } = await start(state), tab = await browser.open(1440, 900);
     await tab.go(address);
-    await ready(tab, state);
-    for (const [selector, want] of Object.entries(texts)) expect(`${state}: ${selector}`, await tab.run(text, selector), want);
+    await compare(tab, state, expect);
     await picture(tab, state);
   }).concat([
     // Nobody answers, so the buttons play what happened another time.
     visitor(1440, 900, async (tab) => {
       const { address } = await start("away");
       await tab.go(address);
-      await ready(tab, "away");
-      for (const [selector, want] of Object.entries(wanted.away)) expect(`away: ${selector}`, await tab.run(text, selector), want);
+      await compare(tab, "away", expect);
       await chapter(tab, "guards");
       await tab.clickOn("#wishes button");
       expect("away: the guards", await tab.until(() => document.querySelector("#verdict").textContent), "I can't reach the guards right now.");

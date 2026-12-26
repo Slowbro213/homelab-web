@@ -139,7 +139,12 @@ YAML
   # Some of the namespaces come with apps that aren't here.
   kubectl kustomize "$WORK/homelab/apps/security-baseline" | sed -n 's/^  namespace: //p' | sort -u \
     | xargs -n 1 kubectl create namespace >/dev/null 2>&1 || true
-  kubectl apply -f "$apps/security-baseline.yaml"
+  applications
+}
+
+applications() {
+  local apps=$WORK/homelab/clusters/gentoo/apps
+  kubectl apply -f "$apps/projects.yaml" -f "$apps/security-baseline.yaml"
   settle security-baseline
   kubectl apply -f "$apps/infra/keyhole-rights.yaml" -f "$apps/keyhole.yaml" -f "$apps/glovebox.yaml" -f "$apps/homelab-web.yaml"
 
@@ -161,7 +166,7 @@ case ${1-} in
   up) docker inspect copy-cachyos >/dev/null 2>&1 || machines; images; repos; cluster; ready ;;
   update)
     images; repos
-    kubectl apply -f "$WORK/homelab/clusters/gentoo/apps/projects.yaml" >/dev/null
+    applications >/dev/null
     kubectl -n argocd annotate applications --all argocd.argoproj.io/refresh=hard --overwrite >/dev/null
     sleep 5; ready ;;
   down)

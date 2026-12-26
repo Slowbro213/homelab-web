@@ -35,6 +35,11 @@ export default async function ({ visitor, start, expect, picture }) {
     expect(`${what}: what the button is called`, await tab.run(text, "#press-text"), `Press the red button: ${title.toLowerCase()}`);
     await tab.clickOn("#press");
     await tab.until(() => document.querySelector("#ready").textContent === "Working");
+    await sleep(900); // for the way up to the lamps, where a phone has to scroll
+    expect(`${what}: the lamps are in view`, await tab.run(() => {
+      const { top, bottom } = document.querySelector("#sockets").getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight || `from ${Math.round(top)} to ${Math.round(bottom)}, on a screen of ${innerHeight}`;
+    }), true);
 
     if (what === "all") {
       // Somebody else watches the same homelab, and can't press now.

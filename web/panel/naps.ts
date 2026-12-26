@@ -12,6 +12,14 @@ export function nap(parts: Part[] | null, space: string, name: string): Nap {
   return { state, pods, since: since.length ? Math.min(...since) : null };
 }
 
+/** How many are asleep. Whoever isn't known isn't counted as awake. */
+export function count(naps: Nap[]): string {
+  const asleep = naps.filter((n) => n.state === "asleep").length, unknown = naps.filter((n) => n.state === "unknown").length;
+  if (unknown === naps.length) return "";
+  const text = `${asleep || "None"} of these ${naps.length} ${asleep > 1 ? "are" : "is"} asleep right now.`;
+  return unknown ? `${text} About ${unknown === 1 ? "one" : unknown}, nobody can say.` : text;
+}
+
 export type Call = { from: number; took: number | null; failed: boolean };
 
 /** What a card says. `call` is how it went when this visitor tried to wake it. */

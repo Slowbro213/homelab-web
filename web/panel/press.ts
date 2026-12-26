@@ -5,7 +5,7 @@ import type { Experiment } from "./protocol.ts";
 import { button, names } from "./words.ts";
 
 const guard = get("guard"), press = get<HTMLButtonElement>("press"), label = get("press-text"), title = get("ready"), text = get("what");
-const selector = get("selector");
+const selector = get("selector"), lamps = get("sockets");
 const closeAfter = 9000;
 
 let news: News = { there: null, panel: null, looked: null, ahead: 0, box: null, boxAt: 0, here: null, crowded: false };
@@ -59,6 +59,12 @@ function cover(open: boolean) {
   update();
 }
 
+/** On a phone, the lamps are out of sight by now, and whoever pressed wants to see them. */
+function look() {
+  const { top, bottom } = lamps.getBoundingClientRect();
+  if (top < 0 || bottom > innerHeight) lamps.closest("section")!.scrollIntoView();
+}
+
 press.addEventListener("click", async () => {
   if (!now().can) {
     guard.animate({ translate: ["0", "-3px", "3px", "-2px", "0"] }, { duration: 180 });
@@ -70,6 +76,7 @@ press.addEventListener("click", async () => {
   closing = setTimeout(() => cover(false), 1200);
   if (news.there === false) {
     setTimeout(() => press.classList.remove("down"), 250);
+    look();
     return play(chosen());
   }
   sending = true;
@@ -77,6 +84,7 @@ press.addEventListener("click", async () => {
     const answer = await fetch(`${address}/box/${chosen()}`, { method: "POST", signal: AbortSignal.timeout(15_000) });
     if (answer.ok) {
       mine = (await answer.json() as { id: number }).id;
+      look();
     } else {
       const wait = Number(answer.headers.get("Retry-After")) || 5;
       refused = { text: (await answer.text()).trim().slice(0, 200), until: Date.now() + Math.min(wait, 30) * 1000 };

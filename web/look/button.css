@@ -83,7 +83,10 @@
 @media (max-width: 1055px) { .report { min-height: 108px; } }
 @media (max-width: 599px) { .report { min-height: 156px; } }
 @media (max-width: 1055px) { .recorder { order: -1; } .hero h1, .lede { order: -2; } }
-@media (max-width: 599px) { .recorder { --row: calc(2 * var(--t)); --side: calc(5 * var(--t)); } .sockets .lamp { --d: 32px; } .sockets li { grid-template-columns: calc(2 * var(--t)) 1fr; } }
+@media (max-width: 599px) { .recorder { --row: calc(2 * var(--t)); --side: calc(5 * var(--t)); } .sockets .lamp { --d: 32px; } .sockets li { grid-template-columns: calc(2 * var(--t)) 1fr; }
+  /* There's only room for "stopping". On which laptop that is, the lamp's shape says. */
+  .sockets li > :last-child { height: 16px; overflow: hidden; }
+}
 /* With a line to the homelab, the button waits under its cover. Without one, the light is off. */
 .guard:not(.ready) .red { filter: saturate(.5) brightness(.7); }
 /* On phones, the knob and the button are a size smaller, so the words next to them have

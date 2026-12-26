@@ -1,7 +1,7 @@
 // The apps that are switched off, and the keys that wake three of them.
 import { isOld, type News } from "./connection.ts";
 import { get, lampClass, say } from "./dom.ts";
-import { line, nap, type Call, type Nap } from "./naps.ts";
+import { count, line, nap, type Call, type Nap } from "./naps.ts";
 
 const patience = 60_000;
 // Only for development, where nothing real can be woken.
@@ -24,8 +24,7 @@ export function show(news: News) {
     if (card.call && card.call.from + patience < Date.now() && was === "on" && card.now.state === "asleep") card.call = null;
     draw(card);
   }
-  const asleep = cards.filter((c) => c.now.state === "asleep").length;
-  say(get("naps-count"), parts ? `${asleep} of these ${cards.length} are asleep right now.` : "");
+  say(get("naps-count"), count(cards.map((c) => c.now)));
 }
 
 function draw({ glass, now, call, state, key, visit }: Card) {

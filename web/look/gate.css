@@ -26,6 +26,11 @@
 }
 .manifest span { display: block; margin-inline: -20px; padding-inline: 40px 8px; }
 .manifest [data-if] { background: #ffc04a66; }
+/* On a phone, the image's name only just fits like this. */
+@media (max-width: 479px) {
+  .manifest { font-size: 11px; background: linear-gradient(to right, transparent 21px, #d9584b55 21px 22px, transparent 22px), var(--paper); }
+  .manifest span { padding-inline: 28px 6px; }
+}
 /* These lines are only there with their switch on, and those only with it off. */
 .gate:not(:has([value="memory"]:checked)) [data-if="memory"],
 .gate:has([value="memory"]:checked) [data-unless="memory"],

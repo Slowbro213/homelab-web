@@ -2,8 +2,8 @@
 import { sleep } from "./firefox.mjs";
 
 const wanted = {
-  healthy: { "#link-text": /^Made up, (just now|\d+ s ago)/, "#ready": /^Ready$/, "#map-count": /^1\d\d lamps are on\./, "#cachyos-now": /^On for/, "#tux-now": /^On for/, "#naps-count": /^\d of these 9 are asleep/, "#changes": /ago/, "#report": /^Your browser asks/ },
-  degraded: { "#link-text": /, but tux is down$/, "#ready": /^Ready$/, "#map-count": /everything runs on cachyos right now/, "#cachyos-now": /^On for/, "#tux-now": /^It's off, or it can't be reached\./, "#naps-count": /^\d of these 9 are asleep/, "#changes": /ago/ },
+  healthy: { "#link-text": /^Made up, (just now|\d+ s ago)/, "#ready": /^Ready$/, "#map-count": /^1\d\d lamps are on\./, "#cachyos-now": /^On for/, "#tux-now": /^On for/, "#naps-count": /^\d of these 9 (is|are) asleep right now\.$/, "#changes": /ago/, "#report": /^Your browser asks/ },
+  degraded: { "#link-text": /, but tux is down$/, "#ready": /^Ready$/, "#map-count": /everything runs on cachyos right now/, "#cachyos-now": /^On for/, "#tux-now": /^It's off, or it can't be reached\./, "#naps-count": /^\d of these 9 (is|are) asleep right now\.$/, "#changes": /ago/ },
   stale: { "#link-text": /^The last reading is \d+ minutes old$|^Made up, \d+ s ago/, "#ready": /^Ready$/ },
   unknown: { "#link-text": /^The last reading is \d+ minutes old$/, "#ready": /^Locked$/, "#map-count": /^Nobody can say/, "#cachyos-now": /^Nobody can say/, "#tux-now": /^Nobody can say/, "#naps-count": /^$/ },
   away: { "#link-text": /^My homelab doesn't answer$/, "#ready": /^Only a recording$/, "#map-count": /^Nobody can say/, "#cachyos-now": /^Nobody can say/, "#tux-now": /^Nobody can say/, "#naps-count": /^$/, "#report": /but nobody answers\.$/ },
@@ -24,6 +24,11 @@ export default async function ({ open, start, expect, picture }) {
     // Nobody may take an old number for a new one.
     const numbers = await tab.run(() => [...document.querySelectorAll(".meter b, .tally .drums")].map((e) => e.textContent));
     if (state === "unknown" || state === "away") expect(`${state}: numbers`, numbers.filter((n) => /\d/.test(n)), []);
+    // Unknown isn't zero. Without a value, the needle rests below its scale.
+    expect(`${state}: needles`, await tab.run(() => [...document.querySelectorAll(".meter")].filter((m) => {
+      const zero = m.querySelector("svg").getBoundingClientRect().top + 132, needle = m.querySelector("i").getBoundingClientRect();
+      return /\d/.test(m.querySelector("b").textContent) === ((needle.top + needle.bottom) / 2 > zero + 4);
+    }).map((m) => m.id)), []);
     if (state === "away") {
       await tab.clickOn("#wishes button");
       expect("away: the guards", await tab.until(() => /can't reach/.test(document.querySelector("#verdict").textContent)), true);

@@ -27,7 +27,8 @@ function needle(meter: HTMLElement, value: number | null) {
   say(meter.querySelector("b")!, text);
   meter.setAttribute("aria-valuetext", value === null ? "unknown" : text);
   if (value === null) meter.removeAttribute("aria-valuenow"); else meter.setAttribute("aria-valuenow", `${value}`);
-  const at = value === null ? 0 : Math.max(0, Math.min(1, (value - from) / (to - from)));
+  // Without a value it rests a little below its scale, like a meter that has no power.
+  const at = value === null ? -.065 : Math.max(0, Math.min(1, (value - from) / (to - from)));
   meter.querySelector("i")!.style.setProperty("--at", at.toFixed(3));
 }
 

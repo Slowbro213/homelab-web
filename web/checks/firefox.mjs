@@ -61,6 +61,10 @@ export async function openFirefox({ calm = false, plain = false } = {}) {
   }
 }
 
+// The WebSocket in Node 22 runs out of random numbers after 4096 messages in all. It goes on
+// without them, and Firefox hangs up, because that isn't allowed.
+let left = 4096;
+
 /** Connects and returns a function that sends a command and waits for its result. */
 async function connect(address) {
   const socket = new WebSocket(`${address}/session`);
@@ -76,6 +80,7 @@ async function connect(address) {
   };
   socket.onclose = () => { for (const { reject } of waiting.values()) reject(new Error("Firefox closed")); };
   return (method, params = {}) => new Promise((resolve, reject) => {
+    if (left-- <= 0) throw new Error("that's more messages than Node can send in one go: run fewer checks at once");
     waiting.set(++last, { resolve, reject });
     socket.send(JSON.stringify({ id: last, method, params }));
   });
@@ -109,23 +114,26 @@ export class Tab {
   }
 
   /** Runs a function in the page and returns its result, which has to fit in JSON. */
-  async run(code, ...values) {
-    const { result, exceptionDetails } = await this.send("script.evaluate", {
-      expression: `(async () => JSON.stringify(await (${code})(...${JSON.stringify(values)})))()`,
-      target: { context: this.context },
-      awaitPromise: true,
-      userActivation: true,
-    });
+  run(code, ...values) {
+    return this.evaluate(`(async () => JSON.stringify(await (${code})(...${JSON.stringify(values)})))()`);
+  }
+
+  async evaluate(expression) {
+    const { result, exceptionDetails } = await this.send("script.evaluate", { expression, target: { context: this.context }, awaitPromise: true, userActivation: true });
     if (exceptionDetails) throw new Error(exceptionDetails.text);
     return result.value === undefined ? undefined : JSON.parse(result.value);
   }
 
-  /** Waits until a function in the page returns something, and returns that. */
+  /** Waits until a function in the page returns something, and returns that. The page looks for itself, 20 times in a second. */
   async until(code, ...values) {
-    for (let tries = 0; tries < 100; tries++) {
-      const result = await this.run(code, ...values);
+    for (const end = Date.now() + 8000; Date.now() < end;) {
+      const result = await this.evaluate(`(async () => {
+        for (const end = performance.now() + 1000; performance.now() < end; await new Promise((next) => setTimeout(next, 50))) {
+          const result = await (${code})(...${JSON.stringify(values)});
+          if (result) return JSON.stringify(result);
+        }
+      })()`);
       if (result) return result;
-      await sleep(50);
     }
     throw new Error(`gave up waiting for ${code} ${JSON.stringify(values)}`);
   }
@@ -139,6 +147,18 @@ export class Tab {
   async click(x, y, pointerType = "mouse") {
     await this.act("pointer", { parameters: { pointerType } },
       { type: "pointerMove", x: Math.round(x), y: Math.round(y) }, { type: "pointerDown", button: 0 }, { type: "pointerUp", button: 0 });
+  }
+
+  /** Moves the mouse somewhere. */
+  async hover(x, y) {
+    await this.act("pointer", { parameters: { pointerType: "mouse" } }, { type: "pointerMove", x: Math.round(x), y: Math.round(y) });
+  }
+
+  /** Holds something and pulls it sideways, or wherever. */
+  async drag(x, y, toX, toY) {
+    await this.act("pointer", { parameters: { pointerType: "mouse" } },
+      { type: "pointerMove", x: Math.round(x), y: Math.round(y) }, { type: "pointerDown", button: 0 },
+      { type: "pointerMove", x: Math.round(toX), y: Math.round(toY), duration: 200 }, { type: "pause", duration: 120 }, { type: "pointerUp", button: 0 });
   }
 
   /** Clicks the first element that matches and contains the text, in the middle of its first line, once it doesn't move any more. */

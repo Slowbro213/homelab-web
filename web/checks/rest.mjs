@@ -1,95 +1,100 @@
-// The smaller instruments: apps that wake up, the log book, the way of a request, the
-// day on paper, and the light.
+// Everything else that one can do: wake an app, measure the way, follow a change, look at
+// an hour of the day, read the log, and put it all back together.
+import { chapter, settle, still } from "./homelab.mjs";
 import { sleep } from "./firefox.mjs";
-import { settle } from "./homelab.mjs";
+
+const text = (selector) => document.querySelector(selector).textContent.trim();
 
 export default async function ({ visitor, start, expect, picture }) {
-  const visit = (what, width = 1440, height = 900, path = "/") => visitor(width, height, async (tab) => {
-    const { address } = await start();
-    await settle(tab, address + path);
+  const { address } = await start();
+  const visit = (id, what, width = 1440, height = 900) => visitor(width, height, async (tab) => {
+    await settle(tab, address);
+    await chapter(tab, id);
     await what(tab);
   });
   await Promise.all([
-    visit(async (tab) => {
+    visit("visit", async (tab) => {
       await tab.clickOn(".nap:has(button:not([hidden])) button", "Wake it up");
       const name = await tab.until(() => [...document.querySelectorAll(".nap")].find((n) => /^Waking up, \d/.test(n.querySelector(".state").textContent))?.dataset.name);
-      for (let tries = 0; tries < 4; tries++) {
-        const woken = await tab.until((name) => /^Awake\. It took [\d.]+ s/.test(document.querySelector(`.nap[data-name="${name}"] .state`).textContent), name).catch(() => false);
-        if (woken) break;
-        if (tries === 3) expect(`${name} is awake`, false, true);
-      }
-      expect("the key is gone", await tab.run((name) => document.querySelector(`.nap[data-name="${name}"] button`).hidden, name), true);
+      const woken = (name) => /^Awake\. It took [\d.]+ s/.test(document.querySelector(`.nap[data-name="${name}"] .state`).textContent);
+      expect(`${name} is awake`, await tab.until(woken, name).catch(() => tab.until(woken, name)).catch(() => false), true);
+      expect("the button is gone", await tab.run((name) => document.querySelector(`.nap[data-name="${name}"] button`).hidden, name), true);
       await picture(tab, "awake");
     }),
-    visit(async (tab) => {
-      const entries = await tab.run(() => [...document.querySelectorAll("#book details")].map((d) => ({
-        title: d.querySelector("b").textContent, rang: [...new Set([...d.querySelectorAll("[data-rang]")].flatMap((s) => s.dataset.rang.trim().split(" ")))].length,
-      })));
-      expect("entries in the log book", entries.length >= 8, true);
-      await tab.clickOn("#lamp-test");
-      expect("the lamp test", await tab.run(() => document.querySelectorAll("#alarms .lit").length === document.querySelectorAll("#alarms .window").length), true);
-      const loud = entries.find((e) => e.rang > 0);
-      await tab.clickOn("#book summary", loud.title);
-      expect(`"${loud.title}" lights up`, await tab.until(() => document.querySelectorAll("#alarms .alarm.lit").length > 0), true);
-      expect("only one page is open", await tab.run(() => document.querySelectorAll("#book details[open]").length), 1);
-      await picture(tab, "log");
-    }),
-    visit(async (tab) => {
-      await tab.run(() => document.querySelector("#route").scrollIntoView({ behavior: "instant" }));
-      const took = await tab.until(() => /tries\.$/.test(document.querySelector("#took").textContent) && document.querySelector("#took").textContent);
-      expect("how long it took", took, /^It's \d+ ms to a lamp and back\. \d+ ms of it goes to Cloudflare, whose building near you is called MXP, like the airport, and \d+ ms from there to my home\./);
-      expect("who answered", await tab.run(() => document.querySelector("#answered").textContent), /^[a-z0-9]{5} on (cachyos|tux)$/);
-      await tab.until(() => !document.querySelector("#ask-again").disabled);
+    visit("cloudflare", async (tab) => {
+      await tab.clickOn("#measure");
+      const took = await tab.until(() => /tries\.$/.test(document.querySelector("#took").textContent) && document.querySelector("#took").textContent), split = /Cloudflare/.test(took);
+      // On a busy computer, the way to a made-up Cloudflare can take as long as all of it.
+      expect("how long it took", took, split ? /^It's \d+ ms to my home and back\. \d+ ms of it goes to Cloudflare, whose building near you is called MXP, like the airport, and \d+ ms from there to one of the laptops\./ : /^It's \d+ ms to my home and back\. That's/);
+      expect("the ruler", await tab.run(() => [...document.querySelectorAll("#ruler span")].filter((s) => s.checkVisibility()).map((s) => /^\d+ ms$/.test(s.textContent))), split ? [true, true] : []);
+      expect("it can be done again", await tab.run(text, "#measure"), "Again");
       await picture(tab, "way");
     }, 390, 844),
-    visit(async (tab) => {
-      await tab.run(() => document.querySelector("#day").scrollIntoView({ behavior: "instant" }));
-      const read = () => ["#day-time", "#day-cachyos", "#day-tux"].map((s) => document.querySelector(s).textContent);
-      const now = await tab.until(() => /\d%/.test(document.querySelector("#day-tux").textContent) && ["#day-time", "#day-cachyos", "#day-tux"].map((s) => document.querySelector(s).textContent));
-      await tab.run(() => { const c = document.querySelector("#day-cursor"); c.value = 10; c.dispatchEvent(new Event("input", { bubbles: true })); });
-      const then = await tab.run(read);
-      expect("another time on the paper", then[0] !== now[0] && /\d%/.test(then[1]), true);
-      await tab.clickOn("#day-keys label", "Heat");
-      expect("heat has another unit", (await tab.run(read))[1], /°C/);
-      expect("curves", await tab.run(() => document.querySelectorAll("#curves path").length >= 2), true);
-      await tab.clickOn(".numbers summary");
-      expect("rows in the table", await tab.until(() => document.querySelectorAll("#day-table tr").length > 20), true);
-      await picture(tab, "day");
+    visit("tux", async (tab) => {
+      const tile = '[data-machine="tux"] [data-measure="cpu"]';
+      const { x, y } = await tab.until((tile) => {
+        const svg = document.querySelector(`${tile} svg`), { x, y, width, height } = svg.getBoundingClientRect();
+        return svg.querySelector("path").getAttribute("d").length > 200 && { x: x + width * 0.3, y: y + height / 2 };
+      }, tile);
+      const note = await tab.run(text, `${tile} span`);
+      await tab.hover(x, y);
+      expect("an hour of the day", await tab.until((tile) => /^at/.test(document.querySelector(`${tile} span`).textContent) && ["b", "span"].map((s) => document.querySelector(`${tile} ${s}`).textContent).join(" "), tile), /^\d+% at \d\d:\d\d$/);
+      await picture(tab, "hour");
+      await tab.hover(5, 5);
+      expect("and now again", await tab.run(text, `${tile} span`), note);
     }),
-    visit(async (tab) => {
-      const wall = () => getComputedStyle(document.body).backgroundColor;
-      const before = await tab.run(wall);
-      await tab.clickOn("#light");
-      expect("the light", await tab.run(wall) !== before, true);
-      await tab.run(() => location.reload());
-      await tab.until(() => document.readyState === "complete" && document.documentElement.classList.contains("on"));
-      expect("the light is remembered", await tab.run(wall) !== before, true);
-      await sleep(1200);
-      expect("the clock runs", await tab.run(() => document.querySelector("#clock").textContent), /^\d\d:\d\d:\d\d$/);
+    visit("brain", async (tab) => {
+      const pressed = () => [...document.querySelectorAll('#orders [aria-pressed="true"]')].map((b) => b.textContent);
+      await tab.clickOn("#orders button", "Git");
+      expect("an order", await tab.run(pressed), ["Git, for Kubernetes"]);
+      await tab.clickOn("#orders button", "Terraform");
+      expect("another order", await tab.run(pressed), ["Terraform, for what isn't at home"]);
+      await tab.clickOn("#orders button", "Terraform");
+      expect("no order", await tab.run(pressed), []);
+
+      await chapter(tab, "change");
+      await tab.clickOn("#send-change");
+      const step = () => [...document.querySelectorAll("#path li")].findIndex((li) => li.hasAttribute("data-now"));
+      expect("where a change begins", await tab.until(step).catch(() => 0), 1);
+      await picture(tab, "change");
+      expect("where it's a moment later", await tab.until(() => document.querySelector("#path li:nth-child(3)[data-now]") !== null), true);
+      await chapter(tab, "keyhole");
+      expect("whoever goes on doesn't follow it any more", await tab.until(() => !document.querySelector("#path [data-now]")), true);
     }),
-    visit(async (tab) => {
-      // A link can lead straight to a part of the map.
-      expect("a link to a part", await tab.until(() => document.querySelector(".about-part.chosen")?.id), "vault");
-      await tab.clickOn(".about-part.chosen a[href^='#']");
-      expect("a link on a plate", await tab.run(() => document.querySelector(".about-part.chosen").id !== "vault" && location.hash.length > 1), true);
-      await tab.clickOn("#map-keys label", "Only tux");
-      expect("only tux", await tab.run(() => [document.querySelectorAll("#wall .lamp.round.on").length, document.querySelectorAll("#wall .lamp.square.on").length > 5]), [0, true]);
-      await picture(tab, "map");
-    }, 1440, 900, "/#vault"),
-    ...[[320, 640], [360, 740], [390, 844], [820, 1100], [1440, 900]].map(([width, height]) => visit(async (tab) => {
+    visit("log", async (tab) => {
+      expect("entries in the log", await tab.run(() => document.querySelectorAll("#book details").length), 9);
+      await still(tab);
+      const before = await tab.run(() => document.querySelector("#model").toDataURL().length);
+      await tab.clickOn("#book details:nth-of-type(2) summary");
+      await tab.until(async (before) => { await new Promise((next) => setTimeout(next, 300)); return document.querySelector("#model").toDataURL().length !== before; }, before);
+      await tab.clickOn("#book details:nth-of-type(5) summary");
+      expect("only one page is open", await tab.run(() => [...document.querySelectorAll("#book details")].map((d) => d.open).indexOf(true) + document.querySelectorAll("#book details[open]").length), 5);
+      await picture(tab, "log");
+    }, 390, 844),
+    visit("start", async (tab) => {
+      await tab.clickOn("#contents-key");
+      expect("the contents", await tab.run(() => [document.querySelector("#contents").matches(":popover-open"), document.querySelectorAll("#contents a").length === new Set([...document.querySelectorAll("#contents a")].map((a) => a.hash)).size]), [true, true]);
+      await tab.clickOn("#contents a", "Tailscale");
+      expect("a line in the contents", await tab.until(() => document.querySelector("#contents a[aria-current]")?.hash === "#tailscale" && location.hash), "#tailscale");
+      expect("the contents close", await tab.run(() => document.querySelector("#contents").matches(":popover-open")), false);
+      await chapter(tab, "all");
+      await tab.clickOn("#together");
+      expect("back together", await tab.run(text, "#together"), "Take it apart again");
+      await sleep(900);
+      await picture(tab, "together");
+      await tab.clickOn("#together");
+      expect("and apart again", await tab.run(text, "#together"), "Put it back together");
+    }, 390, 844),
+    ...[[320, 640], [360, 740], [390, 844], [820, 1100], [1440, 900]].map(([width, height]) => visit("start", async (tab) => {
       // Whoever reads or taps something doesn't want the page to jump away.
       expect(`what moves at ${width}px without anyone doing anything`, await tab.run(async () => {
-        const all = [...document.querySelectorAll("h2[id]")], where = () => all.map((h) => Math.round(h.getBoundingClientRect().top + scrollY));
+        const all = [...document.querySelectorAll("[data-scene]")], where = () => all.map((e) => Math.round(e.getBoundingClientRect().top + scrollY));
         const before = where(), moved = {};
-        const watch = async (ms, when) => {
-          for (const until = performance.now() + ms; performance.now() < until; await new Promise((next) => setTimeout(next, 40))) {
-            for (const [i, y] of where().entries()) if (y !== before[i]) { moved[`${all[i].id}, ${when}`] = y - before[i]; before[i] = y; }
+        for (const chapter of all) {
+          chapter.scrollIntoView();
+          for (const until = performance.now() + (chapter.id === "pull" ? 2500 : 450); performance.now() < until; await new Promise((next) => setTimeout(next, 40))) {
+            for (const [i, y] of where().entries()) if (y !== before[i]) { moved[`${all[i].id}, at ${chapter.id}`] = y - before[i]; before[i] = y; }
           }
-        };
-        await watch(5000, "at the top");
-        for (const h of all) {
-          h.scrollIntoView({ behavior: "instant" });
-          await watch(h.id === "way" ? 3500 : 700, `at ${h.id}`);
         }
         return moved;
       }), {});

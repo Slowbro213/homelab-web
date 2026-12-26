@@ -100,10 +100,8 @@ class Tab extends Same {
     await this.send("Page.addScriptToEvaluateOnNewDocument", { source: `(${code})(...${JSON.stringify(values)})` });
   }
 
-  async run(code, ...values) {
-    const { result, exceptionDetails } = await this.send("Runtime.evaluate", {
-      expression: `(async () => JSON.stringify(await (${code})(...${JSON.stringify(values)})))()`, awaitPromise: true, returnByValue: true, userGesture: true,
-    });
+  async evaluate(expression) {
+    const { result, exceptionDetails } = await this.send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, userGesture: true });
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
     return result.value === undefined ? undefined : JSON.parse(result.value);
   }
@@ -121,6 +119,19 @@ class Tab extends Same {
     await this.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: at.x, y: at.y });
     await this.send("Input.dispatchMouseEvent", { type: "mousePressed", ...at });
     await this.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...at });
+  }
+
+  async hover(x, y) {
+    await this.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: Math.round(x), y: Math.round(y) });
+  }
+
+  async drag(x, y, toX, toY) {
+    const mouse = (type, t, buttons) => this.send("Input.dispatchMouseEvent", { type, x: Math.round(x + (toX - x) * t), y: Math.round(y + (toY - y) * t), button: "left", buttons, clickCount: 1 });
+    await mouse("mouseMoved", 0, 0);
+    await mouse("mousePressed", 0, 1);
+    for (let i = 1; i <= 10; i++) { await sleep(20); await mouse("mouseMoved", i / 10, 1); }
+    await sleep(120);
+    await mouse("mouseReleased", 1, 0);
   }
 
   async close() {

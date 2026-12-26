@@ -14,7 +14,7 @@
 #model:focus-visible { outline-offset: -6px; }
 
 .status { position: absolute; bottom: 8px; left: 14px; display: flex; gap: 8px; align-items: center; max-width: calc(100% - 74px); padding: 3px 8px 3px 6px; border-radius: 6px; background: rgb(255 255 255 / .86); font-size: 14px; font-weight: 550; line-height: 1.35; font-variant-numeric: tabular-nums; pointer-events: none; }
-@media (max-width: 379px) { .status { font-size: 13.4px; } }
+@media (max-width: 379px), (max-height: 400px) { .stage .status { font-size: 13.4px; } }
 .status i { flex: none; width: 10px; height: 10px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); }
 .status[data-state="good"] i { background: #35d073; }
 .status[data-state="bad"] i { background: var(--trouble); }

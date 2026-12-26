@@ -55,18 +55,35 @@ export async function start(state = "healthy") {
     const up = state === "away" ? await fetch(address).then((r) => r.ok, () => false)
       : await fetch(`http://localhost:${visitors}/panel`, { headers: { Origin: address, "CF-Connecting-IP": `192.0.2.${tries}` } }).then((r) => r.json()).then((panel) => panel.parts.length > 0, () => false);
     if (up) break;
-    if (tries > 100) throw new Error(`the site with a ${state} homelab didn't start`);
+    if (tries > 400) throw new Error(`the site with a ${state} homelab didn't start`);
     await sleep(50);
   }
   return { address, keyhole: `http://localhost:${visitors}`, stop: () => children.forEach((c) => c.kill()) };
 }
 
-/** Opens the page, and waits until everything on it has its place. */
+/** Opens the page, and waits until it knows how the homelab is and has been taken apart. */
 export async function settle(tab, address) {
   await tab.go(address);
   await tab.until(async () => {
     await document.fonts.ready;
-    return document.querySelector("#ready").textContent === "Ready" && /lamps? (is|are) on/.test(document.querySelector("#map-count").textContent);
+    return document.querySelector("#status").dataset.state !== "unknown" && performance.now() > 2800;
+  });
+}
+
+/** Goes to a chapter without the way in between. */
+export async function chapter(tab, id) {
+  await tab.run((id) => {
+    document.documentElement.style.scrollBehavior = "auto";
+    document.getElementById(id).scrollIntoView();
+  }, id);
+}
+
+/** Waits until nothing in the drawing moves. Where questions are on their way, that never happens. */
+export async function still(tab) {
+  await tab.until(async () => {
+    const canvas = document.querySelector("#model"), before = canvas.toDataURL();
+    await new Promise((next) => setTimeout(next, 200));
+    return canvas.toDataURL() === before;
   });
 }
 

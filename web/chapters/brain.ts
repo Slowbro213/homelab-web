@@ -3,7 +3,7 @@ import { isOld } from "../live/connection.ts";
 import type { Homelab } from "../live/homelab.ts";
 import type { Change } from "../live/protocol.ts";
 import { ago } from "../live/words.ts";
-import { all, calm, get, make } from "./dom.ts";
+import { all, get, make } from "./dom.ts";
 import type { Stage } from "./stage.ts";
 
 /** The cables that an order takes, as they're called in the model. */
@@ -38,7 +38,7 @@ export function begin(homelab: Homelab, stage: Stage) {
     for (const i of steps.keys()) {
       at(i);
       if (follow) steps[i]!.scrollIntoView({ block: "nearest" });
-      if (!calm.matches) stage.send({ path: i ? [stop(i - 1), stop(i)] : [...stage.model.cable("git").slice(0, 2), stop(0)], lasts: 800, kind: "change" });
+      stage.send({ path: i ? [stop(i - 1), stop(i)] : [...stage.model.cable("git").slice(0, 2), stop(0)], lasts: 800, kind: "change" });
       await new Promise((done) => setTimeout(done, each));
       if (mine !== turn) return;
     }
@@ -49,7 +49,7 @@ export function begin(homelab: Homelab, stage: Stage) {
     if (here !== "brain" && stage.model.order) press("");
     if (here !== "change") { turn++; for (const step of steps) step.removeAttribute("data-now"); }
     // The first time, each cable shows what goes through it.
-    if (here === "brain" && !calm.matches) for (const order of Object.keys(cables)) play(order);
+    if (here === "brain") for (const order of Object.keys(cables)) play(order);
   });
 
   // ---- what Argo CD did lately ----

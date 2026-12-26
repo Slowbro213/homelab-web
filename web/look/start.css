@@ -1,10 +1,13 @@
-.start { padding: 26px var(--side) 6px; }
-.start p { max-width: 30em; margin-top: 14px; }
+.start { container-type: inline-size; padding: 26px var(--side) 6px; }
+/* As big as they can be, so that the headline takes two lines and the buttons one. */
+.start h1 { font-size: min(11.55cqi, 46px); }
 .start .keys { gap: 8px; margin-top: 20px; }
-.start .key { padding-inline: clamp(10px, 8vw - 14px, 16px); font-size: clamp(16px, 4.8vw, 18px); }
+.start .key { padding-inline: clamp(10px, 9cqi - 14px, 16px); font-size: clamp(15px, 5.5cqi, 18px); }
+.start p { max-width: 30em; margin-top: 14px; }
 
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
   .start { display: flex; flex-direction: column; justify-content: center; grid-area: 1 / 1; min-height: 100svh; padding-block: clamp(16px, 5.3vh, 48px) clamp(16px, 10vh, 90px); }
+  .start h1 { font-size: min(11.55cqi, 76px); }
   .start p { margin-top: clamp(12px, 2.7vh, 24px); font-size: 22px; line-height: 1.4; }
   .start .keys { margin-top: clamp(16px, 3.6vh, 32px); }
 }

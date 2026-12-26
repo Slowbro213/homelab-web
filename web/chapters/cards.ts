@@ -9,7 +9,7 @@ import type { Stage } from "./stage.ts";
 export function begin(homelab: Homelab, stage: Stage) {
   const cards = new Map(all(".card").map((c) => [c.dataset.part!, c])), chips = all<HTMLButtonElement>(".chips button"), drawing = get("stage");
   const rules = [...cards].flatMap(([from, { dataset }]) => words(dataset.asks).map((to) => ({ from, to })));
-  let open: HTMLElement | null = null;
+  let open: HTMLElement | null = null, from: HTMLElement | null = null, handed = false;
 
   /** On a wide screen, a card lies on the text and not on the names in it, so that one can go from one to the next. */
   const place = (card: HTMLElement) => {
@@ -38,22 +38,27 @@ export function begin(homelab: Homelab, stage: Stage) {
     // They'd close by themselves when somebody turns the drawing, and that's when they're needed.
     card.popover = "manual";
     card.addEventListener("beforetoggle", (e) => {
-      if ((e as ToggleEvent).newState !== "open") return;
-      const before = open;
-      open = card;
-      before?.hidePopover();
-      place(card);
-      card.scrollTop = 0;
-      tell();
-      stage.choose(id, card.dataset.title, rules.filter((r) => r.from === id || r.to === id));
-      for (const chip of chips) chip.setAttribute("aria-expanded", `${chip.dataset.part === id}`);
+      const focus = document.activeElement as HTMLElement | null, inside = !!focus?.closest(".card");
+      if ((e as ToggleEvent).newState === "open") {
+        const before = open;
+        open = card;
+        handed = inside;
+        if (!inside) from = focus;
+        before?.hidePopover();
+        place(card);
+        card.scrollTop = 0;
+        tell();
+        stage.choose(id, card.dataset.title, rules.filter((r) => r.from === id || r.to === id));
+      } else if (open === card) {
+        open = null;
+        // Whoever uses a keyboard goes on where they were before.
+        if (inside) from?.focus({ preventScroll: true });
+        stage.choose("");
+      }
+      for (const chip of chips) chip.setAttribute("aria-expanded", `${chip.dataset.part === open?.dataset.part}`);
     });
-    card.addEventListener("toggle", (e) => {
-      if ((e as ToggleEvent).newState === "open" || open !== card) return;
-      open = null;
-      stage.choose("");
-      for (const chip of chips) chip.setAttribute("aria-expanded", "false");
-    });
+    // The focus was in another card, and that one is gone.
+    card.addEventListener("toggle", (e) => { if ((e as ToggleEvent).newState === "open" && handed) card.querySelector<HTMLElement>(".close")!.focus(); });
   }
   const close = () => open?.hidePopover();
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });

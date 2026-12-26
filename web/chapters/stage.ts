@@ -114,7 +114,9 @@ export class Stage {
     this.wake();
   }
 
+  /** Lets a dot travel. Whoever asked for less motion reads the same in the text. */
   send(dot: Omit<Dot, "from" | "back"> & Partial<Dot>) {
+    if (calm.matches) return;
     this.model.dots.push({ from: performance.now(), back: false, ...dot });
     this.wake();
   }

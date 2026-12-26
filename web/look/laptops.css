@@ -12,9 +12,11 @@
 .tiles path + path { stroke-width: 1; }
 .tiles i { font-style: normal; }
 @media (scripting: none) { .tiles b, .tiles [data-measure="temperature"] { display: none; } }
-.machine .now { min-height: 2.9em; margin-top: 20px; font-variant-numeric: tabular-nums; }
+/* So much room is there from the beginning, because the numbers come later. */
+.machine .now { min-height: 7.2em; margin-top: 20px; font-variant-numeric: tabular-nums; }
 
 @media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
   .tiles { max-width: 460px; }
   .tiles b { font-size: 44px; }
+  .machine .now { min-height: 4.4em; }
 }

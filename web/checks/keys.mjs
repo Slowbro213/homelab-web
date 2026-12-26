@@ -1,75 +1,86 @@
 // Goes through the page with nothing but a keyboard.
-import { sleep } from "./firefox.mjs";
-import { settle } from "./homelab.mjs";
+import { chapter, settle, still } from "./homelab.mjs";
 
 /** Runs in the page: what has the focus, and whether one can see that. */
 function focused() {
   const e = document.activeElement;
   if (!e || e === document.body) return null;
-  // Some inputs are hidden, and something around them shows the focus instead.
-  const shows = [e, ...(e.labels ?? []), e.parentElement, e.nextElementSibling].filter(Boolean).some((x) => {
+  // The switches are hidden, and what's next to them shows the focus instead.
+  const shows = [e, e.nextElementSibling].filter(Boolean).some((x) => {
     const { outlineStyle, outlineWidth } = getComputedStyle(x);
     return outlineStyle !== "none" && parseFloat(outlineWidth) >= 2;
   });
-  const box = (e.labels?.[0] ?? e).getClientRects()[0] ?? e.getBoundingClientRect();
-  const top = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, box.x + Math.min(box.width / 2, 40))), Math.min(innerHeight - 1, Math.max(0, box.y + Math.min(box.height / 2, 12))));
-  return {
-    name: `${e.tagName.toLowerCase()} ${(e.ariaLabel || e.labels?.[0]?.textContent || e.textContent || "").trim().replaceAll(/\s+/g, " ").slice(0, 40)}`, group: e.type === "radio" ? e.name : null,
-    shows, seen: box.bottom > 0 && box.top < innerHeight && !!top && (e.contains(top) || top.contains(e) || !!e.labels?.[0]?.contains(top)),
-  };
+  const box = e.getClientRects()[0] ?? e.getBoundingClientRect(), top = document.elementFromPoint(box.x + Math.min(box.width / 2, 40), box.y + Math.min(box.height / 2, 12));
+  return { name: `${e.tagName.toLowerCase()} ${(e.ariaLabel || e.labels?.[0]?.textContent || e.textContent || "").trim().replaceAll(/\s+/g, " ").slice(0, 40)}`, shows, seen: !!top && (e.contains(top) || !!e.labels?.[0]?.contains(top)) };
+}
+
+/** Runs in the page: how many percent of the drawing aren't what they were the first time. */
+function changed() {
+  const canvas = document.querySelector("#model"), { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height), first = window.first ??= data;
+  let n = 0;
+  for (let i = 0; i < data.length; i += 4) if (Math.abs(data[i] - first[i]) + Math.abs(data[i + 1] - first[i + 1]) + Math.abs(data[i + 2] - first[i + 2]) > 90) n++;
+  return n * 400 / data.length;
 }
 
 export default async function ({ visitor, start, expect, picture }) {
-  await Promise.all([[1440, 900], [390, 844]].map(([width, height]) => visitor(width, height, async (tab) => {
-    const { address } = await start();
-    await settle(tab, address);
+  const { address } = await start();
+  await Promise.all([[1440, 900], [390, 844]].flatMap(([width, height]) => [
+    visitor(width, height, async (tab) => {
+      await settle(tab, address);
+      const at = () => tab.run(() => { const { activeElement: e } = document; return e.dataset.part ?? (e.id || e.className); }), open = () => tab.run(() => document.querySelector(".card:popover-open")?.dataset.part ?? "");
 
-    // The red button.
-    await tab.run(() => { scrollTo(0, 0); document.querySelector("#selector input:checked").focus(); });
-    await tab.press("ArrowDown");
-    expect(`${width}: what the arrow chooses`, await tab.run(() => document.querySelector("#selector input:checked").value), "all");
-    await tab.press("Tab");
-    expect(`${width}: after the knob`, await tab.run(() => document.activeElement.id), "press");
-    await tab.press("Enter");
-    const cover = () => document.querySelector("#guard").classList.contains("open");
-    expect(`${width}: Enter lifts the cover`, await tab.run(cover), true);
-    await tab.press("Escape");
-    expect(`${width}: Escape closes it`, await tab.run(cover), false);
-    await tab.press("Enter");
-    await sleep(100);
-    await tab.press("Enter");
-    expect(`${width}: Enter presses the button`, await tab.until(() => document.querySelector("#ready").textContent === "Working"), true);
-    await picture(tab, `pressed-${width}`);
+      // From a name to its card, to another card, and back.
+      await chapter(tab, "keep");
+      await still(tab);
+      await tab.run(() => document.querySelector('.chips [data-part="vault"]').focus());
+      await tab.press("Enter");
+      expect(`${width}: Enter opens a card`, await open(), "vault");
+      // In Firefox, the card is a stop as well, because it can be scrolled.
+      for (let i = 0; i < 2 && await at() !== "close"; i++) await tab.press("Tab");
+      expect(`${width}: the next stop is in the card`, await at(), "close");
+      await picture(tab, `card-${width}`);
+      while (await tab.run(() => document.activeElement.textContent) !== "PostgreSQL") await tab.press("Tab");
+      await tab.press("Enter");
+      expect(`${width}: from one card to another`, [await open(), await tab.until(() => document.activeElement.closest("#part-postgres")?.dataset.part)], ["postgres", "postgres"]);
+      await tab.press("Escape");
+      expect(`${width}: Escape closes it`, [await open(), await at()], ["", "vault"]);
 
-    // The map: from a part to its plate, and back.
-    await tab.run(() => document.querySelector('#wall a[href="#vault"]').focus());
-    await tab.press("Enter");
-    expect(`${width}: Enter opens a plate`, await tab.run(() => document.activeElement.id), "vault");
-    await tab.press("Escape");
-    expect(`${width}: Escape goes back to the map`, await tab.run(() => document.activeElement.getAttribute("href")), "#vault");
+      // The drawing turns with the arrows. There are no pods in this one, so nothing else changes.
+      await chapter(tab, "nixos");
+      await tab.run(() => document.querySelector("#model").focus({ preventScroll: true }));
+      await still(tab);
+      await tab.run(changed);
+      await tab.press("ArrowRight");
+      await still(tab);
+      const there = await tab.run(changed);
+      await tab.press("ArrowLeft");
+      await still(tab);
+      expect(`${width}: the arrows turn it, and back`, [there > 5, await tab.run(changed) < 0.5], [true, true]);
 
-    // Every stop on the way through.
-    // This comes last, because it ends outside of the page.
-    const other = await start();
-    await settle(tab, other.address);
-    const stops = [];
-    await tab.press("Tab");
-    expect(`${width}: the first stop`, (await tab.run(focused)).name, /^a (Skip|Go) /);
-    for (let i = 0; i < 260; i++) {
-      const stop = await tab.run(focused);
-      if (!stop) break;
-      stops.push(stop);
+      // Only one of them can do that at a time.
+      if (width < 1000) return;
+      await chapter(tab, "pull");
+      await tab.until(() => !document.querySelector('#pulls [aria-disabled="true"]'));
+      await tab.run(() => document.querySelector('#pulls [data-do="one"]').focus());
+      await tab.press("Enter");
+      expect(`${width}: Enter breaks something`, await tab.until(() => document.querySelector("#story li p")?.textContent), "You pressed the button.");
+    }),
+    visitor(width, height, async (tab) => {
+      // Every stop on the way through. This one comes to its end outside of the page.
+      await settle(tab, address);
+      const stops = [];
       await tab.press("Tab");
-    }
-    const all = await tab.run(() => {
-      const seen = new Set();
-      return [...document.querySelectorAll("a[href], button, input, summary, [tabindex='0']")].filter((e) => {
-        if (e.disabled || e.type === "radio" && (seen.has(e.name) || !seen.add(e.name))) return false;
-        return (e.labels?.[0] ?? e).checkVisibility({ visibilityProperty: true });
-      }).length;
-    });
-    expect(`${width}: stops`, stops.length >= all - 2, true);
-    expect(`${width}: stops that don't show the focus`, stops.filter((s) => !s.shows).map((s) => s.name), []);
-    expect(`${width}: stops behind something, or off the screen`, stops.filter((s) => !s.seen).map((s) => s.name), []);
-  }, { calm: true })));
+      expect(`${width}: the first stop`, (await tab.run(focused)).name, "a Skip the drawing");
+      for (let i = 0; i < 200; i++) {
+        const stop = await tab.run(focused);
+        if (!stop) break;
+        stops.push(stop);
+        await tab.press("Tab");
+      }
+      const all = await tab.run(() => [...document.querySelectorAll("a[href], button, input, summary, [tabindex='0']")].filter((e) => e.checkVisibility({ visibilityProperty: true })).length);
+      expect(`${width}: stops`, stops.length >= all, true);
+      expect(`${width}: stops that don't show the focus`, stops.filter((s) => !s.shows).map((s) => s.name), []);
+      expect(`${width}: stops behind something, or off the screen`, stops.filter((s) => !s.seen).map((s) => s.name), []);
+    }, { calm: true }),
+  ]));
 }

@@ -1,15 +1,15 @@
 // The three programs that visitors may break, and what happens to them.
-import type { Homelab } from "../live/homelab.ts";
+import type { Answer, Homelab } from "../live/homelab.ts";
 import type { Experiment, Run } from "../live/protocol.ts";
 import { plans, recorded, report, seconds, story } from "../live/words.ts";
-import { all, get, make } from "./dom.ts";
+import { all, get, make, say } from "./dom.ts";
 import type { Stage } from "./stage.ts";
 
 const hint = "Everybody who's here right now shares these three, so somebody else may be faster than you.";
 
 export function begin(homelab: Homelab, stage: Stage) {
   const box = get("pulls"), keys = all<HTMLButtonElement>("button", box), answer = get("answer"), [who, how] = [answer.querySelector("b")!, answer.querySelector("span")!], plan = get("plan"), list = get("story");
-  let sending = false, over: Experiment | null = null, said: { title: string; text: string; until: number } | null = null, shown = "", since: number | null = null;
+  let sending = false, over: Experiment | null = null, said: { title: string; text: string; until: number } | null = null, shown = "", last: Answer | null = null, since = 0;
 
   /** One place says everything: what would happen, what's happening, and how it went. */
   const tell = () => {
@@ -54,14 +54,16 @@ export function begin(homelab: Homelab, stage: Stage) {
       sending = false;
       said = no ? { title: "Not now.", text: no, until: Date.now() + 6000 } : null;
       tell();
+      write();
     });
   }
 
   const presser = (id: number) => homelab.news.recording ? "I" : id === homelab.mine ? "You" : "Somebody";
-  let run: Run | null = null;
+  let run: Run | null = null, played = false;
   // Whoever reads something further down doesn't want it to move because somebody else presses a button.
   const write = () => {
-    if (stage.here !== "pull" || !run) return;
+    // While a wish is on its way, nobody knows yet whose run this is.
+    if (stage.here !== "pull" || !run || sending) return;
     list.hidden = false;
     // Some steps belong into a line that's already there, so all of them are written anew.
     list.replaceChildren(...story(run, presser(run.id)).map(({ ms, who, text }) => make("li", "", make("time", "", `${(ms / 1000).toFixed(1)} s`), make("p", "", make("b", "", who), ` ${text}`))));
@@ -83,18 +85,23 @@ export function begin(homelab: Homelab, stage: Stage) {
     end: (now, count) => { run = now; write(); said = { ...report(now, count, !!homelab.news.recording), until: Infinity }; tell(); },
   });
 
-  homelab.answered(({ at, lamp, on, ms }) => {
-    const { recording } = homelab.news;
-    since = lamp ? null : since ?? at;
-    answer.dataset.state = lamp ? "yes" : "no";
-    who.textContent = lamp ? `${lamp} on ${on} answered` : "No answer";
-    how.textContent = recording ? recorded(recording) : lamp ? `after ${ms} ms` : at - since! > 900 ? `for ${seconds(at - since!)}` : "";
+  const show = () => {
+    const { there, recording } = homelab.news, off = there === false && !recording && !last?.lamp;
+    if (!off && !last) return;
+    answer.dataset.state = off ? "none" : last!.lamp ? "yes" : "no";
+    say(who, off ? "My homelab doesn't answer" : last!.lamp ? `${last!.lamp} on ${last!.on} answered` : "No answer");
+    say(how, off ? "It may be off, or my internet is." : recording ? recorded(recording) : last!.lamp ? `after ${last!.ms} ms` : last!.at - since > 900 ? `for ${seconds(last!.at - since)}` : "");
+  };
+  homelab.answered((now) => {
+    if (now.lamp || !last || last.lamp) since = now.at;
+    last = now;
+    show();
   });
-  homelab.hear(({ there, recording }) => {
-    if (there !== false || recording) return tell();
-    answer.dataset.state = "none";
-    who.textContent = "My homelab doesn't answer";
-    how.textContent = "It may be off, or my internet is.";
+  homelab.hear(({ recording }) => {
+    // What a recording has said doesn't count any more when it's over.
+    if (played && !recording) last = null;
+    played = !!recording;
+    show();
     tell();
   });
   setInterval(tell, 100);

@@ -1,7 +1,7 @@
 // Tries the site out in a real browser, against homelabs that are made up.
 //
 //   node web/checks/run.mjs                  everything
-//   node web/checks/run.mjs map press        only these
+//   node web/checks/run.mjs drawing press    only these
 //   PICTURES=/tmp/x node web/checks/run.mjs  and leaves pictures there
 //
 // It needs Go, Firefox, and keyhole's repo next to this one, or its path in KEYHOLE.
@@ -11,7 +11,7 @@ import { openChromium } from "./chromium.mjs";
 import { openFirefox } from "./firefox.mjs";
 import { build, start, stop } from "./homelab.mjs";
 
-const all = ["page", "map", "press", "states", "guards", "rest", "keys", "plain", "calm"];
+const all = ["page", "drawing", "press", "states", "guards", "rest", "keys", "plain", "calm"];
 const chosen = process.argv.length > 2 ? process.argv.slice(2) : all, pictures = process.env.PICTURES;
 const unknown = chosen.filter((name) => !all.includes(name));
 if (unknown.length) throw new Error(`There's no check called ${unknown.join(" or ")}. There are ${all.join(", ")}.`);

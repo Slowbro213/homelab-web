@@ -81,6 +81,13 @@ export default async function ({ visitor, start, expect, picture }) {
     visitor(width, height, async (tab) => {
       // Every stop on the way through. This one comes to its end outside of the page.
       await settle(tab, address);
+      // Buttons may still come in on the way, such as the one for new lines, and whoever is past them doesn't have to go back.
+      await tab.until(() => document.querySelector("#slips button"));
+      await tab.run(() => {
+        window.there = new Set([...document.querySelectorAll("a[href], button, input, summary, [tabindex='0']")].filter((e) => e.checkVisibility({ visibilityProperty: true })));
+        window.been = new Set();
+        document.addEventListener("focusin", (e) => window.been.add(e.target));
+      });
       const stops = [];
       await tab.press("Tab");
       expect(`${width}: the first stop`, (await tab.run(focused)).name, "a Skip the drawing");
@@ -90,8 +97,7 @@ export default async function ({ visitor, start, expect, picture }) {
         stops.push(stop);
         await tab.press("Tab");
       }
-      const all = await tab.run(() => [...document.querySelectorAll("a[href], button, input, summary, [tabindex='0']")].filter((e) => e.checkVisibility({ visibilityProperty: true })).length);
-      expect(`${width}: stops`, stops.length >= all, true);
+      expect(`${width}: left out`, await tab.run(() => [...window.there].filter((e) => !window.been.has(e) && e.checkVisibility({ visibilityProperty: true })).map((e) => e.id || e.textContent.trim().slice(0, 40))), []);
       expect(`${width}: stops that don't show the focus`, stops.filter((s) => !s.shows).map((s) => s.name), []);
       expect(`${width}: stops behind something, or off the screen`, stops.filter((s) => !s.seen).map((s) => s.name), []);
     }, { calm: true }),

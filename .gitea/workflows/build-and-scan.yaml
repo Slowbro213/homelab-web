@@ -1,0 +1,143 @@
+name: build-and-scan
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  image:
+    runs-on: gitea-buildah
+    permissions:
+      code: read
+    env:
+      REGISTRY: registry.gentoo.lan
+      # Hardcoded rather than derived from the repository name, which may not
+      # be lowercase; OCI reference names must be.
+      IMAGE_REPO: frontends/homelab-web
+      ZOT_USERNAME: ${{ secrets.ZOT_USERNAME }}
+      ZOT_PASSWORD: ${{ secrets.ZOT_PASSWORD }}
+      GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+
+    steps:
+      - name: Checkout
+        shell: sh
+        run: |
+          git init .
+          GITEA_URL="${GITEA_INSTANCE_URL:-$GITHUB_SERVER_URL}"
+          GITEA_URL="${GITEA_URL%/}"
+          git remote add origin "${GITEA_URL}/${GITHUB_REPOSITORY}.git"
+          git config --global --add safe.directory "$PWD"
+
+          if [ -n "${GITEA_TOKEN:-}" ]; then
+            git -c "http.extraHeader=Authorization: token ${GITEA_TOKEN}" fetch --depth 1 origin "${GITHUB_SHA}"
+          else
+            git fetch --depth 1 origin "${GITHUB_SHA}"
+          fi
+
+          git checkout --detach FETCH_HEAD
+
+      - name: Configure registry auth
+        shell: sh
+        run: |
+          set -eu
+
+          # crane and trivy read $DOCKER_CONFIG; buildah is pointed at the same
+          # file via REGISTRY_AUTH_FILE in the build step.
+          export DOCKER_CONFIG="$HOME/.docker"
+          mkdir -p "$DOCKER_CONFIG"
+
+          ZOT_USERNAME="$(printf '%s' "$ZOT_USERNAME" | tr -d '\r\n')"
+          ZOT_PASSWORD="$(printf '%s' "$ZOT_PASSWORD" | tr -d '\r\n')"
+
+          AUTH="$(printf '%s:%s' "$ZOT_USERNAME" "$ZOT_PASSWORD" | base64 | tr -d '\r\n')"
+
+          cat > "$DOCKER_CONFIG/config.json" <<EOF
+          {"auths":{"${REGISTRY}":{"auth":"${AUTH}"}}}
+          EOF
+
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> "$GITHUB_ENV"
+
+          test -s "$DOCKER_CONFIG/config.json"
+          grep -q "\"${REGISTRY}\"" "$DOCKER_CONFIG/config.json"
+          grep -q '"auths"' "$DOCKER_CONFIG/config.json"
+
+      - name: Name the image
+        shell: sh
+        run: |
+          set -eu
+
+          # The runner trusts only the homelab's own CA. Everything from here on also
+          # talks to Docker Hub, npm or Go's proxy, so it gets both.
+          COMBINED_CA=/tmp/ca-combined.crt
+          cat /etc/ssl/certs/ca-certificates.crt "${SSL_CERT_FILE}" > "${COMBINED_CA}"
+          echo "SSL_CERT_FILE=${COMBINED_CA}" >> "$GITHUB_ENV"
+
+          echo "IMAGE=${REGISTRY}/${IMAGE_REPO}:${GITHUB_SHA}" >> "$GITHUB_ENV"
+
+      - name: Build and push immutable image
+        shell: sh
+        run: |
+          set -eu
+
+          export DOCKER_CONFIG="$HOME/.docker"
+          export REGISTRY_AUTH_FILE="${DOCKER_CONFIG}/config.json"
+
+          # The files that pages of the site before this one still ask for.
+          mkdir -p previous
+          if crane digest "${REGISTRY}/${IMAGE_REPO}:main" >/dev/null 2>&1; then
+            crane export "${REGISTRY}/${IMAGE_REPO}:main" /tmp/previous.tar
+            tar -xf /tmp/previous.tar -C previous site/assets
+            mv previous/site/assets previous/assets
+            rm -r previous/site /tmp/previous.tar
+          fi
+
+          # chroot isolation + vfs so the build needs no user namespaces and no
+          # /dev/fuse (baseline PodSecurity). --network host reuses the pod's
+          # network (netns=host in containers.conf), avoiding rootless network
+          # setup.
+          buildah bud \
+            --isolation chroot \
+            --storage-driver vfs \
+            --network host \
+            --file "${PWD}/Dockerfile" \
+            --tag "${IMAGE}" \
+            "${PWD}"
+
+          # zot only accepts OCI manifests (docker v2s2 is rejected with 415).
+          buildah push --storage-driver vfs --format oci "${IMAGE}"
+
+      - name: Scan image with Trivy
+        shell: sh
+        # The image holds one static Go binary, so every finding is in Go or a
+        # module. --ignore-unfixed leaves only those that an update fixes; an
+        # accepted one goes in .trivyignore with its reason.
+        #
+        # The DB download is the step's only network call, and the runner's
+        # route to mirror.gcr.io sometimes drops (it has no IPv6), so it is
+        # fetched with retries first. Trivy itself only tries another
+        # repository on registry errors, not on a failed connection.
+        run: |
+          set -eu
+
+          for i in 1 2 3 4 5; do
+            trivy image --download-db-only && break
+            [ "$i" -lt 5 ] || exit 1
+            sleep $((i * 15))
+          done
+
+          trivy image \
+            --skip-db-update \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            "${IMAGE}"
+
+      # Argo CD's image updater looks at this tag every two minutes and puts what it
+      # finds there online (clusters/gentoo/apps/homelab-web.yaml in the homelab repo).
+      - name: Put the image online
+        shell: sh
+        run: |
+          crane copy "${IMAGE}" "${REGISTRY}/${IMAGE_REPO}:main"
+          echo "Online: ${IMAGE} $(crane digest "${IMAGE}")"

@@ -16,7 +16,7 @@ HOMELAB=${HOMELAB:-../../Github/homelab}
 KEYHOLE=${KEYHOLE:-../keyhole}
 WORK=${WORK:-${TMPDIR:-/tmp}/homelab-copy}
 PORT=${PORT:-8088}
-export KUBECONFIG="$WORK/kubeconfig" HELM_CACHE_HOME="$WORK/helm" HELM_CONFIG_HOME="$WORK/helm" HELM_DATA_HOME="$WORK/helm"
+export KUBECONFIG="$WORK/kubeconfig"
 
 SUBNET=10.77.0.0/24
 GIT=10.77.0.3 # Pods can't ask Docker for a name.
@@ -41,6 +41,7 @@ machines() {
     "$K3S" server --node-name cachyos --tls-san 127.0.0.1 >/dev/null
   docker run -d --name copy-tux --hostname tux "${common[@]}" -e K3S_URL=https://copy-cachyos:6443 \
     "$K3S" agent --node-name registry.gentoo.lan >/dev/null
+  for name in copy-cachyos copy-tux; do docker exec $name mount --make-rshared /; done # for the node exporter
   until docker exec copy-cachyos cat /etc/rancher/k3s/k3s.yaml 2>/dev/null | sed 's/:6443/:16443/' > "$KUBECONFIG" \
     && [ "$(kubectl get nodes --no-headers 2>/dev/null | grep -c ' Ready')" = 2 ]; do sleep 2; done
 }
@@ -125,6 +126,9 @@ YAML
   kubectl apply -n argocd --server-side --force-conflicts -f "$WORK/homelab/apps/argocd/config/argocd-cm.yaml"
   # Its web interface would have made this up. There's none here.
   kubectl -n argocd patch secret argocd-secret --patch '{"stringData": {"server.secretkey": "copy"}}'
+  for part in deployment/argocd-redis deployment/argocd-repo-server statefulset/argocd-application-controller; do
+    kubectl -n argocd rollout status --timeout=180s "$part"
+  done
   local apps=$WORK/homelab/clusters/gentoo/apps
   kubectl apply -f "$apps/projects.yaml" >/dev/null
 
@@ -132,15 +136,17 @@ YAML
   kubectl create namespace kyverno --dry-run=client -o yaml | kubectl apply -f -
   kubectl apply -f "$apps/infra/kyverno/"
   settle kyverno
+  # Some of the namespaces come with apps that aren't here.
+  kubectl kustomize "$WORK/homelab/apps/security-baseline" | sed -n 's/^  namespace: //p' | sort -u \
+    | xargs -n 1 kubectl create namespace >/dev/null 2>&1 || true
   kubectl apply -f "$apps/security-baseline.yaml"
   settle security-baseline
   kubectl apply -f "$apps/infra/keyhole-rights.yaml" -f "$apps/keyhole.yaml" -f "$apps/glovebox.yaml" -f "$apps/homelab-web.yaml"
 
-  say "Prometheus"
-  local version; version=$(sed -n 's/^ *targetRevision: //p' "$apps/infra/monitoring.yaml")
-  helm upgrade --install monitoring kube-prometheus-stack --repo https://prometheus-community.github.io/helm-charts --version "$version" \
-    --namespace monitoring --set grafana.enabled=false,alertmanager.enabled=false,defaultRules.create=false \
-    --set kubeControllerManager.enabled=false,kubeProxy.enabled=false,kubeScheduler.enabled=false,kubeEtcd.enabled=false >/dev/null
+  # The metrics without what needs passwords, a volume or somebody to tell.
+  kubectl patch --local -f "$apps/infra/monitoring.yaml" --type merge -o yaml -p '{"spec": {"source": {"helm": {"valuesObject": {
+    "grafana": {"enabled": false}, "alertmanager": {"enabled": false}, "defaultRules": {"create": false},
+    "prometheus": {"prometheusSpec": {"storageSpec": null, "scrapeInterval": "10s"}}}}}}}' | kubectl apply -f -
 }
 
 ready() {

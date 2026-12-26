@@ -1,0 +1,21 @@
+<div class="stage live" id="stage">
+  <canvas id="model" tabindex="0" role="img" aria-label="A drawing of my homelab. Two laptops lie at the bottom, with a colored sheet above them for each layer of programs. Cloudflare is a cloud above all that, and my PC stands next to it. The left and right arrow keys turn it. Everything that's in it can also be found in the text."></canvas>
+  <p class="status" id="status" data-state="unknown"><i aria-hidden="true"></i><span>Looking for my homelab</span></p>
+  <button type="button" class="contents-key" id="contents-key" popovertarget="contents" aria-label="Contents"><span aria-hidden="true">{{range .Zones}}<i data-color="{{.ID}}" data-name="{{.Title}}"></i>{{end}}</span></button>
+</div>
+<nav class="contents" id="contents" popover aria-label="Contents">
+  <ol>
+    <li><a href="#laptops"><i class="sheet" data-color="laptops"></i>Two laptops</a></li>
+    <li><a href="#nixos"><i class="sheet" data-color="nixos"></i>NixOS</a></li>
+    <li><a href="#kubernetes"><i class="sheet" data-color="kubernetes"></i>Kubernetes</a></li>
+    {{range .Zones}}{{if ne .ID "you"}}<li><a href="#{{.ID}}"><i class="sheet" data-color="{{.ID}}"></i>{{.Title}}</a></li>
+    {{end}}{{end}}<li><a href="#cloudflare"><i class="sheet" data-color="cloudflare"></i>Cloudflare</a></li>
+    <li><a href="#tailscale"><i class="sheet" data-color="mine"></i>Tailscale</a></li>
+    <li><a href="#brain"><i class="sheet" data-color="laptops"></i>My PC</a></li>
+    <li><a href="#change"><i class="sheet" data-color="run"></i>How a change gets in</a></li>
+    <li><a href="#keyhole"><i class="sheet" data-color="you"></i>Keyhole</a></li>
+    <li><a href="#pull"><i class="sheet" data-color="you"></i>Pull one out</a></li>
+    <li><a href="#guards"><i class="sheet" data-color="watch"></i>The guards</a></li>
+    <li><a href="#log"><i class="sheet" data-color="laptops"></i>What went wrong</a></li>
+  </ol>
+</nav>

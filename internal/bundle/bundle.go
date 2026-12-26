@@ -48,9 +48,9 @@ func Bundle(files fs.FS, entry string, address func(name string) (string, error)
 func from(files fs.FS, address func(string) (string, error)) api.Plugin {
 	return api.Plugin{Name: "files", Setup: func(build api.PluginBuild) {
 		build.OnResolve(api.OnResolveOptions{Filter: ".*"}, func(args api.OnResolveArgs) (api.OnResolveResult, error) {
-			name := args.Path
+			name := path.Clean(args.Path) // it comes with ./ if there's such a file right here
 			if args.Kind != api.ResolveEntryPoint {
-				if !strings.HasPrefix(name, ".") {
+				if !strings.HasPrefix(args.Path, ".") {
 					return api.OnResolveResult{}, fmt.Errorf("%s isn't one of the site's own files", name)
 				}
 				name = path.Join(path.Dir(args.Importer), name)

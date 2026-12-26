@@ -1,0 +1,18 @@
+<section id="laptops" data-scene="closed">
+  <h2>This is all the hardware</h2>
+  <p>I had some old laptops lying around at home, so I put them to use. There's no rack and no server. They're on the Wi-Fi, like any other laptop.</p>
+  <p>A laptop wants to sleep when somebody closes its lid. I've told these two to ignore that.</p>
+</section>
+{{range .Machines}}
+<section class="machine" id="{{.Name}}" data-scene="{{.Name}}" data-machine="{{.Name}}">
+  <h2>{{.Name}}</h2>
+  <p>{{.Model}}. {{.Duty}}.</p>
+  <dl class="tiles">
+    <div data-measure="cpu"><dt>Processor</dt><dd><b>?</b><svg class="live" viewBox="0 0 96 30" preserveAspectRatio="none" aria-hidden="true"><path d=""/><path d=""/></svg><span>{{.Processor}}</span></dd></div>
+    <div data-measure="memory"><dt>Memory</dt><dd><b>?</b><svg class="live" viewBox="0 0 96 30" preserveAspectRatio="none" aria-hidden="true"><path d=""/><path d=""/></svg><span>of {{.Memory}}</span></dd></div>
+    <div data-measure="temperature"><dt>Heat</dt><dd><b>?</b><svg class="live" viewBox="0 0 96 30" preserveAspectRatio="none" aria-hidden="true"><path d=""/><path d=""/></svg><span>in its processor</span></dd></div>
+    <div data-measure="disk"><dt>Disk</dt><dd><b>?</b><span>of {{.Disk}}</span></dd></div>
+  </dl>
+  <p class="now live" aria-live="off"></p>
+</section>
+{{end}}

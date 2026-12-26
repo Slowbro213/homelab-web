@@ -1,0 +1,28 @@
+<section class="brain" id="brain" data-scene="brain">
+  <h2>My PC is the brain</h2>
+  <p>It decides what all the others should be, and tells each of them in its own way.</p>
+  <ul class="orders" id="orders">
+    <li data-order="nixos" data-color="nixos"><h3><button type="button">NixOS, for the laptops</button></h3><p>The PC builds the whole system, because tux is too weak for that, and sends the finished result over SSH.</p></li>
+    <li data-order="git" data-color="run"><h3><button type="button">Git, for Kubernetes</button></h3><p>I push what should run, and Argo CD fetches it a few minutes later. I never tell Kubernetes directly.</p></li>
+    <li data-order="terraform" data-color="cloudflare"><h3><button type="button">Terraform, for what isn't at home</button></h3><p>Cloudflare and Tailscale are files as well, and so is who may read what in Vault.</p></li>
+  </ul>
+  <p>It's a brain, but not a heart. When the PC is off, everything goes on without it, and only nothing new gets decided. Keyhole can't see it either, so this part of the drawing isn't live.</p>
+</section>
+<section class="change" id="change" data-scene="change">
+  <h2>How a change gets in</h2>
+  <p>Every release is a commit. To undo one, I undo the commit.</p>
+  <ol class="path" id="path">
+    <li data-at="gitea"><b>I push some code</b> to Gitea, my own Git server.</li>
+    <li data-at="runner"><b>The runner builds an image</b> on tux. Trivy looks for known holes in it, and with a serious one it ends here.</li>
+    <li data-at="zot"><b>Zot keeps the image.</b> A commit says which one should run. That's all the runner may do, because it has no key to the cluster.</li>
+    <li data-at="argocd" data-pod="argocd-application-controller"><b>Argo CD compares</b> what's in Git with what's running, and changes whatever is different.</li>
+    <li data-at="kyverno" data-pod="kyverno-admission"><b>The guards look at it.</b> They don't care that it comes from me.</li>
+    <li data-at="this-page"><b>Kubernetes swaps the pods.</b> A new one has to answer before an old one may go.</li>
+  </ol>
+  <p class="keys live"><button type="button" class="key" id="send-change">Send a change through</button></p>
+  <div class="changes live">
+    <h3>What Argo CD changed last</h3>
+    <ol id="changes"><li>Nobody can say right now.</li></ol>
+  </div>
+  <p class="more"><a href="{{note "kubernetes/building-and-releasing-applications"}}">My notes about releases</a></p>
+</section>

@@ -1,0 +1,63 @@
+# What the homelab uses and what isn't in it. Keyhole only knows the cluster, so nothing
+# about these is live. web/model/outside.ts says where they are in the drawing.
+#
+# group  what they're drawn as: one of the tiles on the cloud, or a thing of its own
+- id: cloud-names
+  title: Names
+  group: cloudflare
+  what: Every address of mine leads to Cloudflare. None of them says where my home is.
+  why: The list of names is a file on my PC, and Terraform makes Cloudflare match it.
+  read: kubernetes/networking-and-access
+
+- id: cloud-guard
+  title: Guard
+  group: cloudflare
+  what: Whoever comes without encryption gets sent to the encrypted address. One page of Chess Review is only for me, and this is where I have to say who I am.
+  why: Whatever ends here never gets to my home.
+  read: kubernetes/networking-and-access
+
+- id: cloud-cache
+  title: Cache
+  group: cloudflare
+  what: Keeps a copy of this page. When my home is offline, it goes on handing that out for up to a week.
+  why: The page notices that nobody at home answers, and says so.
+
+- id: cloud-line
+  title: Tunnel
+  group: cloudflare
+  what: The other end of the line that two programs at home keep open. Every request goes through it.
+  why: They made the call, so nothing at home has to listen for one.
+  read: kubernetes/networking-and-access
+
+- id: cloud-copies
+  title: Backups
+  group: cloudflare
+  what: Copies of what I can't lose. Changes in PostgreSQL go here all the time, Vault every day, and the rest of the cluster every Sunday.
+  why: Both laptops are in the same home. If something happens to it, this is what's left.
+  read: kubernetes/persistent-volumes
+
+- id: cloud-key
+  title: Vault's key
+  group: cloudflare
+  what: Vault starts locked. This small program of mine opens it, by pretending to be a service of Amazon's.
+  why: The real one costs a dollar a month.
+  read: kubernetes/secrets-management
+
+- id: tailnet
+  title: Tailscale
+  group: mine
+  what: A private network that only my own devices are in. Each of the nine dots is the door to one dashboard. From outside of this network, there's nothing to see.
+  why: It's also how I get to the laptops when I'm not at home.
+  read: kubernetes/networking-and-access
+
+- id: pc
+  title: My PC
+  group: mine
+  what: This is where I decide what the others should be. It builds NixOS for both laptops, writes into Git what should run, and sets up Cloudflare and Tailscale.
+  why: It has more memory than both laptops together, and none of my apps run on it. When it's off, all of this goes on.
+  read: nixos
+
+- id: phone
+  title: My phone
+  group: mine
+  what: It's in the private network, too. So I can look at a dashboard from wherever I am.

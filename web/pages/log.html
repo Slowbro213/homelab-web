@@ -1,23 +1,14 @@
-<section class="log wide" aria-labelledby="log">
-  <div class="aside">
-    <h2 id="log">The log book</h2>
-    <p>{{len .Log.Windows}} alarms can reach me at any time. Open a page of the log book, and the wall shows which of them went off back then. Mostly it was none, and that's what I learned the most from.</p>
-    <p><button type="button" class="key" id="lamp-test" hidden>Test the lamps</button></p>
-  </div>
-  <div class="alarms">
-    <ol id="alarms">
-      {{range .Log.Windows}}<li class="window" id="alarm-{{.ID}}" title="{{.ID}}"><b>{{.Title}}</b><span></span></li>
-      {{end}}
-    </ol>
-  </div>
+<section class="log" id="log" data-scene="log">
+  <h2>What went wrong so far</h2>
+  <p>{{len .Log.Windows}} alarms can reach me at any time. When something really went wrong, mostly none of them went off, and that's what I learned the most from.</p>
   <div class="book" id="book">
-    {{range $i, $e := .Log.Entries}}<details name="log"{{if eq $i 0}} open{{end}}>
-      <summary><time datetime="{{.Day.Format "2006-01-02"}}">{{.Day.Format "2 January"}}</time><b>{{.Title}}</b></summary>
-      <ol class="steps">
-        {{range .Steps}}<li{{with .Rang}} data-rang="{{range .}}{{.}} {{end}}"{{end}}{{with .Dark}} data-dark="{{range .}}{{.}} {{end}}"{{end}}><time>{{.At}}</time><p>{{.Text}}</p></li>
+    {{range .Log.Entries}}<details name="log" data-parts="{{range .Parts}}{{.}} {{end}}">
+      <summary><b>{{.Title}}</b> <time datetime="{{.Day.Format "2006-01-02"}}">{{.Day.Format "January 2"}}</time></summary>
+      <ol>
+        {{range .Steps}}<li><time>{{.At}}</time><p>{{.Text}}</p>{{range .Rang}}<p class="rang">Went off: {{$.Log.Name .}}</p>{{end}}{{range .Dark}}<p class="dark">Stayed silent: {{$.Log.Name .}}</p>{{end}}</li>
         {{end}}
       </ol>
-      <p class="since"><b>Since then</b> {{.Since}} <a href="{{note .Read}}">My notes</a></p>
+      <p><b>Since then:</b> {{.Since}} <a href="{{note .Read}}">My notes</a></p>
     </details>
     {{end}}
   </div>

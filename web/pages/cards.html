@@ -1,0 +1,27 @@
+<div class="cards" id="cards">
+{{range .Parts}}
+<article class="card" popover id="part-{{.ID}}" data-part="{{.ID}}" data-title="{{.Title}}" data-color="{{.Zone}}" data-zone="{{.Zone}}" data-space="{{.Space}}" data-pods="{{range .Pods}}{{.}} {{end}}" data-usual="{{.Usual}}" data-asks="{{range .Asks}}{{.ID}} {{end}}">
+  <button type="button" class="close" popovertarget="part-{{.ID}}" popovertargetaction="hide" aria-label="Close"></button>
+  <h2>{{.Title}}</h2>
+  <p class="where live"></p>
+  <p>{{.What}}</p>
+  {{with .Why}}<p>{{.}}</p>{{end}}
+  <details class="live pods"><summary>Its pods</summary><ul></ul></details>
+  <dl>
+    {{with .Asks}}<div><dt>May ask</dt><dd>{{range $i, $p := .}}{{if $i}}, {{end}}<button type="button" popovertarget="part-{{.ID}}">{{.Title}}</button>{{end}}</dd></div>{{end}}
+    {{with .AskedBy}}<div><dt>May be asked by</dt><dd>{{range $i, $p := .}}{{if $i}}, {{end}}<button type="button" popovertarget="part-{{.ID}}">{{.Title}}</button>{{end}}</dd></div>{{end}}
+    <div><dt>Gets outside</dt><dd>{{if eq .Online "internet"}}To the internet{{else if eq .Online "cloudflare"}}Only to Cloudflare{{else}}No{{end}}</dd></div>
+  </dl>
+  {{if or .Read .Visit}}<p class="more">{{with .Visit}}<a href="{{.}}">Go there</a>{{end}} {{with .Read}}<a href="{{note .}}">My notes</a>{{end}}</p>{{end}}
+</article>
+{{end}}
+{{range .Outside}}
+<article class="card" popover id="part-{{.ID}}" data-part="{{.ID}}" data-title="{{.Title}}" data-color="{{.Group}}" data-outside>
+  <button type="button" class="close" popovertarget="part-{{.ID}}" popovertargetaction="hide" aria-label="Close"></button>
+  <h2>{{.Title}}</h2>
+  <p>{{.What}}</p>
+  {{with .Why}}<p>{{.}}</p>{{end}}
+  {{with .Read}}<p class="more"><a href="{{note .}}">My notes</a></p>{{end}}
+</article>
+{{end}}
+</div>

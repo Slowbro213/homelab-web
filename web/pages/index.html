@@ -3,55 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The control panel of my homelab</title>
-<meta name="description" content="Two old laptops in my home run everything I host. See all of it live, and press a red button that really breaks something.">
+<title>My homelab, taken apart</title>
+<meta name="description" content="Two old laptops in my home run everything I host. Take them apart, see what every piece does, and break the one that's yours. All of it is live.">
 {{$home := "https://homelab.thanaspapa.com"}}<link rel="canonical" href="{{$home}}/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{$home}}/">
-<meta property="og:title" content="The red button is real.">
-<meta property="og:description" content="The control panel of my homelab. Press the button, and Kubernetes has to fix what it broke while you watch.">
+<meta property="og:title" content="My homelab, taken apart">
+<meta property="og:description" content="Two old laptops in my home run everything I host. Take them apart, see what every piece does, and break the one that's yours.">
 <meta property="og:image" content="{{$home}}{{asset "art/preview.jpg"}}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A control panel with a red button, a knob for what should break, and three lit lamps next to a strip of paper">
+<meta property="og:image:alt" content="A drawing of two laptops with colored sheets floating above them, a cloud on top, and a white PC with cables to all of it">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Thanas Papa">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="{{asset "art/icon.svg"}}">
 <link rel="apple-touch-icon" href="{{asset "art/icon.png"}}">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="{{asset "fonts/panel-gothic.woff2"}}">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="{{asset "fonts/b612.woff2"}}">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="{{asset "fonts/host-grotesk.woff2"}}">
 <link rel="stylesheet" href="{{style "look/site.css"}}">
-<script src="{{script "panel/light.ts"}}"></script>
-<script src="{{script "panel/main.ts"}}" defer></script>
+<script src="{{script "chapters/main.ts"}}" defer></script>
 </head>
 <body>
-<a class="skip" href="#button">Skip to the button</a>
-{{template "strip.html" .}}
+<a class="skip" href="#laptops">Skip the drawing</a>
 <main>
-{{template "button.html" .}}
-<nav class="plan wide" aria-label="On this page">
-  <ul>
-    <li><a href="#happened">What just happened</a></li>
-    <li><a href="#map">Everything that's on</a></li>
-    <li><a href="#machines">Two old laptops</a></li>
-    <li><a href="#way">How you got here</a></li>
-    <li><a href="#gate">Get something past the guards</a></li>
-    <li><a href="#asleep">Asleep</a></li>
-    <li><a href="#log">The log book</a></li>
-    <li><a href="#release">How a change gets in</a></li>
-    <li><a href="#trust">Why strangers may press the button</a></li>
-  </ul>
-</nav>
-{{template "happened.html" .}}
-{{template "map.html" .}}
-{{template "machines.html" .}}
-{{template "way.html" .}}
-{{template "gate.html" .}}
-{{template "asleep.html" .}}
+{{template "start.html" .}}
+{{template "stage.html" .}}
+<div class="chapters">
+{{template "laptops.html" .}}
+{{template "layers.html" .}}
+{{template "outside.html" .}}
+{{template "brain.html" .}}
+{{template "keyhole.html" .}}
+{{template "pull.html" .}}
+{{template "guards.html" .}}
 {{template "log.html" .}}
-{{template "release.html" .}}
-{{template "trust.html" .}}
+{{template "all.html" .}}
+</div>
 </main>
-{{template "foot.html" .}}
+{{template "cards.html" .}}
 </body>
 </html>

@@ -1,116 +1,166 @@
-/* What everything else is mounted on: colors, letters, and the wall of tiles. */
+@font-face {
+  font-family: Host;
+  src: url("../fonts/host-grotesk.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+}
 
-@font-face { font-family: "Panel Gothic"; src: url("../fonts/panel-gothic.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "Panel Gothic Narrow"; src: url("../fonts/panel-gothic-narrow.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "B612"; src: url("../fonts/b612.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "B612"; font-weight: 700; src: url("../fonts/b612-bold.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "B612 Mono"; src: url("../fonts/b612-mono.woff2") format("woff2"); font-display: swap; }
-@font-face { font-family: "B612 Mono"; font-weight: 700; src: url("../fonts/b612-mono-bold.woff2") format("woff2"); font-display: swap; }
-
+/* The drawing reads these colors as well, see chapters/main.ts. Each one belongs to one layer. */
 :root {
-  /* The first color is with the room light on, the second one with it off. */
-  color-scheme: light dark;
-  --wall: light-dark(#b9ccba, #17211d);
-  --grout: light-dark(#a2b7a5, #0d1411);
-  --edge: light-dark(#c6d7c7, #1e2a25);
-  --ink: light-dark(#13201a, #e2e9dc);
-  --soft: light-dark(#33483d, #a7b8aa);
-  --line: light-dark(#2c4236, #6f8577);
-  --plate: light-dark(#f4eedd, #222d28);
-  --plate-edge: light-dark(#d5ccb2, #33413a);
-  --plate-ink: light-dark(#191813, #ece7d6);
-  --plate-soft: light-dark(#5b5646, #b3b7a3);
-  --bakelite: light-dark(#1f1c1a, #0c0b0a);
-  --bakelite-edge: light-dark(#4b4540, #3a3531);
-  --ivory: #f1ead5;
-  --red: #c9281d;
-  --trouble: light-dark(#b3150d, #ff7a66);
-  --paper: light-dark(#f8f1da, #e4d4a6);
-  --paper-line: light-dark(#c9d3b4, #b5ae7e);
-  --paper-ink: #1d1a14;
-  --glow: light-dark(#ffa52066, #ffae3aa6);
-  --shade: light-dark(#0b150f33, #00000080);
+  --ink: #0c0d10;
+  --paper: #fff;
+  --quiet: #555b66;
+  --hair: #d9dce1;
+  --trouble: #d3201a;
 
-  --t: 24px;
-  --n: 12;
-  --w: calc(var(--n) * var(--t));
-  --shift: 12px;
+  --laptops: #cfd5dd;
+  --nixos: #9db7d1;
+  --kubernetes: #2f6bff;
+  --keep: #00b8a9;
+  --watch: #2ec4f3;
+  --run: #9559ff;
+  --visit: #ff6fae;
+  --you: #ffe100;
+  --in: #49c70a;
+  --cloudflare: #ff8a1f;
+  --mine: #2b2d33;
 
-  --engraved: "Panel Gothic", "Arial Rounded MT Bold", sans-serif;
-  --narrow: "Panel Gothic Narrow", "Panel Gothic", "Arial Narrow", sans-serif;
-  --text: "B612", Verdana, sans-serif;
-  --mono: "B612 Mono", "DejaVu Sans Mono", monospace;
+  /* What a piece can be full of, or busy with. */
+  --cpu: #ff960f;
+  --memory: #2f6bff;
+  --disk: #9559ff;
+  --heat: #ff6fae;
+
+  /* Everything that's cut out of something has these corners, and a sheet in the drawing too. */
+  --cut: 8px;
+  --side: 20px;
 }
-:root[data-light="on"] { color-scheme: light; }
-:root[data-light="off"] { color-scheme: dark; }
 
-/* The page is always a whole number of tiles wide. With an odd one, the wall moves by
-   half a tile to stay in line. */
-@media (min-width: 360px) { :root { --n: 14; } }
-@media (min-width: 384px) { :root { --n: 15; --shift: 0px; } }
-@media (min-width: 408px) { :root { --n: 16; --shift: 12px; } }
-@media (min-width: 432px) { :root { --n: 17; --shift: 0px; } }
-@media (min-width: 480px) { :root { --n: 19; } }
-@media (min-width: 600px) { :root { --n: 24; --shift: 12px; } }
-@media (min-width: 768px) { :root { --n: 30; } }
-@media (min-width: 912px) { :root { --n: 36; } }
-@media (min-width: 1056px) { :root { --n: 42; } }
-@media (min-width: 1200px) { :root { --n: 48; } }
-@media (min-width: 1248px) { :root { --n: 50; } }
-@media (min-width: 1320px) { :root { --n: 52; } }
+[data-color="laptops"] { --plate: var(--laptops); }
+[data-color="nixos"] { --plate: var(--nixos); }
+[data-color="kubernetes"] { --plate: var(--kubernetes); }
+[data-color="keep"] { --plate: var(--keep); }
+[data-color="watch"] { --plate: var(--watch); }
+[data-color="run"] { --plate: var(--run); }
+[data-color="visit"] { --plate: var(--visit); }
+[data-color="you"] { --plate: var(--you); }
+[data-color="in"] { --plate: var(--in); }
+[data-color="cloudflare"] { --plate: var(--cloudflare); }
+[data-color="mine"] { --plate: var(--mine); }
 
-*, *::before, *::after { box-sizing: border-box; }
-* { margin: 0; }
-html { scroll-padding-top: calc(3 * var(--t)); -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
-  min-width: 312px;
+  background: var(--paper);
   color: var(--ink);
-  font: 16px/24px var(--text);
-  background:
-    linear-gradient(var(--grout), var(--grout)) calc(50% + var(--shift)) 0 / 1px 100%,
-    url("../art/tiles.svg") 50% 0,
-    var(--wall);
-  background:
-    linear-gradient(to right, var(--edge) 1px, transparent 1px 23px, var(--grout) 23px) calc(50% + var(--shift)) 0 / 24px 24px,
-    linear-gradient(to bottom, var(--edge) 1px, transparent 1px 23px, var(--grout) 23px) 0 0 / 24px 24px,
-    url("../art/tiles.svg") calc(50% + var(--shift)) 0,
-    var(--wall);
-  overflow-x: clip;
+  font: 400 18.5px/1.44 Host, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
-.wide { width: var(--w); margin-inline: auto; }
-
-h1, h2, h3, legend, .engraved { font-family: var(--engraved); font-weight: 400; }
-h1, h2, h3 { text-wrap: balance; }
-p, li, dd { text-wrap: pretty; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-a:hover { text-decoration-thickness: 2px; }
-button, input, select { font: inherit; color: inherit; }
-ul, ol { padding: 0; list-style: none; }
-fieldset { border: 0; padding: 0; min-width: 0; }
-code, .mono { font-family: var(--mono); font-variant-ligatures: none; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: .18em; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* What only works with scripts isn't there without them. */
+@media (scripting: none) { .live { display: none !important; } }
 
-.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: absolute; left: 0; top: 0; z-index: 20; padding: 12px 24px; background: var(--plate); color: var(--plate-ink); transform: translateY(-110%); }
-.skip:focus { transform: none; }
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -.028em; text-wrap: balance; }
+h1 { font-size: clamp(38px, 10.6vw, 46px); line-height: 1.02; letter-spacing: -.038em; }
+h2 { font-size: 33px; line-height: 1.06; }
+h3 { font-size: 21px; line-height: 1.2; letter-spacing: -.018em; }
+h4 { font-size: 18.5px; line-height: 1.25; letter-spacing: -.01em; }
 
-/* Engraved into an ivory plate. */
-.label { font: 400 13px/12px var(--engraved); letter-spacing: .06em; text-transform: uppercase; }
+.skip { position: fixed; top: 8px; left: 8px; z-index: 5; padding: 12px 16px; border-radius: var(--cut); background: var(--ink); color: var(--paper); translate: 0 -200%; }
+.skip:focus { translate: 0; }
 
-/* A painted line around what belongs together, with its name in a gap. The line takes no
-   room, so everything inside stays on the tiles. */
-.group { position: relative; }
-.group::before { content: ""; position: absolute; inset: 0; border: 2px solid var(--line); border-radius: 14px; pointer-events: none; }
-.group > .title {
-  position: absolute; top: -12px; left: 22px; padding: 0 10px; background: var(--wall);
-  font: 400 15px/24px var(--engraved); letter-spacing: .08em; text-transform: uppercase;
+.chapters section, .all { min-height: 74svh; padding: 34px var(--side) 84px; scroll-margin-top: 52svh; }
+.chapters p { max-width: 35em; }
+.chapters h2 + p, .chapters p + p { margin-top: 14px; }
+.more, .quiet { font-size: 16.5px; }
+.more a { margin-right: 14px; font-weight: 550; }
+
+/* A small piece of the same acrylic as in the drawing, seen from the same side. */
+.sheet {
+  display: inline-block;
+  flex: none;
+  width: 27px;
+  height: 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2.5px;
+  background: linear-gradient(100deg, transparent 22%, rgb(255 255 255 / .4) 0 34%, transparent 0) color-mix(in srgb, var(--plate) 80%, white);
+  transform: matrix(.814, -.304, .581, .4255, 0, 0);
+}
+h2:has(.sheet) { display: flex; gap: .4em; }
+h2 .sheet { width: .95em; height: .5em; margin-top: .28em; }
+
+.keys { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 11px 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--cut);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.key.plain { background: var(--paper); color: var(--ink); }
+.key:hover { background: #2c3038; }
+.key.plain:hover { background: #eceef1; }
+.key:active { translate: 0 2px; }
+.key[aria-disabled="true"], .key:disabled { border-color: #8d929c; background: #8d929c; cursor: default; }
+
+/* Names of parts. A tap opens the card about it. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.chips button {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--cut);
+  background: color-mix(in srgb, var(--plate) 38%, white);
+  font-size: 17px;
+  font-weight: 550;
+  line-height: 1.35;
+}
+.chips span { font-weight: 400; font-variant-numeric: tabular-nums; }
+.chips span:empty { display: none; }
+.chips button:hover { background: color-mix(in srgb, var(--plate) 62%, white); }
+.chips button[data-nobody] { background: var(--paper); }
+.chips button[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+.chips button:active { translate: 0 1px; }
+[data-color="mine"] .chips button { background: #eceef1; }
+[data-color="mine"] .chips button:hover { background: #dadde2; }
+[data-color="mine"] .chips button[aria-expanded="true"] { background: var(--ink); }
+
+details { max-width: 35em; margin-top: 18px; }
+summary { min-height: 44px; padding: 9px 0; font-weight: 550; line-height: 1.4; cursor: pointer; }
+summary::marker { color: var(--quiet); }
+
+@media (min-width: 900px) {
+  :root { --side: clamp(32px, 4.4vw, 76px); }
+  body { font-size: 19px; }
+  main { display: grid; grid-template-columns: minmax(400px, 41%) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  h1 { font-size: clamp(38px, 3.75vw, 76px); }
+  h2 { font-size: clamp(38px, 3.1vw, 48px); }
+  .chapters { grid-area: 2 / 1; }
+  .chapters section, .all { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 100vh; padding-block: 90px; scroll-margin-top: 0; }
+  .chapters section > *, .all > * { max-width: 100%; }
 }
 
-/* Without JavaScript, what needs it isn't there. */
-@media (scripting: none) {
-  .live { display: none !important; }
-  .map > * { grid-column: 1 / -1; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .key, .chips button { transition: background-color .12s; }
 }
+@media print { .stage, .contents-key { display: none; } }

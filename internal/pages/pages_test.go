@@ -70,21 +70,63 @@ func TestSite(t *testing.T) {
 		t.Errorf("the page asks %v, and may ask %v", asked, allowed)
 	}
 	// Scripts and pages have to agree on names.
-	var scripts strings.Builder
+	ids, size := find(page, ` id="([^"]*)"`), 0
 	for name, content := range files {
 		if strings.HasSuffix(name, ".js") {
-			scripts.Write(content)
+			size += len(content)
 		}
 	}
-	if scripts.Len() < 10_000 || scripts.Len() > 80_000 {
-		t.Errorf("the scripts have %d bytes", scripts.Len())
+	if size < 10_000 || size > 120_000 {
+		t.Errorf("the scripts have %d bytes", size)
 	}
-	if _, ok := files["_headers"]; !ok || len(files) < 12 {
+	for name, script := range folder(t, "chapters") {
+		for _, id := range find(script, `[^.\w]get(?:<\w+>)?\("([^"]*)"\)`) {
+			if !slices.Contains(ids, id) {
+				t.Errorf("%s looks for #%s, which isn't there", name, id)
+			}
+		}
+	}
+	model := folder(t, "model")
+	for _, scene := range find(page, ` data-scene="([^"]*)"`) {
+		if !regexp.MustCompile(`(?m)^  ` + scene + `: `).MatchString(model["scenes.ts"]) {
+			t.Errorf("there's no scene %s", scene)
+		}
+	}
+	look := folder(t, "look")["base.css"]
+	for _, color := range find(page, ` data-color="([^"]*)"`) {
+		if !strings.Contains(look, `[data-color="`+color+`"]`) && !strings.Contains(look, `[data-color=`+color+`]`) {
+			t.Errorf("nobody knows the color of %s", color)
+		}
+	}
+	for _, part := range find(page, ` data-at="([^"]*)"`) {
+		if !slices.Contains(ids, "part-"+part) {
+			t.Errorf("a change goes through %s, which has no card", part)
+		}
+	}
+	if _, ok := files["_headers"]; !ok || len(files) < 10 {
 		t.Errorf("only %d files", len(files))
 	}
 	if _, err := hosting.Read(memory(files)); err != nil {
 		t.Errorf("the host can't read it: %v", err)
 	}
+}
+
+// folder returns the files in a folder of web/.
+func folder(t *testing.T, name string) map[string]string {
+	t.Helper()
+	web, files := sources(t).Web, map[string]string{}
+	entries, err := fs.ReadDir(web, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		text, err := fs.ReadFile(web, name+"/"+e.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		files[e.Name()] = string(text)
+	}
+	return files
 }
 
 func memory(files hosting.Files) fstest.MapFS {
@@ -95,21 +137,17 @@ func memory(files hosting.Files) fstest.MapFS {
 	return all
 }
 
-func TestMap(t *testing.T) {
+func TestParts(t *testing.T) {
 	texts, err := read(sources(t))
 	if err != nil {
 		t.Fatal(err)
 	}
 	seen := 0
-	for _, floor := range texts.Floors {
-		for _, zone := range floor {
-			for _, column := range zone.Columns {
-				seen += len(column)
-			}
-		}
+	for _, zone := range texts.Zones {
+		seen += len(zone.Parts)
 	}
-	if seen != len(texts.Parts) || seen < 30 {
-		t.Errorf("%d parts on the wall, out of %d", seen, len(texts.Parts))
+	if seen != len(texts.Parts) || seen < 30 || len(texts.Zones) != 6 {
+		t.Errorf("%d parts on %d layers, out of %d", seen, len(texts.Zones), len(texts.Parts))
 	}
 	// Who asks somebody is on their list as well.
 	for _, p := range texts.Parts {
@@ -120,8 +158,8 @@ func TestMap(t *testing.T) {
 			}
 		}
 	}
-	if len(texts.Machines) != 2 || len(texts.Asleep) == 0 || len(texts.Log.Entries) == 0 {
-		t.Errorf("something is missing: %d machines, %d asleep, %d entries", len(texts.Machines), len(texts.Asleep), len(texts.Log.Entries))
+	if len(texts.Machines) != 2 || len(texts.Outside) == 0 || len(texts.Asleep) == 0 || len(texts.Log.Entries) == 0 {
+		t.Errorf("something is missing: %d machines, %d outside, %d asleep, %d entries", len(texts.Machines), len(texts.Outside), len(texts.Asleep), len(texts.Log.Entries))
 	}
 }
 
@@ -143,11 +181,13 @@ func TestMistakes(t *testing.T) {
 		"a zone that isn't there":   {"parts.yaml", "    zone: in", "    zone: out-there", "out-there"},
 		"a strange name":            {"parts.yaml", "  - id: traefik", "  - id: Traefik!", "isn't a name of its own"},
 		"a window that isn't there": {"log.yaml", "rang: [", "rang: [no-such-alarm, ", "no-such-alarm"},
+		"an entry about nobody":     {"log.yaml", "    parts: [", "    parts: [no-such-part, ", "no-such-part"},
+		"two with the same name":    {"outside.yaml", "- id: cloud-names", "- id: traefik", "traefik"},
 		"a switch too many":         {"gate.yaml", "- id: root", "- id: toor", "gate.yaml"},
 		"a route to nowhere":        {"routes.json", `"traefik": {`, `"nobody": {`, "nobody"},
 	} {
 		broken := fstest.MapFS{}
-		for _, file := range []string{"asleep.yaml", "gate.yaml", "log.yaml", "machines.yaml", "parts.yaml", "routes.json"} {
+		for _, file := range []string{"asleep.yaml", "gate.yaml", "log.yaml", "machines.yaml", "outside.yaml", "parts.yaml", "routes.json"} {
 			text, err := fs.ReadFile(good.Content, file)
 			if err != nil {
 				t.Fatal(err)
@@ -164,12 +204,5 @@ func TestMistakes(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v", name, err)
 		}
-	}
-}
-
-func TestTicks(t *testing.T) {
-	scale := ticks(20, 100, 5)
-	if first, last := scale[0], scale[len(scale)-1]; len(scale) != 17 || first != (Tick{20, 132, true}) || last != (Tick{100, 12, true}) || scale[1].Long {
-		t.Errorf("a strange scale: %v", scale)
 	}
 }

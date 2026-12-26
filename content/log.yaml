@@ -21,11 +21,13 @@ windows:
   - {id: VeleroBackupStale, title: Weekly copy too old}
   - {id: BackupTargetUnavailable, title: Can't reach the copies}
 
-# What went wrong, the newest first. `rang` are the alarms that went off in a step, and
-# `dark` are those that should have, but weren't there yet or couldn't see it.
+# What went wrong, the newest first. `parts` is what it was about, `rang` are the alarms
+# that went off in a step, and `dark` are those that should have, but weren't there yet
+# or couldn't see it.
 entries:
   - day: 2026-12-17
     title: Too early for its own guards
+    parts: [vault]
     steps:
       - at: 16 December, at night
         text: A program starts that saves a copy of Vault. It calls Vault at once and is refused. For about a second, the guards of the network don't know yet that this one may.
@@ -38,6 +40,7 @@ entries:
     read: kubernetes/secrets-management
   - day: 2026-12-16
     title: Chess lost its database, and nobody noticed
+    parts: [chess, vault-operator, postgres]
     steps:
       - at: 15 December, 18:26:40
         text: Chess gets a new user for its database every day. The program that fetches it asks for one, gets user number one, writes that down, and looks after it from then on.
@@ -52,6 +55,7 @@ entries:
     read: kubernetes/data-services
   - day: 2026-12-15
     title: Everything came back, except for one program
+    parts: [velero, vault, postgres, rustfs]
     steps:
       - at: at the start
         text: I want to know if my backups are any good. A virtual computer that can't reach my laptops gets a copy of them.
@@ -65,6 +69,7 @@ entries:
     read: kubernetes/persistent-volumes
   - day: 2026-12-10
     title: Seven months of logs that should have been gone
+    parts: [loki]
     steps:
       - at: May
         text: I tell Loki to keep logs for a week.
@@ -74,6 +79,7 @@ entries:
     read: kubernetes/monitoring-and-logging
   - day: 2026-11-26
     title: I switched tux off, to see who notices
+    parts: [tux, prometheus]
     steps:
       - at: "19:05:02"
         text: I switch tux off.
@@ -89,6 +95,7 @@ entries:
     read: kubernetes/monitoring-and-logging
   - day: 2026-11-26
     title: Failed 401 times, and not a word
+    parts: [postgres, prometheus]
     steps:
       - at: for months
         text: Postgres tries to save its changes in a second place, and can't.
@@ -100,6 +107,7 @@ entries:
     read: kubernetes/monitoring-and-logging
   - day: 2026-09-20
     title: The master key changed itself
+    parts: [certificates, vault, postgres, gitea]
     steps:
       - at: 20 September
         text: Many programs here prove who they are with a certificate, and all of those go back to one. That one is 90 days old, so it renews itself, and makes a new key while it's at it.
@@ -111,6 +119,7 @@ entries:
     read: kubernetes/networking-and-access
   - day: 2026-09-03
     title: The alarm was on the laptop that I switched off
+    parts: [tux, prometheus]
     steps:
       - at: 3 September
         text: I've just written an alarm for a laptop that's gone. To try it, I switch tux off.
@@ -121,6 +130,7 @@ entries:
     read: kubernetes/monitoring-and-logging
   - day: 2026-08-03
     title: I locked up all 114 secrets, and threw away the key
+    parts: [kubernetes, cachyos]
     steps:
       - at: 3 August
         text: I change the key that locks every secret in Kubernetes. It takes one command.

@@ -16,8 +16,9 @@ import (
 
 // Texts is everything that the page says and that isn't written in its template.
 type Texts struct {
-	Floors   [][]Zone // the map, from top to bottom
+	Zones    []Zone // the layers above Kubernetes, from the lowest to the highest
 	Parts    []Part
+	Outside  []Outside
 	Machines []Machine
 	Gate     Gate
 	Asleep   []Sleeper
@@ -40,12 +41,23 @@ type Log struct {
 	Entries []struct {
 		Day   time.Time
 		Title string
+		Parts []string // what it was about, as in parts.yaml, or the name of a laptop
 		Steps []struct {
 			At, Text   string
 			Rang, Dark []string
 		}
 		Since, Read string
 	}
+}
+
+// Name is the title of an alarm.
+func (l Log) Name(id string) string {
+	for _, w := range l.Windows {
+		if w.ID == id {
+			return w.Title
+		}
+	}
+	return id
 }
 
 func (l *Log) read(from Sources) error {
@@ -55,7 +67,7 @@ func (l *Log) read(from Sources) error {
 	var problems []error
 	before := time.Now().AddDate(1, 0, 0)
 	for _, e := range l.Entries {
-		if e.Day.After(before) || e.Title == "" || e.Since == "" || len(e.Steps) < 2 {
+		if e.Day.After(before) || e.Title == "" || e.Since == "" || len(e.Steps) < 2 || len(e.Parts) == 0 {
 			problems = append(problems, fmt.Errorf("content/log.yaml: %q lacks something, or isn't in its place", e.Title))
 		}
 		before = e.Day
@@ -80,20 +92,22 @@ type Gate struct {
 	}
 }
 
-// Zone is an area of the map.
+// Zone is a layer of the cluster, with the parts that lie on it.
 type Zone struct {
-	ID, Title string
-	Floor     int
-	Columns   [][]Part `yaml:"-"`
+	ID, Title, About string
+	Parts            []Part `yaml:"-"`
 }
 
-// Part is something that runs in the homelab. content/parts.yaml says what its
+// Outside is something that the homelab uses and that isn't in the cluster.
+type Outside struct{ ID, Title, Group, What, Why, Read string }
+
+// Part is something that runs in the cluster. content/parts.yaml says what its
 // fields mean.
 type Part struct {
 	ID, Title, Space string
 	Pods             []string
 	Zone             string
-	Column, Lamps    int
+	Usual            int // how many pods it has on a normal day
 	What, Why        string
 	Read, Visit      string
 
@@ -106,7 +120,20 @@ type Name struct{ ID, Title string }
 
 func read(from Sources) (Texts, error) {
 	var texts Texts
-	return texts, errors.Join(texts.readParts(from), load(from.Content, "machines.yaml", &texts.Machines), load(from.Content, "asleep.yaml", &texts.Asleep), texts.Gate.read(from), texts.Log.read(from))
+	return texts, errors.Join(texts.readParts(from), texts.readOutside(from), load(from.Content, "machines.yaml", &texts.Machines), load(from.Content, "asleep.yaml", &texts.Asleep), texts.Gate.read(from), texts.Log.read(from), texts.agree())
+}
+
+// agree checks that whatever the texts say about the drawing is in it.
+func (t *Texts) agree() error {
+	var problems []error
+	for _, e := range t.Log.Entries {
+		for _, id := range e.Parts {
+			if !slices.ContainsFunc(t.Parts, func(p Part) bool { return p.ID == id }) && !slices.ContainsFunc(t.Machines, func(m Machine) bool { return m.Name == id }) {
+				problems = append(problems, fmt.Errorf("content/log.yaml: %q is about %q, which isn't there", e.Title, id))
+			}
+		}
+	}
+	return errors.Join(problems...)
 }
 
 // Parts returns the parts without what the network rules say about them.
@@ -205,13 +232,13 @@ func (t *Texts) readParts(from Sources) error {
 	for id, p := range may {
 		for _, other := range append(p.Asks, id) {
 			if _, ok := names[other]; !ok {
-				problem("the routes know %q, which isn't on the map", other)
+				problem("the routes know %q, which isn't there", other)
 			}
 		}
 	}
 	for i := range parts {
 		p := &parts[i]
-		if p.Title == "" || p.What == "" || p.Lamps < 1 || p.Column < 1 || p.Column > 5 {
+		if p.Title == "" || p.What == "" || p.Usual < 1 {
 			problem("%s lacks something", p.ID)
 		}
 		p.Online = may[p.ID].Online
@@ -228,19 +255,13 @@ func (t *Texts) readParts(from Sources) error {
 			problem("%s is in zone %q, which isn't there", p.ID, p.Zone)
 			continue
 		}
-		columns := &zones[z].Columns
-		if last := len(*columns) - 1; last >= 0 && (*columns)[last][0].Column == p.Column {
-			(*columns)[last] = append((*columns)[last], *p)
-		} else {
-			*columns = append(*columns, []Part{*p})
-		}
+		zones[z].Parts = append(zones[z].Parts, *p)
 	}
-	t.Parts = parts
+	t.Parts, t.Zones = parts, zones
 	for _, z := range zones {
-		for len(t.Floors) < z.Floor {
-			t.Floors = append(t.Floors, nil)
+		if z.Title == "" || z.About == "" || len(z.Parts) == 0 {
+			problem("the zone %s lacks something", z.ID)
 		}
-		t.Floors[z.Floor-1] = append(t.Floors[z.Floor-1], z)
 	}
 
 	public, err := fs.ReadFile(from.Protocol, "parts.txt")
@@ -259,6 +280,18 @@ func (t *Texts) readParts(from Sources) error {
 		}
 	}
 	return errors.Join(problems...)
+}
+
+func (t *Texts) readOutside(from Sources) error {
+	if err := load(from.Content, "outside.yaml", &t.Outside); err != nil {
+		return err
+	}
+	for i, o := range t.Outside {
+		if o.Title == "" || o.What == "" || o.Group == "" || !plainID.MatchString(o.ID) || slices.ContainsFunc(t.Outside[:i], func(p Outside) bool { return p.ID == o.ID }) || slices.ContainsFunc(t.Parts, func(p Part) bool { return p.ID == o.ID }) {
+			return fmt.Errorf("content/outside.yaml: %q lacks something, or isn't a name of its own", o.ID)
+		}
+	}
+	return nil
 }
 
 // Namespaces in which nothing ever runs.

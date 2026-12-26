@@ -1,0 +1,8 @@
+.trip { width: 100%; margin-top: 34px; }
+.trip p { min-height: 4.4em; margin: 14px 0 !important; font-variant-numeric: tabular-nums; }
+.ruler { display: flex; height: 34px; border: 1.5px solid var(--ink); border-radius: var(--cut); overflow: hidden; }
+.ruler span { flex: var(--long, 1) 1 0; min-width: 0; padding: 0 9px; font-size: 15px; font-weight: 600; line-height: 31px; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.ruler span:first-child { background: color-mix(in srgb, var(--cloudflare) 62%, white); border-right: 1.5px solid var(--ink); }
+.ruler span:last-child { background: color-mix(in srgb, var(--in) 48%, white); }
+.ruler[data-empty] { border-style: dashed; }
+.ruler[data-empty] span { border: 0; background: none; }

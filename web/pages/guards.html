@@ -1,0 +1,18 @@
+<section class="guards" id="guards" data-scene="guards" data-color="watch" data-ways="64">
+  <h2><i class="sheet" data-color="watch"></i><span>Get something past the guards</span></h2>
+  <p>This is a real request to start a program. Every switch makes it worse. It goes to the real Kubernetes on my laptops, but only as a rehearsal, so nothing starts either way.</p>
+  <form id="wishes">
+    <ul>
+      {{range .Gate.Switches}}<li><label><input type="checkbox" name="wish" value="{{.ID}}"><span class="bat" aria-hidden="true"></span><span><b>{{.Title}}</b><small>{{.Why}}</small></span></label></li>
+      {{end}}
+    </ul>
+    <p class="keys live"><button type="submit" class="key">Show it to the guards</button></p>
+  </form>
+  <div class="verdict live" id="verdict" role="status"><p>There are 64 ways to set the switches, and the guards let one of them through.</p></div>
+  <details class="manifest">
+    <summary>The request, as Kubernetes gets it</summary>
+    <pre tabindex="0">{{range .Gate.Lines}}<span{{with .If}} data-if="{{.}}"{{end}}{{with .Unless}} data-unless="{{.}}"{{end}}>{{.Text}}
+</span>{{end}}</pre>
+  </details>
+  <p class="more"><a href="{{note "kubernetes/security"}}">My notes about security</a></p>
+</section>

@@ -1,0 +1,18 @@
+.sum { font-weight: 550; font-variant-numeric: tabular-nums; }
+
+.asleep { width: 100%; margin-top: 44px; }
+.asleep h3 + p { margin-top: 10px; }
+.naps { display: grid; gap: 14px; margin-top: 20px; }
+.naps .nap { padding: 15px 16px 17px; border: 1.5px dashed var(--ink); border-radius: var(--cut); }
+.naps .nap[data-state="on"] { border-style: solid; background: color-mix(in srgb, var(--visit) 28%, white); }
+.naps .nap[data-state="starting"] { background: color-mix(in srgb, var(--visit) 12%, white); }
+.nap p { margin-top: 3px !important; }
+.nap .state { font-weight: 600; font-variant-numeric: tabular-nums; }
+.nap .rule { color: var(--quiet); font-size: 16.5px; }
+.nap .keys { margin-top: 13px !important; }
+.nap .key { min-height: 46px; font-size: 17px; }
+.asleep dl { display: grid; gap: 12px; padding: 4px 0 10px; }
+.asleep dt { font-weight: 550; }
+.asleep dt .state:not(:empty)::before { content: "· "; }
+.asleep dt .state { font-weight: 400; }
+.asleep dd { color: var(--quiet); font-size: 16.5px; line-height: 1.36; }

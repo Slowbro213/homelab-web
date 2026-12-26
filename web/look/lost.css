@@ -1,12 +1,9 @@
-/* The page for addresses that don't exist: a dead switch on an empty wall. */
-
-.lost { display: grid; gap: var(--t); align-content: center; justify-items: start; min-height: 100vh; padding-block: calc(3 * var(--t)); }
-.lost h1 { max-width: 12ch; font-size: calc(var(--w) / 7); line-height: 1; }
-@media (max-width: 599px) { .lost h1 { font-size: calc(var(--w) / 5); } }
-.lost p { font-size: 18px; }
-.lost .panel {
-  display: flex; align-items: center; gap: var(--t); padding: 20px 24px; border-radius: 8px; background: var(--bakelite); color: var(--ivory);
-  box-shadow: inset 0 0 0 1px var(--bakelite-edge), 0 6px 14px var(--shade), 0 1px 3px var(--shade);
-  font: 400 15px/24px var(--engraved); letter-spacing: .08em; text-transform: uppercase;
-}
-.lost .bat { flex: none; }
+.lost { display: block; max-width: 600px; margin: 0 auto; padding: 12svh var(--side) 60px; }
+.lost h1 { margin-top: 44px; }
+.lost p { margin-top: 14px; }
+/* Four sheets above each other, and one of them isn't there. */
+.gap { display: grid; justify-items: center; width: 200px; height: 170px; margin-left: 24px; }
+.gap i { grid-area: 1 / 1; width: 170px; height: 62px; border: 1.5px solid var(--ink); border-radius: 9px; background: color-mix(in srgb, var(--plate) 78%, white); transform: matrix(.814, -.304, .581, .4255, 0, 0); }
+.gap i:nth-child(1) { --plate: var(--kubernetes); translate: 0 104px; }
+.gap i:nth-child(2) { translate: 0 60px; border-style: dashed; background: none; }
+.gap i:nth-child(3) { --plate: var(--you); translate: 0 16px; }

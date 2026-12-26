@@ -1,46 +1,14 @@
-/* The wall of alarms, and the book that says when they went off. */
-
-.log { display: grid; gap: calc(1.5 * var(--t)) calc(2 * var(--t)); padding-block: calc(2 * var(--t)) calc(4 * var(--t)); }
-.alarms { position: sticky; top: 0; z-index: 2; align-self: start; padding: 6px; border-radius: 6px; background: #14110e; box-shadow: 0 0 0 1px var(--bakelite-edge), 0 6px 14px var(--shade); }
-.alarms ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
-.alarms .window { min-height: 44px; padding: 3px; border-width: 1px; font: 400 11px/12px var(--narrow); letter-spacing: 0; text-transform: none; }
-.alarms .window span { display: none; }
-/* It should have gone off, but it wasn't there yet, or it couldn't see anything. */
-.alarms .window.missed { color: #ffd9a0; background: repeating-linear-gradient(135deg, #3a2c14 0 6px, #2a2010 6px 12px); outline: 2px dashed #ffb52e; outline-offset: -4px; }
-
-.book { color: var(--paper-ink); background: linear-gradient(to right, transparent 21px, #d9584b66 21px 22px, transparent 22px), var(--paper); border-radius: 2px; box-shadow: 0 2px 6px var(--shade); }
-.book details { border-bottom: 1px solid var(--paper-line); }
-.book details:last-child { border: 0; }
-.book summary { display: grid; grid-template-columns: 1fr; gap: 0 16px; padding: 12px 16px 12px 34px; cursor: pointer; }
+.book { width: 100%; margin-top: 22px; border-top: 1.5px solid var(--ink); }
+.book details { max-width: none; margin: 0; border-bottom: 1.5px solid var(--ink); }
+.book summary { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; align-items: baseline; padding: 13px 0; list-style: none; }
 .book summary::-webkit-details-marker { display: none; }
-.book summary { list-style: none; }
-.book summary time { font: 400 14px/20px var(--engraved); color: #5c5744; }
-.book summary b { font: 400 18px/24px var(--engraved); }
-.book summary:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.book summary:focus-visible { outline-color: var(--paper-ink); outline-offset: -4px; }
-.book details[open] summary b { font-size: 22px; line-height: 28px; }
-.steps { display: grid; gap: 12px; padding: 4px 18px 6px 34px; }
-.steps li { position: relative; }
-.steps li::before { content: ""; position: absolute; left: -17px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 2px #5c5744; }
-.steps li.now::before { background: var(--red); box-shadow: none; }
-.steps li.now p { text-decoration: underline; text-decoration-color: #c9281d88; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.steps time { font: 400 14px/20px var(--engraved); color: #5c5744; }
-.since { margin: 8px 18px 18px 34px; padding: 10px 14px; background: #5c57441f; border-radius: 3px; }
-.since b { display: block; font: 400 14px/20px var(--engraved); }
-
-@media (min-width: 600px) { .alarms ol { grid-template-columns: repeat(5, 1fr); gap: 4px; } .alarms .window { font-size: 13px; line-height: 15px; } .book summary { grid-template-columns: 112px 1fr; align-items: baseline; } }
-@media (min-width: 912px) {
-  .log { grid-template-columns: 1fr calc(16 * var(--t)); }
-  .log .aside { grid-column: 1 / -1; }
-  .alarms { grid-column: 2; grid-row: 2; top: var(--t); }
-  .book { grid-column: 1; grid-row: 2; }
-  .alarms ol { grid-template-columns: repeat(2, 1fr); }
-  .alarms .window { min-height: 40px; font: 400 14px/17px var(--engraved); }
-}
-@media (min-width: 1200px) {
-  .log { grid-template-columns: calc(23 * var(--t)) 1fr; }
-  .alarms { padding: 10px; }
-  .alarms ol { grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .alarms .window { min-height: calc(3.25 * var(--t)); border-width: 2px; font-size: 15px; line-height: 18px; }
-  .alarms .window span:not(:empty) { display: block; font-size: 12px; line-height: 14px; }
-}
+.book summary b { font-size: 19px; font-weight: 600; line-height: 1.24; letter-spacing: -.012em; }
+.book summary time { color: var(--quiet); font-size: 16px; font-weight: 400; white-space: nowrap; }
+.book summary:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .18em; }
+.book ol { display: grid; gap: 13px; margin: 2px 0 14px; }
+.book ol time { font-size: 15.5px; font-weight: 600; }
+.book li p { font-size: 17.5px; line-height: 1.4; }
+.book .rang, .book .dark { display: inline-block; margin: 6px 6px 0 0; padding: 3px 9px; border: 1.5px solid var(--ink); border-radius: 6px; font-size: 15px; line-height: 1.35; }
+.book .rang { background: var(--ink); color: var(--paper); }
+.book .dark { border-style: dashed; }
+.book details > p { padding-bottom: 18px; font-size: 17.5px; line-height: 1.4; }

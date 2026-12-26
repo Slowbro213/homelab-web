@@ -1,0 +1,22 @@
+<section id="cloudflare" data-scene="cloudflare" data-color="cloudflare">
+  <h2><i class="sheet" data-color="cloudflare"></i><span>Cloudflare</span></h2>
+  <p>My provider shares one address between many homes, so nobody can call my laptops. They call Cloudflare instead, and keep that line open. Your request came in on it.</p>
+  <ul class="chips">
+    {{range .Outside}}{{if eq .Group "cloudflare"}}<li><button type="button" popovertarget="part-{{.ID}}" data-part="{{.ID}}">{{.Title}}</button></li>
+    {{end}}{{end}}
+  </ul>
+  <div class="trip live" id="trip">
+    <div class="ruler" id="ruler" data-empty><span></span><span></span></div>
+    <p id="took" aria-live="polite">Your browser can measure how long that takes.</p>
+    <button type="button" class="key" id="measure">Measure it</button>
+  </div>
+</section>
+<section id="tailscale" data-scene="tailscale" data-color="mine">
+  <h2><i class="sheet" data-color="mine"></i><span>Tailscale</span></h2>
+  <p>This is my own way in. Whatever stands on the dark plate is in a private network with only my devices. My dashboards can't be reached from anywhere else, and neither can the laptops themselves when I'm not at home.</p>
+  <p>It goes up into the cluster, too. Nine of the ten blocks up there are the door to one dashboard each: Alertmanager, Argo CD, Authentik, Gitea, Grafana, Longhorn, pgAdmin, RustFS and Vault.</p>
+  <ul class="chips">
+    {{range .Outside}}{{if eq .Group "mine"}}<li><button type="button" popovertarget="part-{{.ID}}" data-part="{{.ID}}">{{.Title}}</button></li>
+    {{end}}{{end}}
+  </ul>
+</section>

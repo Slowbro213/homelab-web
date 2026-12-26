@@ -1,0 +1,10 @@
+.start { padding: 26px var(--side) 6px; }
+.start p { max-width: 30em; margin-top: 14px; }
+.start .keys { margin-top: 20px; }
+
+@media (min-width: 900px) {
+  .start { display: flex; flex-direction: column; justify-content: center; grid-area: 1 / 1; min-height: 100vh; min-height: 100svh; padding-block: 48px 90px; }
+  .start p { margin-top: 24px; font-size: 22px; line-height: 1.4; }
+  .start .keys { margin-top: 32px; }
+}
+@media (scripting: none) { .start { min-height: 0; padding-top: 60px; } }

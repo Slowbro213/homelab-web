@@ -1,6 +1,7 @@
 // The line to keyhole. It listens as long as somebody looks at the page, and if a
 // stream can't get through it asks every now and then.
 import { read, type Box, type Panel } from "./protocol.ts";
+import type { Recording } from "./replay.ts";
 
 export type News = {
   /** Whether keyhole answers. `null` until it's known. */
@@ -16,6 +17,8 @@ export type News = {
   here: number | null;
   /** Keyhole answers, but has no line left for this visitor. There's news only now and then, and none about the box. */
   crowded: boolean;
+  /** What's being played while keyhole doesn't answer. The box is from there, too. */
+  recording?: Recording;
 };
 
 /** After this long, a reading says nothing about now any more. */

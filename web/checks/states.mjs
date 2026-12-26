@@ -6,7 +6,7 @@ const wanted = {
   degraded: { "#link-text": /, but tux is down$/, "#ready": /^Ready$/, "#map-count": /everything runs on cachyos right now/, "#cachyos-now": /^On for/, "#tux-now": /^It's off, or it can't be reached\./, "#naps-count": /^\d of these 9 are asleep/, "#changes": /ago/ },
   stale: { "#link-text": /^The last reading is \d+ minutes old$|^Made up, \d+ s ago/, "#ready": /^Ready$/ },
   unknown: { "#link-text": /^The last reading is \d+ minutes old$/, "#ready": /^Locked$/, "#map-count": /^Nobody can say/, "#cachyos-now": /^Nobody can say/, "#tux-now": /^Nobody can say/, "#naps-count": /^$/ },
-  away: { "#link-text": /^My homelab doesn't answer$/, "#ready": /^Out of order$/, "#map-count": /^Nobody can say/, "#cachyos-now": /^Nobody can say/, "#tux-now": /^Nobody can say/, "#naps-count": /^$/, "#report": /but nobody answers\.$/ },
+  away: { "#link-text": /^My homelab doesn't answer$/, "#ready": /^Only a recording$/, "#map-count": /^Nobody can say/, "#cachyos-now": /^Nobody can say/, "#tux-now": /^Nobody can say/, "#naps-count": /^$/, "#report": /but nobody answers\.$/ },
 };
 
 export default async function ({ open, start, expect, picture }) {
@@ -27,10 +27,25 @@ export default async function ({ open, start, expect, picture }) {
     if (state === "away") {
       await tab.clickOn("#wishes button");
       expect("away: the guards", await tab.until(() => /can't reach/.test(document.querySelector("#verdict").textContent)), true);
-      await tab.clickOn("#press");
-      expect("away: the cover stays", await tab.run(() => document.querySelector("#guard").classList.contains("open")), false);
     }
     await picture(tab, state, "document");
+    if (state === "away") {
+      const said = () => tab.run(() => ({
+        button: document.querySelector("#ready").textContent, label: document.querySelector("#press-text").textContent, line: document.querySelector("#link-text").textContent,
+        recording: !document.querySelector("#recorded").hidden, lit: document.querySelectorAll("#sockets .lamp.on").length, wall: document.querySelectorAll("#wall .lamp.on").length,
+      }));
+      await tab.clickOn("#press");
+      expect("away: one click", await said(), { button: "Only a recording", label: "Play the recording: one lamp", line: "My homelab doesn't answer", recording: false, lit: 0, wall: 0 });
+      await tab.clickOn("#press");
+      await sleep(600);
+      expect("away: two clicks", await said(), { button: "Recording", label: "Play the recording: one lamp", line: "My homelab doesn't answer", recording: true, lit: 3, wall: 0 });
+      expect("away: the report", await tab.until(() => /until all was well/.test(document.querySelector("#report").textContent) && document.querySelector("#report").textContent), /^One lamp, from a recording: [\d.]+ seconds .* I asked \d+ times in the meantime, and somebody answered every time\.$/);
+      expect("away: the printout", await tab.run(() => [document.querySelector("#story-title").textContent, document.querySelector("#story li").innerText.replaceAll(/\s+/g, " ")]).then((all) => all.join(" | ")), /^One lamp, recorded .*on \w+ \d+, \d+ \| \+0\.00 s I ?pressed the button\.$/);
+      await picture(tab, "recording");
+      await tab.until(() => document.querySelector("#recorded").hidden);
+      expect("away: afterwards", await said(), { button: "Only a recording", label: "Lift the cover off the red button", line: "My homelab doesn't answer", recording: false, lit: 0, wall: 0 });
+      expect("away: the report stays", await tab.run(() => document.querySelector("#report").textContent), /^One lamp, from a recording/);
+    }
   }));
 
   // So many people behind one address that there's no line left for this visitor.

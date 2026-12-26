@@ -12,7 +12,7 @@ const patience = 6000; // how long to wait for an answer after a run
 
 const canvas = get<HTMLCanvasElement>("paper"), pen = canvas.getContext("2d")!;
 const rows = [...get("sockets").children] as HTMLElement[];
-const wanted = get("wanted"), lit = get("lit"), differs = get("differs"), text = get("report");
+const wanted = get("wanted"), lit = get("lit"), differs = get("differs"), recorded = get("recorded"), text = get("report");
 const usual = text.textContent!;
 const sockets = new Sockets(rows.length), tape = new Tape();
 
@@ -21,12 +21,12 @@ let seen = false, asking = false, missed = 0, drawn = 0;
 let running: number | null = null, told: number | null = null;
 // A run that's over, until the first answer after it. Traefik only looks for new lamps
 // every other second.
-let over: { run: Run; at: number } | null = null, silent = false;
+let over: { run: Run; at: number; recording: boolean } | null = null, silent = false;
 
 /** Shows what's in the box now. */
 export function show(now: News) {
   news = now;
-  const box = now.box, at = Date.now(), lamps = box?.lamps ?? (now.crowded && now.there ? onTheWall(now.panel) : null);
+  const box = now.box, at = Date.now(), recording = now.recording !== undefined, lamps = box?.lamps ?? (now.crowded && now.there ? onTheWall(now.panel) : null);
   if (lamps) {
     sockets.place(lamps);
     tape.lamps(sockets.lamps, at);
@@ -44,17 +44,19 @@ export function show(now: News) {
   roll(wanted, box?.wanted);
   roll(lit, working);
   differs.hidden = !box || working === box.wanted && box.lamps.length === box.wanted;
+  recorded.hidden = !recording;
 
   const run = box?.run;
   if (run && !run.done && running !== run.id) {
     running = run.id;
-    tape.note(at - run.ms, names[run.what]);
-    say(text, `${names[run.what]}: on its way. Every mark on the paper is an answer to your browser.`);
+    tape.note(at - run.ms, recording ? `Recording: ${names[run.what]}` : names[run.what]);
+    say(text, recording ? `${names[run.what]}, from a recording. Every mark on the paper is an answer that I got.`
+      : `${names[run.what]}: on its way. Every mark on the paper is an answer to your browser.`);
     ask();
   }
   if (run?.done && running === run.id && told !== run.id) {
     told = run.id;
-    over = { run, at };
+    over = { run, at, recording };
     setTimeout(sum, patience, over);
   }
 }
@@ -63,7 +65,13 @@ export function show(now: News) {
 function sum(which: typeof over) {
   if (!which || over !== which) return;
   over = null;
-  say(text, report(which.run, tape.count(which.at - which.run.ms, Date.now())));
+  say(text, report(which.run, tape.count(which.at - which.run.ms, Date.now()), which.recording));
+}
+
+/** Writes down an answer from a recording. */
+export function hear(lamp: string | null, took: number) {
+  tape.answer(Date.now(), lamp, took);
+  if (lamp) sum(over);
 }
 
 function roll(counter: HTMLElement, number: number | undefined) {
@@ -79,8 +87,9 @@ function ask() {
   clearTimeout(next);
   if (!seen) return;
   if (asking && document.hidden) return;
-  const busy = news?.box?.run?.done === false || over;
+  const busy = news?.box?.run?.done === false || over, played = () => news?.recording !== undefined;
   next = setTimeout(ask, busy ? closely : missed > 10 ? seldom : quietly);
+  if (played()) return;
   asking = true;
   const asked = performance.now(), ending = over;
   fetch("/lamp", { cache: "no-store", signal: AbortSignal.timeout(3000) }).then(async (answer) => {
@@ -89,6 +98,7 @@ function ask() {
     if (silent) say(text, usual);
     silent = false;
     missed = 0;
+    if (played()) return;
     tape.answer(Date.now(), lamp, performance.now() - asked);
     sum(ending);
   }).catch(() => {
@@ -96,7 +106,7 @@ function ask() {
       silent = true;
       say(text, "Your browser goes on asking for a lamp, but nobody answers.");
     }
-    if (seen) tape.answer(Date.now(), null, performance.now() - asked);
+    if (seen && !played()) tape.answer(Date.now(), null, performance.now() - asked);
   }).finally(() => { asking = false; });
 }
 

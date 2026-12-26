@@ -15,7 +15,7 @@ export function connect(keyhole: string) {
 }
 
 export function show(news: News) {
-  there = news.box?.glove === true;
+  there = news.there === true && news.box?.glove === true;
 }
 
 const on = () => [...form.querySelectorAll<HTMLInputElement>("input:checked")].map((i) => i.value);

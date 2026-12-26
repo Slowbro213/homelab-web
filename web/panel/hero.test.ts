@@ -5,7 +5,7 @@ import type { News } from "./connection.ts";
 import type { Box, Experiment, Lamp, Panel, Run } from "./protocol.ts";
 import { Sockets } from "./sockets.ts";
 import { Tape } from "./tape.ts";
-import { ago, button, report, status, story } from "./words.ts";
+import { ago, button, plans, report, status, story } from "./words.ts";
 
 const live = JSON.parse(readFileSync(new URL("../../protocol/live.json", import.meta.url), "utf8"));
 const quiet: Box = live.box[0].answer, busy: Box = live.box[1].answer, away: Box = live.box[2].answer;
@@ -71,7 +71,6 @@ test("the button says why it's locked", () => {
   for (const [what, n, now, says] of [
     ["one", news({ there: null, box: null }), 0, /Looking/],
     ["one", news({ box: null, crowded: true }), 0, /no room/],
-    ["one", news({ there: false, box: null }), 0, /doesn't answer/],
     ["one", news({ box: away }), 0, /isn't there/],
     ["one", news({ box: busy }), 0, /Somebody else/],
     ["one", news({ box: { ...quiet, wait: 3 } }), 1500, /2 seconds of rest/],
@@ -83,6 +82,10 @@ test("the button says why it's locked", () => {
     assert.match(b.text, says);
   }
   assert.equal(button(news({ box: busy }), "one", busy.run!.id, 0).title, "Working");
+  // Without the homelab, there's a recording.
+  assert.deepEqual(button(news({ there: false, box: null }), "one", null, 0).title, "Only a recording");
+  assert.equal(button(news({ there: false, box: null }), "one", null, 0).can, true);
+  assert.deepEqual(button(news({ there: false, box: busy, recording: { lamps: [], run: busy.run!, answers: [] } }), "one", null, 0), { can: false, title: "Recording", text: plans[busy.run!.what] });
   assert.equal(button(news({ box: { ...quiet, wait: 3, waits: { drift: 212 } } }), "all", null, 3000).can, true);
   assert.equal(button(news({ box: { ...quiet, waits: { drift: 212 } } }), "drift", null, 212_000).can, true);
 });
@@ -114,7 +117,7 @@ test("a run is told in few lines, one for each kind of thing", () => {
     2123 ready g7k89 cachyos
     2130 ready 6zwfr cachyos
     2133 ready fwkzj tux`) };
-  assert.deepEqual(story(run, true).map(({ who, text }) => `${who} ${text}`), [
+  assert.deepEqual(story(run, "You").map(({ who, text }) => `${who} ${text}`), [
     "You pressed the button.",
     "Glove kills tpkqg, 4tm9n and wdkwb.",
     "ReplicaSet counts too few lamps, wants three, and orders fwkzj, g7k89 and 6zwfr.",
@@ -122,9 +125,9 @@ test("a run is told in few lines, one for each kind of thing", () => {
     "Kubelets on cachyos and tux have started 6zwfr, g7k89 and fwkzj, and ask whether they're ready.",
     "Kubelets on cachyos and tux hear that g7k89, 6zwfr and fwkzj are ready. From now on, they answer visitors.",
   ]);
-  assert.equal(story(run, false)[0]!.who, "A visitor");
+  assert.equal(story(run, "A visitor")[0]!.who, "A visitor");
   // Sometimes it's only heard that they're gone.
-  assert.equal(story({ ...run, steps: run.steps.filter((s) => s.what !== "deleted") }, true)[1]!.text, "kills tpkqg, 4tm9n and wdkwb.");
+  assert.equal(story({ ...run, steps: run.steps.filter((s) => s.what !== "deleted") }, "You")[1]!.text, "kills tpkqg, 4tm9n and wdkwb.");
 });
 
 test("a lamp that's sent away before it's there doesn't get ready", () => {
@@ -142,7 +145,7 @@ test("a lamp that's sent away before it's there doesn't get ready", () => {
     872 started k6xqn cachyos
     3940 gone vhgsh tux
     3990 gone k6xqn cachyos`) };
-  assert.deepEqual(story(run, true).slice(4).map(({ who, text }) => `${who} ${text}`), [
+  assert.deepEqual(story(run, "You").slice(4).map(({ who, text }) => `${who} ${text}`), [
     "Argo CD has compared the cluster with Git, and wants three lamps again.",
     "ReplicaSet counts five lamps, wants three, and sends k6xqn and vhgsh away.",
     "Kubelets on cachyos and tux have only just started vhgsh and k6xqn, and stop them again.",
@@ -153,7 +156,7 @@ test("a lamp that's sent away before it's there doesn't get ready", () => {
 test("every step of every experiment has a sentence", () => {
   const steps = ["asked", "changed", "deleted", "made", "placed", "started", "ready", "gone", "reverted", "helped", "failed"] as const;
   for (const what of ["one", "all", "new", "bad", "drift"] as const) {
-    for (const line of story({ id: 1, what, at: 0, ms: 1, done: true, steps: steps.map((s) => ({ ms: 0, what: s, lamp: "x7k2p", on: "tux" })) }, true)) {
+    for (const line of story({ id: 1, what, at: 0, ms: 1, done: true, steps: steps.map((s) => ({ ms: 0, what: s, lamp: "x7k2p", on: "tux" })) }, "You")) {
       assert.match(line.text, /^[a-z].*\.$/);
       assert.doesNotMatch(line.text, /undefined|  /);
     }

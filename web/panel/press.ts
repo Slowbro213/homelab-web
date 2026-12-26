@@ -10,11 +10,13 @@ const closeAfter = 9000;
 
 let news: News = { there: null, panel: null, looked: null, ahead: 0, box: null, boxAt: 0, here: null, crowded: false };
 let address = "", mine: number | null = null, sending = false;
+let play: (what: Experiment) => void;
 let refused: { text: string; until: number } | null = null;
 let closing: ReturnType<typeof setTimeout> | undefined;
 
-export function connect(keyhole: string) {
+export function connect(keyhole: string, playRecording: (what: Experiment) => void) {
   address = keyhole;
+  play = playRecording;
   setInterval(update, 500);
 }
 
@@ -46,7 +48,8 @@ function update() {
   press.setAttribute("aria-disabled", `${!state.can}`);
   guard.classList.toggle("ready", state.can);
   if (!state.can && !sending && guard.classList.contains("open") && closing === undefined) cover(false);
-  say(label, guard.classList.contains("open") ? `Press the red button: ${names[chosen()].toLowerCase()}` : "Lift the cover off the red button");
+  const action = news.there === false ? "Play the recording" : "Press the red button";
+  say(label, guard.classList.contains("open") ? `${action}: ${names[chosen()].toLowerCase()}` : "Lift the cover off the red button");
 }
 
 function cover(open: boolean) {
@@ -62,10 +65,14 @@ press.addEventListener("click", async () => {
     return;
   }
   if (!guard.classList.contains("open")) return cover(true);
-  sending = true;
   press.classList.add("down");
   clearTimeout(closing);
   closing = setTimeout(() => cover(false), 1200);
+  if (news.there === false) {
+    setTimeout(() => press.classList.remove("down"), 250);
+    return play(chosen());
+  }
+  sending = true;
   try {
     const answer = await fetch(`${address}/box/${chosen()}`, { method: "POST", signal: AbortSignal.timeout(15_000) });
     if (answer.ok) {

@@ -70,7 +70,7 @@
 .counts { grid-area: counts; display: flex; align-items: center; gap: var(--t); padding: 0 6px 12px; }
 .counter { display: flex; align-items: center; gap: 10px; font: 400 15px/36px var(--engraved); letter-spacing: .08em; text-transform: uppercase; }
 .counter b { min-width: 30px; text-align: center; font: 700 24px/36px var(--mono); color: #14110e; background: linear-gradient(#a59c82, #f6efd9 30% 70%, #a59c82); border-radius: 2px; box-shadow: 0 0 0 2px #000; }
-.differs { padding: 0 10px; font: 400 15px/24px var(--engraved); letter-spacing: .06em; text-transform: uppercase; color: #14110e; background: #ffb52e; border-radius: 2px; box-shadow: 0 0 14px var(--glow); }
+.tag { padding: 0 10px; font: 400 15px/24px var(--engraved); letter-spacing: .06em; text-transform: uppercase; color: #14110e; background: #ffb52e; border-radius: 2px; box-shadow: 0 0 14px var(--glow); }
 .paper { grid-area: paper; position: relative; overflow: hidden; border-radius: 3px 0 0 3px; background: radial-gradient(ellipse 90% 80% at 50% 40%, light-dark(#fdf8e6, #f0e3bd), var(--paper)); }
 .paper canvas { display: block; width: 100%; height: 100%; }
 .sockets { grid-area: sockets; display: grid; grid-auto-rows: var(--row); }

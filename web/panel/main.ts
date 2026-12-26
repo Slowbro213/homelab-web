@@ -6,6 +6,7 @@ import * as happened from "./happened.ts";
 import "./log.ts";
 import * as machines from "./machines.ts";
 import * as map from "./map.ts";
+import { play, stop, type Played } from "./player.ts";
 import * as press from "./press.ts";
 import * as recorder from "./recorder.ts";
 import * as release from "./release.ts";
@@ -27,8 +28,16 @@ function show(news: News) {
   strip.tick(news);
 }
 
-const line = new Connection(keyhole, show);
-press.connect(keyhole);
+let played: Played | null = null;
+const tell = () => show(played ? { ...line.news, ...played, boxAt: Date.now() } : line.news);
+const line = new Connection(keyhole, ({ there }) => {
+  if (there) {
+    stop();
+    played = null;
+  }
+  tell();
+});
+press.connect(keyhole, (what) => play(what, (now) => { played = now; tell(); }, recorder.hear));
 machines.connect(keyhole);
 way.begin();
 gate.connect(keyhole);

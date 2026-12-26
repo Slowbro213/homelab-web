@@ -1,0 +1,104 @@
+{
+  "one": {
+    "copy": true,
+    "lamps": [{"id":"dfbpz","on":"tux","state":"on","version":""},{"id":"dz6j2","on":"cachyos","state":"on","version":""},{"id":"glqn2","on":"cachyos","state":"on","version":""}],
+    "run": {"id":1798246867,"what":"one","at":1798247015,"ms":3097,"done":true, "steps": [
+      {"ms":0,"what":"asked"},
+      {"ms":9,"what":"deleted","lamp":"dfbpz","on":"tux"},
+      {"ms":17,"what":"made","lamp":"ngvhs"},
+      {"ms":19,"what":"placed","lamp":"ngvhs","on":"tux"},
+      {"ms":1060,"what":"started","lamp":"ngvhs","on":"tux"},
+      {"ms":2060,"what":"ready","lamp":"ngvhs","on":"tux"},
+      {"ms":3097,"what":"gone","lamp":"dfbpz","on":"tux"}
+    ]},
+    "answers": [[1,"dz6j2",3],[250,"dz6j2",2],[500,"glqn2",1],[751,"glqn2",1],[1000,"dz6j2",1],[1250,"glqn2",1],[1500,"dz6j2",1],[1750,"dz6j2",1],[2000,"glqn2",1],[2250,"ngvhs",1],[2500,"glqn2",1],[2751,"dz6j2",1],[3000,"dz6j2",1],[3252,"ngvhs",1],[3501,"glqn2",1],[3751,"ngvhs",1],[4002,"glqn2",1]]
+  },
+  "all": {
+    "copy": true,
+    "lamps": [{"id":"dz6j2","on":"cachyos","state":"on","version":""},{"id":"glqn2","on":"cachyos","state":"on","version":""},{"id":"ngvhs","on":"tux","state":"on","version":""}],
+    "run": {"id":1798246868,"what":"all","at":1798247022,"ms":2035,"done":true, "steps": [
+      {"ms":0,"what":"asked"},
+      {"ms":7,"what":"deleted","lamp":"glqn2","on":"cachyos"},
+      {"ms":10,"what":"deleted","lamp":"dz6j2","on":"cachyos"},
+      {"ms":13,"what":"deleted","lamp":"ngvhs","on":"tux"},
+      {"ms":15,"what":"gone","lamp":"glqn2","on":"cachyos"},
+      {"ms":20,"what":"made","lamp":"qbh7q"},
+      {"ms":23,"what":"gone","lamp":"ngvhs","on":"tux"},
+      {"ms":24,"what":"gone","lamp":"dz6j2","on":"cachyos"},
+      {"ms":25,"what":"placed","lamp":"qbh7q","on":"cachyos"},
+      {"ms":32,"what":"made","lamp":"dpb8b"},
+      {"ms":34,"what":"placed","lamp":"dpb8b","on":"tux"},
+      {"ms":40,"what":"made","lamp":"bmgh6"},
+      {"ms":41,"what":"placed","lamp":"bmgh6","on":"cachyos"},
+      {"ms":1010,"what":"started","lamp":"dpb8b","on":"tux"},
+      {"ms":1030,"what":"started","lamp":"bmgh6","on":"cachyos"},
+      {"ms":1033,"what":"started","lamp":"qbh7q","on":"cachyos"},
+      {"ms":2012,"what":"ready","lamp":"dpb8b","on":"tux"},
+      {"ms":2031,"what":"ready","lamp":"bmgh6","on":"cachyos"},
+      {"ms":2035,"what":"ready","lamp":"qbh7q","on":"cachyos"}
+    ]},
+    "answers": [[1,"ngvhs",1],[251,null,1],[500,null,1],[750,null,1],[1000,null,1],[1250,null,1],[1500,null,1],[1750,null,1],[2250,null,1],[2500,null,1],[2750,null,0],[3000,null,0],[3009,null,1010],[3251,null,1],[3501,null,0],[3751,null,1],[4000,null,0],[4252,"dpb8b",1],[4501,"bmgh6",1],[4751,"qbh7q",1],[5001,"bmgh6",1]]
+  },
+  "new": {
+    "copy": true,
+    "lamps": [{"id":"qbh7q","on":"cachyos","state":"on","version":""},{"id":"dpb8b","on":"tux","state":"on","version":""},{"id":"bmgh6","on":"cachyos","state":"on","version":""}],
+    "run": {"id":1798246869,"what":"new","at":1798247052,"ms":8988,"done":true, "steps": [
+      {"ms":0,"what":"asked"},
+      {"ms":9,"what":"changed"},
+      {"ms":20,"what":"made","lamp":"5qfqj"},
+      {"ms":21,"what":"placed","lamp":"5qfqj","on":"tux"},
+      {"ms":869,"what":"started","lamp":"5qfqj","on":"tux"},
+      {"ms":1870,"what":"ready","lamp":"5qfqj","on":"tux"},
+      {"ms":2142,"what":"deleted","lamp":"dpb8b","on":"tux"},
+      {"ms":2150,"what":"made","lamp":"22kpx"},
+      {"ms":2152,"what":"placed","lamp":"22kpx","on":"tux"},
+      {"ms":2872,"what":"started","lamp":"22kpx","on":"tux"},
+      {"ms":3873,"what":"ready","lamp":"22kpx","on":"tux"},
+      {"ms":3884,"what":"deleted","lamp":"qbh7q","on":"cachyos"},
+      {"ms":3893,"what":"made","lamp":"76zxc"},
+      {"ms":3896,"what":"placed","lamp":"76zxc","on":"cachyos"},
+      {"ms":4891,"what":"started","lamp":"76zxc","on":"cachyos"},
+      {"ms":5219,"what":"gone","lamp":"dpb8b","on":"tux"},
+      {"ms":5892,"what":"ready","lamp":"76zxc","on":"cachyos"},
+      {"ms":5905,"what":"deleted","lamp":"bmgh6","on":"cachyos"},
+      {"ms":6961,"what":"gone","lamp":"qbh7q","on":"cachyos"},
+      {"ms":8988,"what":"gone","lamp":"bmgh6","on":"cachyos"}
+    ]},
+    "answers": [[1,"qbh7q",2],[251,"dpb8b",2],[501,"qbh7q",1],[751,"dpb8b",1],[1001,"bmgh6",2],[1251,"dpb8b",2],[1501,"bmgh6",1],[1750,"qbh7q",1],[2000,"qbh7q",1],[2250,"dpb8b",1],[2501,"bmgh6",1],[2751,"5qfqj",1],[3001,"bmgh6",1],[3252,"5qfqj",1],[3501,"qbh7q",1],[3751,"dpb8b",1],[4002,"5qfqj",1],[4252,"bmgh6",1],[4503,"qbh7q",1],[4752,"bmgh6",1],[5003,"qbh7q",1],[5252,"5qfqj",1],[5502,"5qfqj",1],[5752,"bmgh6",1],[6002,"5qfqj",1],[6253,"bmgh6",1],[6503,"22kpx",1],[6753,"22kpx",1],[7003,"5qfqj",1],[7253,"bmgh6",1],[7503,"5qfqj",1],[7754,"bmgh6",1],[8005,"76zxc",1],[8254,"5qfqj",1],[8504,"22kpx",1],[8754,"22kpx",1],[9005,"76zxc",1],[9256,"5qfqj",1],[9505,"76zxc",1],[9755,"5qfqj",1]]
+  },
+  "bad": {
+    "copy": true,
+    "lamps": [{"id":"5qfqj","on":"tux","state":"on","version":""},{"id":"22kpx","on":"tux","state":"on","version":""},{"id":"76zxc","on":"cachyos","state":"on","version":""}],
+    "run": {"id":1798246870,"what":"bad","at":1798247064,"ms":15220,"done":true, "steps": [
+      {"ms":0,"what":"asked"},
+      {"ms":10,"what":"changed"},
+      {"ms":22,"what":"made","lamp":"9rm8k"},
+      {"ms":25,"what":"placed","lamp":"9rm8k","on":"cachyos"},
+      {"ms":1092,"what":"started","lamp":"9rm8k","on":"cachyos"},
+      {"ms":12125,"what":"reverted"},
+      {"ms":12140,"what":"deleted","lamp":"9rm8k","on":"cachyos"},
+      {"ms":15220,"what":"gone","lamp":"9rm8k","on":"cachyos"}
+    ]},
+    "answers": [[0,"76zxc",1],[251,"5qfqj",1],[501,"22kpx",1],[751,"5qfqj",1],[1001,"22kpx",1],[1251,"76zxc",1],[1501,"22kpx",1],[1751,"76zxc",1],[2000,"5qfqj",1],[2251,"76zxc",1],[2502,"5qfqj",1],[2752,"22kpx",1],[3002,"5qfqj",1],[3252,"22kpx",1],[3502,"76zxc",1],[3752,"22kpx",1],[4001,"76zxc",1],[4251,"5qfqj",1],[4501,"76zxc",1],[4751,"5qfqj",1],[5001,"22kpx",1],[5252,"5qfqj",1],[5502,"22kpx",1],[5752,"76zxc",1],[6002,"22kpx",1],[6252,"76zxc",1],[6502,"5qfqj",1],[6752,"76zxc",1],[7002,"5qfqj",1],[7252,"22kpx",1],[7502,"5qfqj",1],[7751,"22kpx",1],[8002,"76zxc",1],[8252,"22kpx",1],[8502,"76zxc",1],[8752,"5qfqj",1],[9002,"76zxc",1],[9253,"5qfqj",1],[9502,"22kpx",1],[9753,"5qfqj",1],[10003,"22kpx",1],[10253,"76zxc",1],[10503,"22kpx",1],[10754,"76zxc",1],[11005,"5qfqj",1],[11255,"76zxc",1],[11504,"5qfqj",1],[11755,"22kpx",1],[12005,"5qfqj",1],[12255,"22kpx",1],[12505,"76zxc",1],[12756,"22kpx",1],[13006,"76zxc",1],[13255,"5qfqj",1],[13505,"76zxc",1],[13756,"5qfqj",1],[14006,"22kpx",1],[14256,"5qfqj",1],[14507,"22kpx",1],[14757,"76zxc",1],[15007,"22kpx",1],[15257,"76zxc",1],[15507,"5qfqj",1],[15757,"76zxc",1],[16007,"5qfqj",1]]
+  },
+  "drift": {
+    "copy": true,
+    "lamps": [{"id":"5qfqj","on":"tux","state":"on","version":""},{"id":"22kpx","on":"tux","state":"on","version":""},{"id":"76zxc","on":"cachyos","state":"on","version":""}],
+    "run": {"id":1798246871,"what":"drift","at":1798247084,"ms":4139,"done":true, "steps": [
+      {"ms":0,"what":"asked"},
+      {"ms":9,"what":"changed"},
+      {"ms":19,"what":"made","lamp":"j7v9h"},
+      {"ms":21,"what":"placed","lamp":"j7v9h","on":"cachyos"},
+      {"ms":26,"what":"made","lamp":"5lv66"},
+      {"ms":28,"what":"placed","lamp":"5lv66","on":"cachyos"},
+      {"ms":306,"what":"reverted"},
+      {"ms":314,"what":"deleted","lamp":"j7v9h","on":"cachyos"},
+      {"ms":318,"what":"deleted","lamp":"5lv66","on":"cachyos"},
+      {"ms":1054,"what":"started","lamp":"5lv66","on":"cachyos"},
+      {"ms":1057,"what":"started","lamp":"j7v9h","on":"cachyos"},
+      {"ms":4128,"what":"gone","lamp":"j7v9h","on":"cachyos"},
+      {"ms":4139,"what":"gone","lamp":"5lv66","on":"cachyos"}
+    ]},
+    "answers": [[0,"22kpx",1],[251,"5qfqj",1],[501,"22kpx",1],[751,"76zxc",1],[1001,"22kpx",1],[1251,"76zxc",1],[1501,"5qfqj",1],[1751,"76zxc",1],[2001,"5qfqj",1],[2251,"22kpx",1],[2501,"5qfqj",1],[2751,"22kpx",1],[3000,"76zxc",1],[3251,"22kpx",1],[3502,"76zxc",1],[3752,"5qfqj",1],[4001,"76zxc",1],[4252,"5qfqj",1],[4501,"22kpx",1],[4752,"5qfqj",1],[5002,"22kpx",1]]
+  }
+}

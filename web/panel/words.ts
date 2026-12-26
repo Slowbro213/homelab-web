@@ -1,6 +1,7 @@
 // The sentences on the first instrument.
 import { isOld, type News } from "./connection.ts";
 import type { Experiment, Run, StepName } from "./protocol.ts";
+import type { Recording } from "./replay.ts";
 import type { Count } from "./tape.ts";
 
 export const names: Record<Experiment, string> = {
@@ -41,6 +42,13 @@ export function ago(now: number, then: number): string {
   return days < 14 ? `${many(days, "day")} ago` : `on ${date.format(then)}`;
 }
 
+const day = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "Europe/Tirane" });
+
+/** Where and when a recording was made. */
+export function recorded({ copy, run }: Recording): string {
+  return `recorded ${copy ? "on a copy of my homelab " : ""}on ${day.format(run.at * 1000)}`;
+}
+
 /** What the strip along the top says about the line. */
 export function status(news: News, now: number): { good: boolean; text: string } {
   if (news.there === null) return { good: false, text: "Looking for the homelab" };
@@ -60,7 +68,8 @@ export function button(news: News, what: Experiment, mine: number | null, now: n
   const locked = (title: string, text: string): Button => ({ can: false, title, text });
   const { box } = news;
   if (news.there === null) return locked("One moment", "Looking for the homelab.");
-  if (!news.there) return locked("Out of order", "My homelab doesn't answer. It may be off, or my internet is.");
+  if (news.recording) return locked("Recording", plans[news.recording.run.what]);
+  if (!news.there) return { can: true, title: "Only a recording", text: "My homelab doesn't answer. It may be off, or my internet is. The button plays what happened another time." };
   if (!box && news.crowded) return locked("Too crowded", "So many people are watching that there's no room for you at the button. I'll look again every minute.");
   if (!box) return locked("One moment", "Looking at the lamps.");
   if (!box.glove) return locked("Locked", "The program that does what this button says isn't there right now.");
@@ -77,12 +86,12 @@ export function button(news: News, what: Experiment, mine: number | null, now: n
   return { can: true, title: "Ready", text: plans[what] };
 }
 
-/** What a run meant for the one who was watching. */
-export function report(run: Run, count: Count): string {
+/** What a run meant for the one who was watching, or for me in a recording. */
+export function report(run: Run, count: Count, recording = false): string {
   if (run.steps.some((s) => s.what === "failed")) return `${names[run.what]}: this one really went wrong, and I'll have to look at it myself.`;
-  const time = `${names[run.what]}: ${seconds(run.ms)} from the button until all was well.`;
+  const time = `${names[run.what]}${recording ? ", from a recording" : ""}: ${seconds(run.ms)} from the button until all was well.`;
   if (count.asked < 2) return time;
-  const asked = `${time} Your browser asked ${many(count.asked, "time")}`;
+  const asked = `${time} ${recording ? "I" : "Your browser"} asked ${many(count.asked, "time")}`;
   if (count.missed === 0) return `${asked} in the meantime, and somebody answered every time.`;
   const dark = count.dark > 300 ? `, for ${seconds(count.dark)}` : "", why = count.dark > run.ms ? ", because Traefik only hears of new lamps every two seconds" : "";
   return `${asked} and got no answer ${count.missed === 1 ? "once" : many(count.missed, "time")}${dark}${why}.`;
@@ -93,8 +102,8 @@ export type Line = { ms: number; who: string; text: string };
 // Steps of the same kind within this many milliseconds are one line.
 const together = 700;
 
-/** The run as a list: who did what, and when. */
-export function story(run: Run, mine: boolean): Line[] {
+/** The run as a list: who did what, and when. `presser` is who pressed the button. */
+export function story(run: Run, presser: string): Line[] {
   const groups: { ms: number; what: StepName; lamps: string[]; on: string[] }[] = [], leaving = new Set<string>();
   for (const step of run.steps) {
     if (step.what === "deleted") leaving.add(step.lamp!);
@@ -109,16 +118,16 @@ export function story(run: Run, mine: boolean): Line[] {
   return groups.map(({ ms, what, lamps, on }, i) => {
     // Some are sent away before they were even there.
     const late = what === "started" && lamps.every((l) => groups.slice(0, i).some((g) => g.what === "deleted" && g.lamps.includes(l)));
-    const [who, text] = tell(run.what, what, list(lamps), lamps.length, on.sort(), mine, seen, late);
+    const [who, text] = tell(run.what, what, list(lamps), lamps.length, on.sort(), presser, seen, late);
     return { ms, who, text };
   });
 }
 
-function tell(run: Experiment, what: StepName, lamps: string, n: number, machines: string[], mine: boolean, seen: { deleted: number }, late: boolean): [who: string, text: string] {
+function tell(run: Experiment, what: StepName, lamps: string, n: number, machines: string[], presser: string, seen: { deleted: number }, late: boolean): [who: string, text: string] {
   const on = list(machines), both = machines.length > 1;
   const kubelet = !on ? "Kubelet" : both ? `Kubelets on ${on}` : `Kubelet on ${on}`;
   switch (what) {
-    case "asked": return [mine ? "You" : "A visitor", "pressed the button."];
+    case "asked": return [presser, "pressed the button."];
     case "changed": switch (run) {
       case "bad": return ["Glove", "writes a version into the Deployment that can't work."];
       case "drift": return ["Glove", "tells the Deployment that it wants five lamps. Git still says three."];

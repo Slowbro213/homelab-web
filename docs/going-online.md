@@ -3,12 +3,13 @@
 Everything is ready on branches in three repos, and nothing has been pushed. The order below keeps every step harmless
 until the next one: strangers can break the three from step 3 on, and find the page from step 4 on.
 
-Nothing in here has been tried on the real homelab. All of it has run on a copy, see `dev/copy.sh`.
+All of it has run on a copy, see `dev/copy.sh`. Of the real homelab, only `lookout` has seen anything so far. It ran on my PC
+on 26 December 2026, could only read, and got everything right.
 
 ## 1. This repo, so that there's an image
 
-1. Create the empty repo `homelab-web` on Gitea. The page links to it, so make it public, or take the line
-   `visit` of `this-page` out of `content/parts.yaml`.
+1. Create the empty repo `homelab-web` on Gitea. The page links to it, so make it public, or take out both links: the
+   line `code` of `this-page` in `content/parts.yaml`, and "The code of this page" in `web/pages/all.html`.
 2. Give its Actions the secrets `ZOT_USERNAME` and `ZOT_PASSWORD`, the same as in keyhole's repo. If it's private, it needs
    `GITEA_TOKEN`, too.
 3. Push it:
@@ -88,8 +89,9 @@ curl -sI https://homelab.thanaspapa.com | grep -i cf-cache-status     # twice; t
   ```
 
 - Link to it from thanaspapa.com.
-- Remove the two worktrees: `git worktree remove ../homelab-control-panel` in the homelab repo, and
-  `git worktree remove .worktrees/glovebox` in keyhole's.
+- Remove the worktrees: `git worktree remove ../homelab-control-panel` in the homelab repo, `git worktree remove
+  .worktrees/glovebox` in keyhole's, and `.worktrees/taken-apart` and `.worktrees/ideas` in this one.
+- Take down the preview on the PC: `dev/preview.sh down`.
 
 ## Taking it back
 

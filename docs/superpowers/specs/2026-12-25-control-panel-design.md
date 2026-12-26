@@ -1,5 +1,8 @@
 # The control panel: design
 
+> Replaced by [Taken apart](2026-12-26-taken-apart-design.md) on 26 December 2026. What this one says about keyhole, lookout and
+> glove still counts. What it says about the page doesn't.
+
 Date: 2026-12-25. Status: **written and built overnight while the owner slept, not approved yet.** Section 2 lists what
 was decided without them. Nothing in here is online, and nothing has been pushed.
 

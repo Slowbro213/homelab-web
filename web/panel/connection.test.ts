@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { mock, test } from "node:test";
 import { Connection, isOld, tooOld, type News } from "./connection.ts";
+import { onTheWall } from "./sockets.ts";
 
 const live = JSON.parse(readFileSync(new URL("../../protocol/live.json", import.meta.url), "utf8"));
 const panel = JSON.stringify(live.panel[0].answer), box = JSON.stringify(live.box[0].answer);
@@ -63,6 +64,7 @@ test("asks when there's no stream, and tries it again later", async () => {
   await settle();
   assert.deepEqual(asked, ["https://k.example/panel"]);
   assert.equal(line.news.there, true);
+  assert.equal(line.news.crowded, true);
   mock.timers.tick(15_000);
   await settle();
   assert.equal(asked.length, 2);
@@ -74,6 +76,7 @@ test("asks when there's no stream, and tries it again later", async () => {
   mock.timers.tick(120_000);
   await settle();
   assert.equal(asked.length, before, "a stream is enough");
+  assert.equal(line.news.crowded, false);
 });
 
 test("nobody there", async () => {
@@ -98,4 +101,11 @@ test("a hidden tab hangs up after a while, and one that's back listens again", (
   assert.equal(Stream.all[0]!.closed, true);
   line.watch(true);
   assert.equal(Stream.all.length, 2);
+});
+
+test("those without a line see the lamps on the wall", () => {
+  const lamps = onTheWall({ ...live.panel[0].answer, parts: [{ name: "glovebox", asleep: [], pods: [
+    { name: "lamp-6c9d5f7b8c-x7k2p", on: "tux", state: "on", restarts: 0, since: 1, cpu: 1, memory: 1 }, { name: "lamp-6c9d5f7b8c-q9wz4", on: "", state: "starting", restarts: 0, since: 1, cpu: 1, memory: 1 }] }] });
+  assert.deepEqual(lamps?.map((l) => [l.id, l.on, l.state]), [["x7k2p", "tux", "on"], ["q9wz4", "", "waiting"]]);
+  assert.equal(onTheWall(null), null);
 });

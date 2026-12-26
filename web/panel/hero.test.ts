@@ -10,7 +10,7 @@ import { ago, button, report, story } from "./words.ts";
 const live = JSON.parse(readFileSync(new URL("../../protocol/live.json", import.meta.url), "utf8"));
 const quiet: Box = live.box[0].answer, busy: Box = live.box[1].answer, away: Box = live.box[2].answer;
 const lamp = (id: string, state: Lamp["state"] = "on"): Lamp => ({ id, state, on: "tux", version: "1" });
-const news = (change: Partial<News> = {}): News => ({ there: true, panel: null, looked: 0, ahead: 0, box: quiet, boxAt: 0, here: 1, ...change });
+const news = (change: Partial<News> = {}): News => ({ there: true, panel: null, looked: 0, ahead: 0, box: quiet, boxAt: 0, here: 1, crowded: false, ...change });
 
 test("lamps stay in their socket", () => {
   const sockets = new Sockets(4);
@@ -54,6 +54,7 @@ test("the button says why it's locked", () => {
   assert.deepEqual(button(news(), "one", null, 0).can, true);
   for (const [what, n, now, says] of [
     ["one", news({ there: null, box: null }), 0, /Looking/],
+    ["one", news({ box: null, crowded: true }), 0, /no room/],
     ["one", news({ there: false, box: null }), 0, /doesn't answer/],
     ["one", news({ box: away }), 0, /isn't there/],
     ["one", news({ box: busy }), 0, /Somebody else/],

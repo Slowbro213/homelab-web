@@ -16,7 +16,7 @@
 .metal dl { display: grid; }
 .metal dl div { display: grid; gap: 0 10px; padding-block: 3px 4px; border-bottom: 1px solid #0004; }
 .metal dl div:first-child { border-top: 1px solid #0004; }
-.metal dt { font: 400 12px/16px var(--engraved); letter-spacing: .08em; text-transform: uppercase; color: #333a31; }
+.metal dt { font: 400 12px/16px var(--engraved); letter-spacing: .08em; text-transform: uppercase; color: light-dark(#333a31, #141813); }
 .metal dd { font: 700 14px/18px var(--text); }
 .metal .hours { display: flex; align-items: center; gap: 10px; font: 400 14px/18px var(--engraved); }
 
@@ -46,10 +46,10 @@
 @media (min-width: 480px) { .meters { grid-template-columns: repeat(4, 72px); justify-content: start; gap: var(--t); } }
 @media (min-width: 600px) {
   .machine { grid-template: auto 1fr / calc(11 * var(--t)) 1fr; align-items: start; }
-  .meters { gap: 12px; }
+  .meters { grid-template-columns: repeat(4, 64px); gap: 10px; }
   .machine .metal { grid-row: span 2; }
 }
-@media (min-width: 768px) { .machine { grid-template-columns: calc(14 * var(--t)) 1fr; } .meters { gap: var(--t); } }
+@media (min-width: 768px) { .machine { grid-template-columns: calc(14 * var(--t)) 1fr; } .meters { grid-template-columns: repeat(4, 72px); gap: var(--t); } }
 @media (min-width: 1200px) {
   .machines { grid-template-columns: 1fr 1fr; }
   .machines .aside, .day { grid-column: 1 / -1; }

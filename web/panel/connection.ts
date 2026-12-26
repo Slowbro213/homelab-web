@@ -14,6 +14,8 @@ export type News = {
   /** When `box` arrived. Its times count from there. */
   boxAt: number;
   here: number | null;
+  /** Keyhole answers, but has no line left for this visitor. There's news only now and then, and none about the box. */
+  crowded: boolean;
 };
 
 /** After this long, a reading says nothing about now any more. */
@@ -38,7 +40,7 @@ const outside: Outside = {
 };
 
 export class Connection {
-  news: News = { there: null, panel: null, looked: null, ahead: 0, box: null, boxAt: 0, here: null };
+  news: News = { there: null, panel: null, looked: null, ahead: 0, box: null, boxAt: 0, here: null, crowded: false };
   #address: string;
   #tell: (news: News) => void;
   #out: Outside;
@@ -80,7 +82,9 @@ export class Connection {
   #listen() {
     const stream = this.#stream = this.#out.stream(`${this.#address}/live`);
     const on = (event: string, what: (text: string) => void) => stream.addEventListener(event, (e) => {
-      if (this.#stream === stream) what((e as MessageEvent<string>).data);
+      if (this.#stream !== stream) return;
+      this.news.crowded = false;
+      what((e as MessageEvent<string>).data);
     });
     on("panel", (text) => this.#panel(text));
     on("box", (text) => {
@@ -96,6 +100,7 @@ export class Connection {
       // Browsers try again by themselves, unless they got an answer that isn't a stream.
       if (stream.readyState === 2) {
         this.#stream = null;
+        this.news = { ...this.news, box: null, here: null, crowded: true };
         this.#later(tryStreamAgain, () => this.#listen());
       }
       this.#ask();

@@ -49,6 +49,7 @@ export function button(news: News, what: Experiment, mine: number | null, now: n
   const { box } = news;
   if (news.there === null) return locked("One moment", "Looking for the homelab.");
   if (!news.there) return locked("Out of order", "My homelab doesn't answer. It may be off, or my internet is.");
+  if (!box && news.crowded) return locked("Too crowded", "So many people are watching that there's no room for you at the button. I'll look again every minute.");
   if (!box) return locked("One moment", "Looking at the lamps.");
   if (!box.glove) return locked("Locked", "The program that does what this button says isn't there. Everything else works.");
   if (box.run && !box.run.done) {

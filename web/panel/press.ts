@@ -8,7 +8,7 @@ const guard = get("guard"), press = get<HTMLButtonElement>("press"), label = get
 const selector = get("selector");
 const closeAfter = 9000;
 
-let news: News = { there: null, panel: null, looked: null, ahead: 0, box: null, boxAt: 0, here: null };
+let news: News = { there: null, panel: null, looked: null, ahead: 0, box: null, boxAt: 0, here: null, crowded: false };
 let address = "", mine: number | null = null, sending = false;
 let refused: { text: string; until: number } | null = null;
 let closing: ReturnType<typeof setTimeout> | undefined;

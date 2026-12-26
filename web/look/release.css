@@ -3,7 +3,8 @@
 .release, .trust { display: grid; gap: calc(1.5 * var(--t)) calc(2 * var(--t)); padding-block: calc(2 * var(--t)) calc(4 * var(--t)); }
 .release .printout { align-self: start; }
 .release .printout li { grid-template-columns: 15ch 1fr auto; }
-@media (max-width: 599px) { .release .printout li { grid-template-columns: 13ch 1fr auto; } }
+/* On phones, each change fills one stripe of the paper. */
+@media (max-width: 599px) { .release .printout li:not(.none) { grid-template-columns: 1fr auto; } .release .printout time { grid-area: 2 / 1 / 3 / 3; text-align: left; } }
 .route.upright > p { margin-top: var(--t); }
 @media (min-width: 912px) {
   .release { grid-template-columns: 1fr 1fr; }

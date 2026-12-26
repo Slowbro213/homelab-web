@@ -93,7 +93,7 @@ and its `version`. If no lamp is on, Traefik answers with a `503`.
 | `403` | Not from the website. |
 | `404` | There's no such command, experiment or choice. |
 | `409` | Not now, see above. |
-| `429` | Too fast. An address may ask 8 times at once, and then once a second. Everything counts separately, `/status` and `/panel` every 2 seconds. Experiments are limited to 2 at once and one every 20 seconds, the guards to 6 and one every 3 seconds, and `/live` to 6 at the same time. |
+| `429` | Too fast. An address may ask 8 times at once, and then once a second. Everything counts separately, `/status` and `/panel` every 2 seconds. Experiments are limited to 2 at once and one every 20 seconds, the guards to 6 and one every 3 seconds, and `/live` to 20 at the same time. |
 | `503` | Too crowded, or the one who could answer isn't there. |
 
 Each comes with a sentence as text, also for people. `Retry-After` says when to try again.

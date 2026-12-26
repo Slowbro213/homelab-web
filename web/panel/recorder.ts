@@ -1,7 +1,7 @@
 // The recorder: asks for a lamp again and again, and writes down who answers.
 import type { News } from "./connection.ts";
 import { calm, get, lampClass, say, whileSeen } from "./dom.ts";
-import { Sockets } from "./sockets.ts";
+import { onTheWall, Sockets } from "./sockets.ts";
 import { Tape } from "./tape.ts";
 import { names, report } from "./words.ts";
 
@@ -20,21 +20,21 @@ let running: number | null = null, told: number | null = null;
 /** Shows what's in the box now. */
 export function show(now: News) {
   news = now;
-  const box = now.box, at = Date.now();
-  if (box) {
-    sockets.place(box.lamps);
+  const box = now.box, at = Date.now(), lamps = box?.lamps ?? (now.crowded && now.there ? onTheWall(now.panel) : null);
+  if (lamps) {
+    sockets.place(lamps);
     tape.lamps(sockets.lamps, at);
   } else {
     tape.lift(at);
   }
   for (const [i, row] of rows.entries()) {
-    const lamp = box ? sockets.lamps[i] : null;
+    const lamp = lamps ? sockets.lamps[i] : null;
     const [glass, id, on] = row.children as unknown as [HTMLElement, HTMLElement, HTMLElement];
     glass.className = lamp ? lampClass(lamp.on, lamp.state) : "lamp empty";
     say(id, lamp?.id ?? "");
     say(on, !lamp ? "" : lamp.state === "waiting" ? "no laptop yet" : lamp.state === "on" ? lamp.on : `${lamp.state} on ${lamp.on}`);
   }
-  const working = box?.lamps.filter((l) => l.state === "on").length;
+  const working = lamps?.filter((l) => l.state === "on").length;
   roll(wanted, box?.wanted);
   roll(lit, working);
   differs.hidden = !box || working === box.wanted && box.lamps.length === box.wanted;

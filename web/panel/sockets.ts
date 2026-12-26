@@ -1,5 +1,5 @@
 // Which lamp is in which socket. A lamp stays where it is until it's gone.
-import type { Lamp } from "./protocol.ts";
+import type { Lamp, Panel } from "./protocol.ts";
 
 export class Sockets {
   readonly lamps: (Lamp | null)[];
@@ -28,4 +28,10 @@ export class Sockets {
   where(id: string): number | undefined {
     return this.#was.get(id);
   }
+}
+
+/** The lamps as they're on the big wall. Those who have no line to the box still get these. */
+export function onTheWall(panel: Panel | null): Lamp[] | null {
+  const box = panel?.parts.find((p) => p.name === "glovebox");
+  return box?.pods.map((p) => ({ id: p.name.slice(-5), on: p.on, state: p.on === "" ? "waiting" : p.state, version: "" })) ?? null;
 }

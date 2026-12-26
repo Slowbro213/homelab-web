@@ -1,7 +1,7 @@
 /* The first instrument: a selector, a button under a cover, and a recorder whose
    paper runs out from under the lamps. */
 
-.hero { display: grid; gap: var(--t); padding-block: var(--t) calc(3 * var(--t)); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--t); padding-block: var(--t) calc(3 * var(--t)); }
 .hero h1 { font-size: calc(var(--w) / 4.5); line-height: 1; letter-spacing: -.01em; }
 .lede { max-width: 66ch; font-size: 18px; }
 @media (min-width: 600px) { .hero h1 { font-size: calc(var(--w) / 7); } }
@@ -86,3 +86,20 @@
 @media (max-width: 599px) { .recorder { --row: calc(2 * var(--t)); --side: calc(5 * var(--t)); } .sockets .lamp { --d: 32px; } .sockets li { grid-template-columns: calc(2 * var(--t)) 1fr; } }
 /* With a line to the homelab, the button waits under its cover. Without one, the light is off. */
 .guard:not(.ready) .red { filter: saturate(.5) brightness(.7); }
+/* On phones, the knob and the button are a size smaller, so the words next to them have
+   room. On the smallest, only the text next to the button says what the chosen one does. */
+@media (max-width: 479px) {
+  .selector { zoom: .8; }
+  .selector label span { font-size: 15px; line-height: 18px; }
+  .trigger { grid-template-columns: calc(7.5 * var(--t)) 1fr; padding-right: 12px; }
+  .guard { zoom: .75; }
+}
+@media (max-width: 359px) {
+  .selector label span { display: none; }
+  .trigger { grid-template-columns: calc(6 * var(--t)) 1fr; }
+  .guard { zoom: .62; }
+}
+@media (min-width: 912px) and (max-width: 1055px) {
+  .hero { grid-template-columns: 1fr 1fr; }
+  .hero > :is(h1, .lede, .recorder) { grid-column: 1 / -1; }
+}

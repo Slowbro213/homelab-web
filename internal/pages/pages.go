@@ -30,7 +30,7 @@ func Build(from Sources) (hosting.Files, error) {
 	}
 	a := assets{web: from.Web, files: hosting.Files{}}
 	pages, err := template.New("").Funcs(template.FuncMap{
-		"asset": a.file, "style": a.style, "script": a.script, "note": note, "ticks": ticks, "add": func(a, b int) int { return a + b },
+		"asset": a.file, "style": a.style, "script": a.script, "note": note, "ticks": ticks, "callers": callers, "add": func(a, b int) int { return a + b },
 	}).ParseFS(from.Web, "pages/*.html")
 	if err != nil {
 		return nil, err
@@ -106,6 +106,25 @@ type Tick struct {
 func ticks(from, to, step int) (list []Tick) {
 	for n := from; n <= to; n += step {
 		list = append(list, Tick{n, 132 - 120*float64(n-from)/float64(to-from), n%10 == 0})
+	}
+	return list
+}
+
+// Box is a box with a name in it, in the drawing of who calls whom.
+type Box struct {
+	Text    string
+	X, Y, W int
+	TX, TY  int
+}
+
+func callers() (list []Box) {
+	for _, b := range []Box{{Text: "You"}, {Text: "keyhole", X: 360, W: 192}, {Text: "glove", X: 744}, {Text: "The glovebox", X: 1080}, {Text: "lookout", X: 744, Y: 120}, {Text: "Everything else", X: 1080, Y: 120}} {
+		if b.W == 0 {
+			b.W = 168
+		}
+		b.Y += 12
+		b.TX, b.TY = b.X+b.W/2, b.Y+25
+		list = append(list, b)
 	}
 	return list
 }

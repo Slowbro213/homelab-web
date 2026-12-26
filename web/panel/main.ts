@@ -8,6 +8,7 @@ import * as machines from "./machines.ts";
 import * as map from "./map.ts";
 import * as press from "./press.ts";
 import * as recorder from "./recorder.ts";
+import * as release from "./release.ts";
 import * as strip from "./strip.ts";
 import * as way from "./way.ts";
 
@@ -22,6 +23,7 @@ function show(news: News) {
   machines.show(news);
   gate.show(news);
   asleep.show(news);
+  release.show(news);
   strip.tick(news);
 }
 

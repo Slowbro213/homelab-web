@@ -1,0 +1,37 @@
+<section class="trust wide" aria-labelledby="trust">
+  <div class="aside">
+    <h2 id="trust">Why strangers may press the button</h2>
+    <p>Three small programs stand between you and my laptops. Each one can do very little, and whoever breaks into one of them gets no further than that.</p>
+  </div>
+  <svg class="callers" viewBox="0 0 1248 192" role="img" aria-label="You call keyhole. Glove and lookout call keyhole, too, and nobody can call them. Glove acts on the glovebox, and lookout only looks at everything else.">
+    <g class="lines">
+      <path class="case" d="M168 36H352M744 36H560M912 36H1072M744 156H456V64M912 156H1072"/>
+      <path class="out" d="M168 36H350M744 36H562M912 36H1070"/>
+      <path class="in" d="M744 156H456V66M912 156H1070"/>
+      <path class="head out" d="M360 36l-12-8v16zM552 36l12-8v16zM1080 36l-12-8v16z"/>
+      <path class="head in" d="M456 56l-8 12h16zM1080 156l-12-8v16z"/>
+    </g>
+    <g class="boxes">{{range callers}}<rect x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="48"/><text x="{{.TX}}" y="{{.TY}}">{{.Text}}</text>{{end}}</g>
+    <g class="notes"><text x="260" y="22">a name from a list</text><text x="652" y="22">any wishes?</text><text x="992" y="22">does it</text><text x="600" y="142">what it has seen</text><text x="992" y="142">only looks</text></g>
+  </svg>
+  <ul class="programs">
+    <li class="plate"><h3>keyhole</h3><p>It's the only one that you can reach. It shows you what it was told, and writes down what you wish for. That's always a name from a list: five experiments and six switches.</p><p class="cannot">It has no key to anything, and the network lets it connect to nothing at all.</p></li>
+    <li class="plate"><h3>glove</h3><p>It asks keyhole for wishes and fulfills them. It may delete a lamp in the glovebox, and change how many there are and which version they have.</p><p class="cannot">It can't touch anything outside of the glovebox, and nobody can connect to it.</p></li>
+    <li class="plate"><h3>lookout</h3><p>It looks around every few seconds, and tells keyhole what's on and how the laptops are doing.</p><p class="cannot">It can't change anything, or read a secret, a log or a setting. Nobody can connect to it either.</p></li>
+  </ul>
+  <div class="limits">
+    <h3>Limits</h3>
+    <dl>
+      <div><dt>At the same time</dt><dd>One experiment, for everyone who's here, and three seconds of rest after it.</dd></div>
+      <div><dt>For you</dt><dd>Two experiments, and then one every 20 seconds.</dd></div>
+      <div><dt>For everyone together</dt><dd>30 experiments, and then 120 an hour.</dd></div>
+      <div><dt>In the glovebox</dt><dd>Never more than 8 lamps, no matter what goes wrong.</dd></div>
+    </dl>
+  </div>
+  <div class="unseen-things">
+    <h3>What you don't see</h3>
+    <p>Some of the pods belong to projects that I don't show here. They're counted, but nobody says their names. Addresses, settings, logs and secrets never leave the cluster.</p>
+    <p>And you're not in a log either. Nothing about visitors is written down.</p>
+    <p class="more"><a href="https://git.thanaspapa.com/thanas-papa/keyhole">The code of the three programs</a> <a href="https://github.com/Slowbro213/homelab">The code of the homelab</a></p>
+  </div>
+</section>

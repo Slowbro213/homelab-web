@@ -1,0 +1,22 @@
+<section class="release wide" aria-labelledby="release">
+  <div class="aside">
+    <h2 id="release">How a change gets in</h2>
+    <p>I never tell Kubernetes to run something. I change what's written in Git, and the rest follows from that. So every release is a commit, and to undo one, I undo the commit.</p>
+  </div>
+  <div class="route upright">
+    <ol>
+      <li><i class="lamp round on"></i><h3>I push some code</h3><p>It goes to my own Git server, which is one of the lamps on the wall.</p></li>
+      <li><i class="lamp square on"></i><h3>The runner builds an image</h3><p>It does that on tux, and puts the image into Zot, where the laptops can get it.</p></li>
+      <li><i class="lamp square on"></i><h3>Trivy looks for known holes</h3><p>If there's a serious one that could be fixed, it ends here, and the old version goes on.</p></li>
+      <li><i class="lamp square on"></i><h3>A commit says which image to run</h3><p>That's all the runner may do. It has no key to the cluster.</p></li>
+      <li><i class="lamp round on"></i><h3>Argo CD compares</h3><p>Every few minutes it looks at what's in Git and what's running, and changes whatever is different.</p></li>
+      <li><i class="lamp round on"></i><h3>The guards look at it</h3><p>The same three as above. They don't care that it comes from me.</p></li>
+      <li><i class="lamp round on"></i><h3>Kubernetes swaps the pods</h3><p>A new one has to answer before an old one may go.</p></li>
+    </ol>
+    <p><a href="{{note "kubernetes/building-and-releasing-applications"}}">My notes about releases</a></p>
+  </div>
+  <div class="printout">
+    <h3>The last changes</h3>
+    <ol id="changes"><li class="none">Argo CD's last changes get written down here.</li></ol>
+  </div>
+</section>

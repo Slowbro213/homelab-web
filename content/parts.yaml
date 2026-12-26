@@ -215,16 +215,6 @@ parts:
     what: pgAdmin is a dashboard that lets me look into the databases. It was the first app I taught to sleep.
     read: kubernetes/scaling-to-zero
 
-  - id: website
-    title: thanaspapa.com
-    space: website
-    zone: visit
-    usual: 3
-    what: This is my website. It contains my notes on this homelab, as well as a lobby where every visitor is a ghost.
-    why: It goes to sleep after an hour without visitors, so the next visitor has to wait a moment for the first page.
-    read: kubernetes/scaling-to-zero
-    visit: https://thanaspapa.com
-
   - id: ghosts
     title: Ghosts
     space: ghosts

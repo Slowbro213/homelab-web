@@ -149,7 +149,6 @@
       "keyhole",
       "programming-club",
       "prometheus",
-      "website",
       "whoami",
       "zot"
     ]
@@ -173,11 +172,6 @@
   },
   "velero": {
     "online": "cloudflare"
-  },
-  "website": {
-    "asks": [
-      "alarm-clock"
-    ]
   },
   "whoami": {},
   "zot": {

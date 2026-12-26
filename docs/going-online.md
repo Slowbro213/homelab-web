@@ -31,8 +31,7 @@ The order kept every step harmless until the next one:
    | Variables for the build | `SKIP_DEPENDENCY_INSTALL=1`, because the build command does that itself, without scripts |
 
    GitHub only tells Cloudflare about a push if Cloudflare's app may see the repo. That's set at
-   <https://github.com/settings/installations>, under "Cloudflare Workers and Pages". Until then, `npx wrangler deploy` puts
-   the page online after `./build.sh`.
+   <https://github.com/settings/installations>, under "Cloudflare Workers and Pages". It may, so a push is enough.
 
 Before any of this, all of it had run on a copy, see `dev/copy.sh`.
 

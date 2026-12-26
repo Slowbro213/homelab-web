@@ -1,4 +1,4 @@
-// The apps that are switched off until somebody needs them, and the buttons that wake three of them.
+// The apps that are switched off until somebody needs them, and the buttons that wake two of them.
 import { isOld } from "../live/connection.ts";
 import type { Homelab } from "../live/homelab.ts";
 import { line, nap, type Call, type Nap } from "../live/naps.ts";

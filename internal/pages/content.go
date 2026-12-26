@@ -99,7 +99,7 @@ type Zone struct {
 }
 
 // Outside is something that the homelab uses and that isn't in the cluster.
-type Outside struct{ ID, Title, Group, What, Why, Read, Code string }
+type Outside struct{ ID, Title, Group, What, Why, Read, Visit, Code string }
 
 // Part is something that runs in the cluster. content/parts.yaml says what its
 // fields mean.

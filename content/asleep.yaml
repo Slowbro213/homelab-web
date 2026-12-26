@@ -1,11 +1,5 @@
 # What's switched off until somebody needs it. `name` is the Deployment or StatefulSet
 # in its namespace, and `visit` is where visitors can wake it.
-- title: thanaspapa.com
-  space: website
-  name: website
-  copies: 2
-  rule: Sleeps after an hour without a visitor.
-  visit: https://thanaspapa.com/
 - title: Chess Review
   space: chess
   name: chess

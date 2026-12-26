@@ -3,6 +3,7 @@
 #
 # group  what they're drawn as: one of the tiles on the cloud, or a thing of its own
 # read   a page about it on thanaspapa.com/homelab
+# visit  where anyone can use it
 # code   where anyone can read what it's made of
 - id: cloud-names
   title: Names
@@ -18,11 +19,12 @@
   why: Anything that is stopped here will never reach my home.
   read: kubernetes/networking-and-access
 
-- id: cloud-cache
-  title: Cache
+- id: cloud-site
+  title: My website
   group: cloudflare
-  what: Cloudflare caches a copy of my website, thanaspapa.com. If my home is offline, it will continue to serve that copy for up to a week.
-  why: That website runs on the two laptops, so without the copy it would disappear together with them.
+  what: Cloudflare hands out my website, thanaspapa.com. It contains my notes on this homelab, as well as a lobby where every visitor is a ghost.
+  why: It used to run on the two laptops, but I like to experiment on those, and my website shouldn't disappear whenever I break something.
+  visit: https://thanaspapa.com
 
 - id: cloud-line
   title: Tunnel

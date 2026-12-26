@@ -11,13 +11,13 @@
           {"name": "postgres-ha-4", "on": "cachyos", "state": "on", "restarts": 0, "since": 1795590000, "cpu": 25, "memory": 402}
         ], "asleep": []},
         {"name": "falco", "pods": [], "asleep": [], "sealed": true},
-        {"name": "website", "pods": [
-          {"name": "website-7d9c4-x7k2p", "on": "tux", "state": "on", "restarts": 2, "since": 1798237746, "cpu": 0, "memory": 31},
-          {"name": "website-7d9c4-9qw4z", "on": "", "state": "starting", "restarts": 0, "since": null, "cpu": null, "memory": null},
-          {"name": "website-old-m3n8t", "on": "cachyos", "state": "stopping", "restarts": 0, "since": 1798219146, "cpu": 0, "memory": 32}
+        {"name": "ghosts", "pods": [
+          {"name": "ghosts-7d9c4-x7k2p", "on": "tux", "state": "on", "restarts": 2, "since": 1798237746, "cpu": 0, "memory": 31},
+          {"name": "ghosts-7d9c4-9qw4z", "on": "", "state": "starting", "restarts": 0, "since": null, "cpu": null, "memory": null},
+          {"name": "ghosts-old-m3n8t", "on": "cachyos", "state": "stopping", "restarts": 0, "since": 1798219146, "cpu": 0, "memory": 32}
         ], "asleep": []}
       ], "others": 11, "facts": {"apps": 61, "synced": 60, "changes": [
-        {"app": "website", "at": 1798237746, "commit": "a4736cd", "repo": "homelab"},
+        {"app": "pgadmin", "at": 1798237746, "commit": "a4736cd", "repo": "homelab"},
         {"app": "monitoring", "at": 1798219359}
       ], "backup": 1798049150, "vault": 1798167614, "postgres": {"copies": 3, "primary": "cachyos", "behind": 0}, "volumes": 17, "rules": 212}}
     },

@@ -34,4 +34,3 @@ tailscale
 vault
 vault-secrets-operator
 velero
-website

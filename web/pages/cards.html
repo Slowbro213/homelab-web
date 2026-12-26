@@ -22,7 +22,7 @@
   <h2>{{.Title}}</h2>
   <p>{{.What}}</p>
   {{with .Why}}<p>{{.}}</p>{{end}}
-  {{if or .Code .Read}}<p class="more">{{with .Code}}<a href="{{.}}">The code</a>{{end}} {{with .Read}}<a href="{{note .}}">My notes</a>{{end}}</p>{{end}}
+  {{if or .Visit .Code .Read}}<p class="more">{{with .Visit}}<a href="{{.}}">Go there</a>{{end}} {{with .Code}}<a href="{{.}}">The code</a>{{end}} {{with .Read}}<a href="{{note .}}">My notes</a>{{end}}</p>{{end}}
 </article>
 {{end}}
 </div>

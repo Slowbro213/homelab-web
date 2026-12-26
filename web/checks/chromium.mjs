@@ -1,5 +1,6 @@
 // The same as firefox.mjs, for Chromium and its own protocol.
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -15,7 +16,11 @@ export async function openChromium(program, { calm = false, plain = false } = {}
   const close = async () => {
     chromium.kill();
     await exited;
-    await rm(profile, { recursive: true, force: true, maxRetries: 5 });
+    // Its helpers may go on writing for a moment.
+    do {
+      await rm(profile, { recursive: true, force: true, maxRetries: 5 });
+      await sleep(50);
+    } while (existsSync(profile));
   };
   try {
     const address = await new Promise((resolve, reject) => {

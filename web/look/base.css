@@ -81,6 +81,7 @@ p { text-wrap: pretty; }
 .chapters h2 + p, .chapters p + p, .chapters noscript + p { margin-top: 14px; }
 .more, .quiet { font-size: 16.5px; }
 .more a { margin-right: 14px; font-weight: 550; }
+.tied { white-space: nowrap; }
 
 /* A small piece of the same acrylic as in the drawing, seen from the same side. */
 .sheet {

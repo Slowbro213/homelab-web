@@ -31,20 +31,30 @@ api() { # <method> <path> <body>
   curl -sS --fail-with-body -k -X "$1" -H "Authorization: Bearer $token" -H "Content-Type: application/merge-patch+json" --data "$3" "https://127.0.0.1:16443$2"
 }
 lamp() { api PATCH /apis/apps/v1/namespaces/glovebox/deployments/lamp "$1"; }
+# The policy looks at a dry run just as closely, and a hole in it does no harm this way.
+rehearse() { api PATCH "/apis/apps/v1/namespaces/glovebox/deployments/lamp?dryRun=All" "$1"; }
 
 echo "Glove"
 works   "another version"                 lamp '{"spec":{"template":{"metadata":{"annotations":{"glovebox/version":"1"}}}}}'
 works   "three lamps"                     lamp '{"spec":{"replicas":3}}'
-refused "100 lamps"                       "3 to 5 lamps"     lamp '{"spec":{"replicas":100}}'
-refused "no lamps"                        "3 to 5 lamps"     lamp '{"spec":{"replicas":0}}'
-refused "a version with something in it"  "A version is"     lamp '{"spec":{"template":{"metadata":{"annotations":{"glovebox/version":"<b>1</b>"}}}}}'
-refused "no version"                      "denied"           lamp '{"spec":{"template":{"metadata":{"annotations":{"glovebox/version":null}}}}}'
-refused "another note on the pods"        "Glove may only"   lamp '{"spec":{"template":{"metadata":{"annotations":{"a":"b"}}}}}'
-refused "another image"                   "Glove may only"   lamp '{"spec":{"template":{"spec":{"containers":[{"name":"lamp","image":"docker.io/library/nginx:1.29.4"}]}}}}'
-refused "the token in the pods"           "Glove may only"   lamp '{"spec":{"template":{"spec":{"automountServiceAccountToken":true}}}}'
-refused "another account for them"        "Glove may only"   lamp '{"spec":{"template":{"spec":{"serviceAccountName":"default"}}}}'
-refused "the way they're replaced"        "Glove may only"   lamp '{"spec":{"strategy":{"type":"Recreate","rollingUpdate":null}}}'
-refused "other labels on the Deployment"  "Glove may only"   lamp '{"metadata":{"labels":{"a":"b"}}}'
+refused "100 lamps"                       "3 to 5 lamps"     rehearse '{"spec":{"replicas":100}}'
+refused "no lamps"                        "3 to 5 lamps"     rehearse '{"spec":{"replicas":0}}'
+refused "a version with something in it"  "A version is"     rehearse '{"spec":{"template":{"metadata":{"annotations":{"glovebox/version":"<b>1</b>"}}}}}'
+refused "no version"                      "denied"           rehearse '{"spec":{"template":{"metadata":{"annotations":{"glovebox/version":null}}}}}'
+refused "another note on the pods"        "Glove may only"   rehearse '{"spec":{"template":{"metadata":{"annotations":{"a":"b"}}}}}'
+refused "another image"                   "Glove may only"   rehearse '{"spec":{"template":{"spec":{"containers":[{"name":"lamp","image":"docker.io/library/nginx:1.29.4"}]}}}}'
+refused "the token in the pods"           "Glove may only"   rehearse '{"spec":{"template":{"spec":{"automountServiceAccountToken":true}}}}'
+refused "another account for them"        "Glove may only"   rehearse '{"spec":{"template":{"spec":{"serviceAccountName":"default"}}}}'
+refused "the way they're replaced"        "Glove may only"   rehearse '{"spec":{"strategy":{"type":"Recreate","rollingUpdate":null}}}'
+refused "pausing it"                      "Glove may only"   rehearse '{"spec":{"paused":true}}'
+refused "a wait before a lamp counts"     "Glove may only"   rehearse '{"spec":{"minReadySeconds":300}}'
+refused "how long a release may take"     "Glove may only"   rehearse '{"spec":{"progressDeadlineSeconds":9000}}'
+refused "how many old versions it keeps"  "Glove may only"   rehearse '{"spec":{"revisionHistoryLimit":0}}'
+refused "a note on the Deployment"        "Glove may only"   rehearse '{"metadata":{"annotations":{"a":"b"}}}'
+refused "making it undeletable"           "Glove may only"   rehearse '{"metadata":{"finalizers":["example.com/stay"]}}'
+refused "making lamps undeletable"        "Glove may only"   rehearse '{"spec":{"template":{"metadata":{"finalizers":["example.com/stay"]}}}}'
+refused "giving it an owner"              "Glove may only"   rehearse '{"metadata":{"ownerReferences":[{"apiVersion":"v1","kind":"ConfigMap","name":"nobody","uid":"00000000-0000-0000-0000-000000000000"}]}}'
+refused "other labels on the Deployment"  "Glove may only"   rehearse '{"metadata":{"labels":{"a":"b"}}}'
 refused "scaling it the usual way"        "is forbidden"     api PATCH /apis/apps/v1/namespaces/glovebox/deployments/lamp/scale '{"spec":{"replicas":100}}'
 refused "deleting the Deployment"         "is forbidden"     "${glove[@]}" -n glovebox delete deployment lamp
 refused "a pod in the glovebox"           "is forbidden"     "${glove[@]}" -n glovebox run visitor --image docker.io/library/nginx:1.29.4

@@ -14,11 +14,14 @@ The page's own address isn't in Terraform. Cloudflare made it for the Worker, be
 The order kept every step harmless until the next one:
 
 1. **The homelab repo.** It adds the namespaces `glovebox` and `glovebox-gate`, glove's account with its few rights, and the
-   policy, quotas and network rules around it. It also lets lookout list Argo CD's applications and read the metrics. The
-   app `glovebox` shows an error until step 2, because its folder isn't there yet.
+   policy, quotas and network rules around it. It also lets lookout list Argo CD's applications and read the metrics. Argo CD
+   needed a few minutes and several attempts, because the projects that allow all of this change in the same push. The app
+   `glovebox` shows an error until step 2, because its folder isn't there yet.
 2. **Keyhole's repo.** `glove` can't start until the workflow has built the new image and written it down. From here on,
    strangers can act, also without the page: `keyhole.thanaspapa.com` answers everyone.
-3. **This repo.** `npx wrangler deploy` makes the Worker, its address and its certificate. After that, the Worker gets
+3. **Terraform.** It only adds the page's address to the rule `website_plain_pages`. Without that, Cloudflare writes a script
+   into the page that the page's own security policy forbids.
+4. **This repo.** `npx wrangler deploy` makes the Worker, its address and its certificate. After that, the Worker gets
    connected to the repo on GitHub, with these settings:
 
    | | |
@@ -26,9 +29,6 @@ The order kept every step harmless until the next one:
    | Build command | `npm ci --ignore-scripts && ./build.sh` |
    | Deploy command | `npx wrangler deploy` |
    | Variables for the build | `SKIP_DEPENDENCY_INSTALL=1`, because the build command does that itself, without scripts |
-
-4. **Terraform.** It only adds the page's address to the rule `website_plain_pages`. Without that, Cloudflare writes a script
-   into the page that the page's own security policy forbids.
 
 Before any of this, all of it had run on a copy, see `dev/copy.sh`.
 
@@ -41,6 +41,8 @@ Before any of this, all of it had run on a copy, see `dev/copy.sh`.
 - Measure the way under "Cloudflare". It should name the building that's near you.
 - Wake one of the apps.
 - `kubectl -n keyhole logs deployment/glove` should have no complaints, except for "no answer" while keyhole was starting.
+  In the log of `lookout`, the last line should be "Panel: All is well". A new one gets no answer from Prometheus in its first
+  minute, because the other laptop's firewall doesn't know its address yet.
 
 The recordings are what the buttons play while the homelab is off. After a change to the glass box, make them again. This
 really breaks the three, five times:

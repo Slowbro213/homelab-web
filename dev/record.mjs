@@ -49,7 +49,8 @@ async function record(what) {
     if (answer.ok) { ({ id } = await answer.json()); break; }
     const seconds = Number(answer.headers.get("Retry-After")) || 3;
     console.log(`${what}: ${(await answer.text()).trim()} (${seconds} s)`);
-    if (seconds > 30) throw new Error("that's too long for me");
+    // Argo CD takes five minutes between two that it has to undo.
+    if (seconds > 330) throw new Error("that's too long for me");
     await wait(seconds * 1000);
   }
 
@@ -77,16 +78,23 @@ async function record(what) {
   return { ...site.includes("localhost") && { copy: true }, lamps, run, answers: answers.map(([at, lamp, took]) => [Math.round(at - start), lamp, took]).sort((a, b) => a[0] - b[0]) };
 }
 
-const listening = listen().catch((error) => { if (!lines.signal.aborted) throw error; });
-try {
-  const recordings = JSON.parse(await readFile(file, "utf8").catch(() => "{}"));
-  for (const what of chosen) recordings[what] = await Promise.race([record(what), listening.then(() => { throw new Error("keyhole has hung up"); })]);
+/** The file, with one line for each step, so that a change to it can be read. */
+function written(recordings) {
   const text = order.filter((what) => recordings[what]).map((what) => {
     const { copy, lamps, run, answers } = recordings[what], { steps, ...rest } = run, list = (all, in_) => `[\n${all.map((one) => `${in_}${JSON.stringify(one)}`).join(",\n")}\n    ]`;
     return `  "${what}": {\n${copy ? '    "copy": true,\n' : ""}    "lamps": ${JSON.stringify(lamps)},\n    "run": ${JSON.stringify(rest).slice(0, -1)}, "steps": ${list(steps, "      ")}},\n    "answers": ${JSON.stringify(answers)}\n  }`;
   }).join(",\n");
   JSON.parse(`{${text}}`);
-  await writeFile(file, `{\n${text}\n}\n`);
+  return `{\n${text}\n}\n`;
+}
+
+const listening = listen().catch((error) => { if (!lines.signal.aborted) throw error; });
+try {
+  const recordings = JSON.parse(await readFile(file, "utf8").catch(() => "{}"));
+  for (const what of chosen) {
+    recordings[what] = await Promise.race([record(what), listening.then(() => { throw new Error("keyhole has hung up"); })]);
+    await writeFile(file, written(recordings));
+  }
 } finally {
   lines.abort();
 }

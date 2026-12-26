@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"git.thanaspapa.com/thanas-papa/homelab-web/internal/routes"
 	"go.yaml.in/yaml/v4"
@@ -20,6 +21,7 @@ type Texts struct {
 	Machines []Machine
 	Gate     Gate
 	Asleep   []Sleeper
+	Log      Log
 }
 
 // Machine is what's written on a laptop's plate.
@@ -30,6 +32,42 @@ type Sleeper struct {
 	Title, Space, Name string
 	Copies             int
 	Rule, Visit        string
+}
+
+// Log is what went wrong, and which alarms went off.
+type Log struct {
+	Windows []Name
+	Entries []struct {
+		Day   time.Time
+		Title string
+		Steps []struct {
+			At, Text   string
+			Rang, Dark []string
+		}
+		Since, Read string
+	}
+}
+
+func (l *Log) read(from Sources) error {
+	if err := load(from.Content, "log.yaml", l); err != nil {
+		return err
+	}
+	var problems []error
+	before := time.Now().AddDate(1, 0, 0)
+	for _, e := range l.Entries {
+		if e.Day.After(before) || e.Title == "" || e.Since == "" || len(e.Steps) < 2 {
+			problems = append(problems, fmt.Errorf("content/log.yaml: %q lacks something, or isn't in its place", e.Title))
+		}
+		before = e.Day
+		for _, s := range e.Steps {
+			for _, id := range slices.Concat(s.Rang, s.Dark) {
+				if !slices.ContainsFunc(l.Windows, func(w Name) bool { return w.ID == id }) {
+					problems = append(problems, fmt.Errorf("content/log.yaml: there's no window %s", id))
+				}
+			}
+		}
+	}
+	return errors.Join(problems...)
 }
 
 // Gate is the manifest that visitors try to get past the guards.
@@ -68,7 +106,7 @@ type Name struct{ ID, Title string }
 
 func read(from Sources) (Texts, error) {
 	var texts Texts
-	return texts, errors.Join(texts.readParts(from), load(from.Content, "machines.yaml", &texts.Machines), load(from.Content, "asleep.yaml", &texts.Asleep), texts.Gate.read(from))
+	return texts, errors.Join(texts.readParts(from), load(from.Content, "machines.yaml", &texts.Machines), load(from.Content, "asleep.yaml", &texts.Asleep), texts.Gate.read(from), texts.Log.read(from))
 }
 
 // Parts returns the parts without what the network rules say about them.

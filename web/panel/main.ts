@@ -3,6 +3,7 @@ import { Connection, type News } from "./connection.ts";
 import * as asleep from "./asleep.ts";
 import * as gate from "./gate.ts";
 import * as happened from "./happened.ts";
+import "./log.ts";
 import * as machines from "./machines.ts";
 import * as map from "./map.ts";
 import * as press from "./press.ts";

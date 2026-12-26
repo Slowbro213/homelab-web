@@ -19,7 +19,7 @@
 @media (min-width: 768px) { .wall { --bn: 4; --bg: 2; } }
 @media (min-width: 912px) { .wall { --bg: 4; } }
 @media (min-width: 1056px) { .wall { --bn: 5; --bg: 3; } }
-@media (min-width: 1200px) {
+@media (min-width: 1248px) {
   .wall { --bg: 2; }
   .floor { display: grid; gap: 0 calc(var(--bg) * var(--t)); grid-template-columns: auto auto auto; justify-content: start; }
   .columns { display: flex; }
@@ -77,9 +77,10 @@
 .ways dt { font: 400 13px/20px var(--engraved); letter-spacing: .06em; text-transform: uppercase; color: var(--plate-soft); }
 .pods { display: grid; gap: 4px; }
 .pods:empty { display: none; }
-.pods li { display: grid; grid-template-columns: auto 1fr auto; gap: 0 8px; padding-block: 5px; border-top: 1px solid var(--plate-edge); }
-.pods b { font: 400 13px/18px var(--mono); overflow-wrap: anywhere; }
-.pods .size { font-size: 13px; line-height: 18px; text-align: right; white-space: nowrap; }
+.pods li { display: flex; flex-wrap: wrap; gap: 0 8px; padding-block: 5px; border-top: 1px solid var(--plate-edge); }
+/* What doesn't fit next to a name goes below it, before the name gets broken. */
+.pods b { flex: 1 1 auto; max-width: calc(100% - 68px); font: 400 13px/18px var(--mono); overflow-wrap: anywhere; }
+.pods .size { margin-left: auto; font-size: 13px; line-height: 18px; white-space: nowrap; }
 .pods .lamps { display: flex; flex-wrap: wrap; align-content: start; max-width: 60px; margin-left: -3px; }
 .pods .lamp { margin: 2px 3px; }
 .more { display: flex; gap: 6px 20px; flex-wrap: wrap; }

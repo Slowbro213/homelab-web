@@ -87,6 +87,10 @@ export class Tab {
     this.context = context;
   }
 
+  async resize(width, height) {
+    await this.send("browsingContext.setViewport", { viewport: { width, height } });
+  }
+
   async go(url, wait = "complete") {
     await this.send("browsingContext.navigate", { url, wait });
   }

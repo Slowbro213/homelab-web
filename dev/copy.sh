@@ -35,10 +35,12 @@ machines() {
   docker run -d --name copy-registry --network copy registry:3 >/dev/null
   docker run -d --name copy-git --network copy --ip "$GIT" -v "$WORK/git:/git:ro" "$GO" \
     sh -c 'git config --system safe.directory "*" && exec git daemon --base-path=/git --export-all --reuseaddr' >/dev/null
+  # The backend is the real one's. With another, calls from one machine to the other come from
+  # an address that the network rules don't know.
   local common=(--privileged --network copy --tmpfs /run --tmpfs /var/run -e K3S_TOKEN=copy
     -v "$WORK/registries.yaml:/etc/rancher/k3s/registries.yaml:ro")
   docker run -d --name copy-cachyos --hostname cachyos "${common[@]}" -p 127.0.0.1:16443:6443 -p "127.0.0.1:$PORT:80" \
-    "$K3S" server --node-name cachyos --tls-san 127.0.0.1 >/dev/null
+    "$K3S" server --node-name cachyos --tls-san 127.0.0.1 --flannel-backend=host-gw >/dev/null
   docker run -d --name copy-tux --hostname tux "${common[@]}" -e K3S_URL=https://copy-cachyos:6443 \
     "$K3S" agent --node-name registry.gentoo.lan >/dev/null
   for name in copy-cachyos copy-tux; do docker exec $name mount --make-rshared /; done # for the node exporter

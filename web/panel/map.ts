@@ -93,14 +93,15 @@ function lay() {
   if (!chosen) return;
   const tile = 24, box = wall.getBoundingClientRect();
   // Lines may go around the outside if there's room for them.
-  const rim = box.left >= tile ? 1 : 0;
+  const columns = Math.round(box.width / tile), rim = box.left >= tile ? 1 : 0;
+  const right = box.left + (columns + 1) * tile <= document.documentElement.clientWidth ? 1 : 0;
   const block = (e: Element): Block => {
     const b = e.getBoundingClientRect(), x = Math.round((b.left - box.left) / tile), y = Math.round((b.top - box.top) / tile);
     return { x: x + rim, y, w: Math.ceil((b.right - box.left) / tile - 0.1) - x, h: Math.ceil((b.bottom - box.top) / tile - 0.1) - y };
   };
   const blocks = new Map(places.map((p) => [p.id, block(p.link)]));
   const titles = [...wall.querySelectorAll("h3 span")].map(block);
-  const grid = new Wall(Math.round(box.width / tile) + 2 * rim, Math.round(box.height / tile) + 1, [...blocks.values(), ...titles]);
+  const grid = new Wall(columns + rim + right, Math.round(box.height / tile) + 1, [...blocks.values(), ...titles]);
   const from = blocks.get(chosen.id)!, id = chosen.id;
   const out = chosen.asks.map((a) => blocks.get(a)!), into = places.filter((p) => p.asks.includes(id)).map((p) => blocks.get(p.id)!);
   const nets = [{ name: "out", ways: grid.connect(from, out) }, { name: "in", ways: grid.connect(from, into) }];
@@ -167,7 +168,7 @@ for (const { plate, link } of places) {
   plate.prepend(close);
 }
 
-const wide = matchMedia("(min-width: 1200px)");
+const wide = matchMedia("(min-width: 1248px)");
 new ResizeObserver(lay).observe(wall);
 const asked = byID.get(location.hash.slice(1));
 choose(asked ?? (wide.matches ? byID.get("traefik")! : null));

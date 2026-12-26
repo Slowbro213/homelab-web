@@ -19,6 +19,7 @@ export function begin() {
     }
   };
 
+  say(took, "Your browser measures this once you're here.");
   const go = async () => {
     again.disabled = true;
     say(took, "Asking.");

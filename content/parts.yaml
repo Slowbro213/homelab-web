@@ -308,7 +308,7 @@ parts:
     zone: run
     column: 3
     lamps: 9
-    what: Compares the cluster with my Git repository, and makes the cluster match. I don't install anything by hand.
+    what: Compares the cluster with my Git repository, and makes the cluster match. Apart from Argo CD itself, I install nothing by hand.
     why: Its dashboard sleeps most of the time. The part that watches Git never does.
     read: kubernetes/gitops
 

@@ -2,7 +2,7 @@
 // everything it may talk to, and from everything that may talk to it.
 import { sleep } from "./firefox.mjs";
 
-const widths = [320, 360, 375, 390, 412, 430, 480, 540, 600, 700, 768, 820, 912, 1024, 1056, 1200, 1280, 1440, 1920];
+const widths = [320, 360, 375, 390, 412, 430, 448, 480, 496, 540, 600, 700, 768, 820, 912, 1024, 1056, 1200, 1232, 1248, 1280, 1440, 1920];
 
 /** Runs in the page: chooses each part, and returns those with too few lines. */
 function missing() {

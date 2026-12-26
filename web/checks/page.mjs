@@ -95,9 +95,29 @@ function inspect() {
   return [...new Set(problems)];
 }
 
+/** Makes a window narrower bit by bit, with everything open that can be, and returns the widths at which something sticks out. */
+async function shrink(tab) {
+  const found = [];
+  await tab.until(() => /lamps are on/.test(document.querySelector("#map-count").textContent));
+  await tab.run(() => { for (const d of document.querySelectorAll("details")) d.open = true; });
+  for (let width = 1600; width >= 320; width -= 16) {
+    await tab.resize(width, 900);
+    await sleep(60);
+    const wide = await tab.run(() => document.documentElement.scrollWidth > innerWidth && document.documentElement.scrollWidth);
+    if (wide) found.push(`${wide}px in ${width}px`);
+  }
+  return found;
+}
+
 export default async function ({ open, start, expect, picture }) {
   const [browser, { address }] = await Promise.all([open(), start()]);
-  await Promise.all([0, 1, 2, 3, 4].map(async (worker) => {
+  const narrower = async () => {
+    const tab = await browser.open(1600, 900);
+    await tab.go(address);
+    expect("widths with sideways scrolling", await shrink(tab), []);
+    await tab.close();
+  };
+  await Promise.all([narrower(), ...[0, 1, 2, 3, 4].map(async (worker) => {
     for (const [i, [width, height]] of sizes.entries()) {
       if (i % 5 !== worker) continue;
       const tab = await browser.open(width, height);
@@ -112,5 +132,5 @@ export default async function ({ open, start, expect, picture }) {
       }
       await tab.close(); // A browser has only so many lines to one server.
     }
-  }));
+  })]);
 }

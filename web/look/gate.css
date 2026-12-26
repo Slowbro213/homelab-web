@@ -1,6 +1,6 @@
 /* A request, six switches that make it worse, and three guards. */
 
-.gate { display: grid; gap: calc(1.5 * var(--t)) calc(2 * var(--t)); padding-block: calc(2 * var(--t)) calc(4 * var(--t)); }
+.gate { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(1.5 * var(--t)) calc(2 * var(--t)); padding-block: calc(2 * var(--t)) calc(4 * var(--t)); }
 .wishes { display: grid; gap: calc(1 * var(--t)); align-content: start; padding: calc(1.5 * var(--t)) var(--t) var(--t); }
 .wishes ul { display: grid; gap: 14px; }
 .wish { display: grid; grid-template-columns: 48px 1fr; gap: 0 16px; align-items: start; cursor: pointer; }
@@ -21,10 +21,10 @@
 
 .manifest {
   padding: 18px 20px; overflow-x: auto; color: var(--paper-ink); border-radius: 2px; box-shadow: 0 2px 6px var(--shade);
-  background: linear-gradient(to right, transparent 35px, #d9584b55 35px 36px, transparent 36px), var(--paper);
+  background: linear-gradient(to right, transparent 29px, #d9584b55 29px 30px, transparent 30px), var(--paper);
   font: 400 12px/19px var(--mono);
 }
-.manifest span { display: block; margin-inline: -20px; padding-inline: 46px 8px; }
+.manifest span { display: block; margin-inline: -20px; padding-inline: 40px 8px; }
 .manifest [data-if] { background: #ffc04a66; }
 /* These lines are only there with their switch on, and those only with it off. */
 .gate:not(:has([value="memory"]:checked)) [data-if="memory"],
@@ -46,7 +46,7 @@
   .gate .manifest { grid-area: 2 / 2 / 4; align-self: start; }
 }
 @media (min-width: 1200px) {
-  .gate { grid-template: auto auto / calc(16 * var(--t)) calc(15 * var(--t)) 1fr; }
+  .gate { grid-template: auto auto / calc(16 * var(--t)) calc(16 * var(--t)) 1fr; column-gap: calc(1.5 * var(--t)); }
   .gate .manifest { grid-area: 2 / 2; }
 }
-@media (min-width: 1320px) { .gate { grid-template-columns: calc(16 * var(--t)) calc(16 * var(--t)) 1fr; } }
+@media (min-width: 1320px) { .gate { column-gap: calc(2 * var(--t)); } }

@@ -1,14 +1,16 @@
 // Everything else that one can do: wake an app, measure the way, follow a change, look at
-// an hour of the day, read the log, and put it all back together.
+// an hour of the day, read the log, and put it all back together. And nothing moves away
+// from whoever reads or taps.
 import { chapter, settle, still } from "./homelab.mjs";
 import { sleep } from "./firefox.mjs";
 
 const text = (selector) => document.querySelector(selector).textContent.trim();
 
 export default async function ({ visitor, start, expect, picture }) {
-  const { address } = await start();
-  const visit = (id, what, width = 1440, height = 900) => visitor(width, height, async (tab) => {
-    await settle(tab, address);
+  // The second one is for presses that everybody else would see.
+  const [{ address }, { address: other }] = await Promise.all([start(), start()]);
+  const visit = (id, what, width = 1440, height = 900, where = address) => visitor(width, height, async (tab) => {
+    await settle(tab, where);
     await chapter(tab, id);
     await what(tab);
   });
@@ -68,7 +70,7 @@ export default async function ({ visitor, start, expect, picture }) {
       await tab.clickOn("#book details:nth-of-type(2) summary");
       await tab.until(async (before) => { await new Promise((next) => setTimeout(next, 300)); return document.querySelector("#model").toDataURL().length !== before; }, before);
       await tab.clickOn("#book details:nth-of-type(5) summary");
-      expect("only one page is open", await tab.run(() => [...document.querySelectorAll("#book details")].map((d) => d.open).indexOf(true) + document.querySelectorAll("#book details[open]").length), 5);
+      expect("open entries", await tab.run(() => [...document.querySelectorAll("#book details")].map((d, i) => d.open && i + 1).filter(Boolean)), [2, 5]);
       await picture(tab, "log");
     }, 390, 844),
     visit("start", async (tab) => {
@@ -85,7 +87,29 @@ export default async function ({ visitor, start, expect, picture }) {
       await tab.clickOn("#together");
       expect("and apart again", await tab.run(text, "#together"), "Put it back together");
     }, 390, 844),
-    ...[[320, 640], [360, 740], [390, 844], [820, 1100], [1440, 900]].map(([width, height]) => visit("start", async (tab) => {
+    ...[[390, 844], [1440, 900], [2560, 1440]].map(([width, height]) => visit("start", async (tab) => {
+      const slides = {};
+      for (const [button, seconds] of [["#measure", 1.5], ["#orders li:last-child button", 0.5], ["#wishes li:last-child label", 0.5], ["#wishes button", 2.5],
+        ["#book details:nth-of-type(2) summary", 0.5], ["#book details:nth-of-type(5) summary", 0.5], ['#pulls [data-do="one"]', 4]]) {
+        await tab.run((button) => {
+          const pressed = document.querySelector(button), top = () => pressed.getBoundingClientRect().top;
+          pressed.scrollIntoView({ block: "center", behavior: "instant" });
+          window.slid = 0;
+          pressed.addEventListener("click", () => {
+            const before = top();
+            // While it's held down, a button is two pixels lower.
+            const look = () => { window.slid = Math.max(window.slid, Math.abs(top() - before) - 2); window.looking = requestAnimationFrame(look); };
+            look();
+          }, { once: true, capture: true });
+        }, button);
+        await tab.clickOn(button);
+        await sleep(seconds * 1000);
+        const slid = await tab.run(() => { cancelAnimationFrame(window.looking); return Math.round(window.slid); });
+        if (slid > 0) slides[button] = slid;
+      }
+      expect(`what slides away under the finger at ${width}px`, slides, {});
+    }, width, height, other)),
+    ...[[320, 640], [360, 740], [390, 844], [820, 1100], [1440, 900], [2560, 1440]].map(([width, height]) => visit("start", async (tab) => {
       // Whoever reads or taps something doesn't want the page to jump away.
       expect(`what moves at ${width}px without anyone doing anything`, await tab.run(async () => {
         const all = [...document.querySelectorAll("[data-scene]")], where = () => all.map((e) => Math.round(e.getBoundingClientRect().top + scrollY));

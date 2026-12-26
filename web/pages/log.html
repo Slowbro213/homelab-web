@@ -2,7 +2,7 @@
   <h2>What went wrong so far</h2>
   <p>{{len .Log.Windows}} alarms can reach me at any time. When something really went wrong, mostly none of them went off, and that's what I learned the most from.</p>
   <div class="book" id="book">
-    {{range .Log.Entries}}<details name="log" data-parts="{{range .Parts}}{{.}} {{end}}">
+    {{range .Log.Entries}}<details data-parts="{{range .Parts}}{{.}} {{end}}">
       <summary><b>{{.Title}}</b> <time datetime="{{.Day.Format "2006-01-02"}}">{{.Day.Format "January 2"}}</time></summary>
       <ol>
         {{range .Steps}}<li><time>{{.At}}</time><p>{{.Text}}</p>{{range .Rang}}<p class="rang">Went off: {{$.Log.Name .}}</p>{{end}}{{range .Dark}}<p class="dark">Stayed silent: {{$.Log.Name .}}</p>{{end}}</li>

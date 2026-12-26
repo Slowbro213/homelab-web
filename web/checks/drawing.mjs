@@ -43,7 +43,8 @@ async function cards(ids) {
     for (const animation of card.getAnimations()) animation.finish();
     const { left, right, top, bottom } = card.getBoundingClientRect(), key = close.getBoundingClientRect();
     if (!card.matches(":popover-open")) problems.push(`${id} doesn't open`);
-    if (left < 0 || top < 0 || right > innerWidth || bottom > innerHeight) problems.push(`${id} sticks out of the screen`);
+    // On a phone, a card ends one pixel below it, see cards.css.
+    if (left < 0 || top < 0 || right > innerWidth || bottom > innerHeight + 1) problems.push(`${id} sticks out of the screen`);
     if (card.scrollWidth > card.clientWidth) problems.push(`${id} can be scrolled sideways`);
     if (Math.min(right, stage.right) - Math.max(left, stage.left) > 2 && Math.min(bottom, stage.bottom) - Math.max(top, stage.top) > 2) problems.push(`${id} covers the drawing`);
     if (document.elementFromPoint(key.x + key.width / 2, key.y + key.height / 2) !== close) problems.push(`${id} can't be closed`);

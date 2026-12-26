@@ -157,6 +157,12 @@ summary::marker { color: var(--quiet); }
   .chapters { grid-area: 2 / 1; }
   .chapters section, .all { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 100vh; padding-block: clamp(28px, 10vh, 90px); }
   .chapters section > *, .all > * { max-width: 100%; }
+  /* These get longer when somebody presses something in them. They begin where they'd begin in the middle, and only grow
+     downwards, so that nothing slides away under the finger. */
+  .chapters :is(.pull, .guards, .log) { justify-content: flex-start; padding-top: max(clamp(28px, 10vh, 90px), 50vh - var(--half)); }
+  .pull { --half: 460px; }
+  .guards { --half: 440px; }
+  .log { --half: 360px; }
 }
 
 /* What only works with scripts isn't there without them, and neither is the drawing that the text leaves room for. */

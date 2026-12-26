@@ -50,7 +50,8 @@ async function check(name) {
   };
   try {
     const { default: run } = await import(`./${name}.mjs`);
-    const patience = new Promise((_, give) => setTimeout(() => give(new Error("this takes too long")), 60_000).unref());
+    // Some of that time it may wait for a place.
+    const patience = new Promise((_, give) => setTimeout(() => give(new Error("this takes too long")), 90_000).unref());
     const work = run({ open, visitor, start, expect, picture: (tab, file, origin) => pictures ? tab.picture(`${pictures}/${name}-${file}.png`, origin) : undefined });
     work.catch(() => {}); // it's reported below, or came too late
     await Promise.race([work, patience]);

@@ -1,7 +1,8 @@
 /* What there is to say about one part. On a phone it comes up from below, so that the drawing can still be seen. */
 .card {
   position: fixed;
-  inset: auto 0 0;
+  /* When a browser rounds its height, a line of the page could be seen below it. */
+  inset: auto 0 -1px;
   width: auto;
   max-width: none;
   max-height: 47svh;
@@ -25,6 +26,7 @@
 .card dt { display: inline; font-weight: 600; }
 .card dt::after { content: ": "; }
 .card dd { display: inline; }
+.card dd span { white-space: nowrap; }
 .card dd button { padding: 3px 0; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .18em; }
 .card details { margin-top: 8px; }
 .card details ul { display: grid; gap: 5px; padding-bottom: 6px; font-variant-numeric: tabular-nums; }

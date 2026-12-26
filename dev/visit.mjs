@@ -24,11 +24,12 @@ try {
   for (const what of chosen) {
     for (;;) {
       await patiently(tab, 60, () => !document.querySelector('#pulls [aria-disabled="true"]'));
-      await tab.run(() => document.querySelector("#story").replaceChildren());
+      const before = await tab.run(() => document.querySelector("#story").textContent);
       await tab.clickOn(`#pulls [data-do="${what}"]`);
       // Whoever has had enough turns has to wait, and is told so.
-      const answer = await patiently(tab, 10, () => document.querySelector("#story li p")?.textContent || document.querySelector("#plan b")?.textContent);
-      if (/pressed the button/.test(answer)) break;
+      const no = await patiently(tab, 10, (before) => /^Not/.exec(document.querySelector("#plan b")?.textContent)?.[0] ?? (document.querySelector("#story").textContent !== before && "Yes"), before);
+      if (no === "Yes") break;
+      await sleep(6000);
     }
     const report = await patiently(tab, 100, () => /after [\d.]+ seconds\.$|went wrong\.$/.test(document.querySelector("#plan b")?.textContent) && document.querySelector("#plan").textContent);
     console.log(`\n${await tab.run((what) => document.querySelector(`#pulls [data-do="${what}"]`).textContent, what)}`);

@@ -178,8 +178,8 @@ export class Pen {
     c.restore();
   }
 
-  /** Text that lies on something. It's never upside down, however the model is turned. */
-  write(text: string, place: Place, size: number, { color = ink, align = "center" as CanvasTextAlign, weight = 600 } = {}) {
+  /** Text that lies on something. It's never upside down, however the model is turned, and smaller where there's less room. */
+  write(text: string, place: Place, size: number, { color = ink, align = "center" as CanvasTextAlign, weight = 600, room = Infinity } = {}) {
     if (size * this.eye.scale < 4.5) return;
     this.on(place, (c) => {
       if (this.eye.cos < 0) c.rotate(Math.PI);
@@ -187,6 +187,8 @@ export class Pen {
       c.font = `${weight} ${size}px Host, sans-serif`;
       c.textAlign = align;
       c.textBaseline = "middle";
+      const wide = room < Infinity ? c.measureText(text).width : 0;
+      if (wide > room) c.font = `${weight} ${size * room / wide}px Host, sans-serif`;
       c.fillText(text, 0, 0);
     });
   }

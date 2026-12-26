@@ -23,7 +23,7 @@ async function unfold() {
   for (const input of document.querySelectorAll("#wishes input")) input.click();
   document.querySelector("#wishes button").click();
   while (!document.querySelector("#verdict li")) await wait(50);
-  for (const details of document.querySelectorAll("details")) { details.removeAttribute("name"); details.open = true; }
+  for (const details of document.querySelectorAll("details")) details.open = true;
 }
 
 // Runs in the finished page and returns a list of problems.

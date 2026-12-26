@@ -21,7 +21,7 @@ const shells: Record<Home, Shell> = {
   },
   tux: {
     outline: rounded(33.5, 23, 1.1), inside: rounded(31, 20.6, 0.7), body: "#4a505a", keys: "#17191d", name: paper, threads: [2, 2],
-    board: [0, -4.6, 29.4, 10.4], fan: [10.9, -4.6, 3.4], chip: [2.6, -4.7, 7, 7], memory: [-5.4, -4.6, 6.2, 8], disk: [-11.6, -4.6, 4.6, 8], battery: [0, 6, 23, 7.4],
+    board: [0, -4.6, 29.4, 10.4], fan: [10.9, -4.6, 3.4], chip: [2.6, -4.7, 7, 7], memory: [-4.9, -4.6, 5.8, 8], disk: [-11.3, -4.6, 5.4, 8], battery: [0, 6, 23, 7.4],
   },
 };
 
@@ -115,7 +115,7 @@ function gauge(pen: Pen, x: number, z: number, [px, py, w, d]: Box, h: number, p
     if (long) pen.box(x + px - iw / 2 * (1 - part), py, z + h, iw * part, id, 0, null, { top: color, stroke: null });
     else pen.box(x + px, py + id / 2 * (1 - part), z + h, iw, id * part, 0, null, { top: color, stroke: null });
   }
-  pen.write(percent == null ? "?" : `${Math.round(percent)}%`, [x + px, py, z + h], Math.min(long ? 4.2 : 2.7, id * 0.62), { weight: 700 });
+  pen.write(percent == null ? "?" : `${Math.round(percent)}%`, [x + px, py, z + h], Math.min(long ? 4.2 : 2.7, id * 0.62), { weight: 700, room: iw * 0.88 });
 }
 
 function deck(pen: Pen, { outline, body, keys }: Shell, name: Home, x: number, z: number) {

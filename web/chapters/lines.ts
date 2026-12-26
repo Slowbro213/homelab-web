@@ -17,31 +17,36 @@ export function begin(homelab: Homelab, stage: Stage) {
   let layer = "", long = few, shown: LogLine[] = [], recorded = false;
   /** Whether nobody has got to the list yet. */
   let below = true;
+  /** The line that somebody is reading. */
+  let open: LogLine | null = null;
 
   const now = () => logs.lines.filter((line) => known(line) && (!layer || kindOf(line).layer === layer));
   const note = (line: LogLine) => when(line, Date.now(), recorded);
-  const open = (line: LogLine) => {
-    // Whatever comes in while somebody reads doesn't get in between.
-    const lines = shown, own = rows;
-    read({ lines, backwards: true, turned: (line) => {
-      const i = line ? lines.indexOf(line) : -1;
-      for (const [n, { button }] of own.entries()) if (n === i && lines === shown) button.setAttribute("aria-current", "true"); else button.removeAttribute("aria-current");
-      if (line) travel([line]);
-      return own[i]?.button;
-    } }, line);
+  /** Shows in the list which one is open. The list may have changed in the meantime. */
+  const mark = () => {
+    const at = open ? shown.findIndex((l) => l.id === open!.id) : -1;
+    for (const [i, { button }] of rows.entries()) if (i === at) button.setAttribute("aria-current", "true"); else button.removeAttribute("aria-current");
+    return at < long ? rows[at]?.button : undefined;
   };
+  // Whatever comes in while somebody reads doesn't get in between: they turn the pages of the list as it was.
+  const choose = (line: LogLine) => read({ lines: shown, backwards: true, turned: (line) => {
+    open = line;
+    if (line) travel([line]);
+    return mark();
+  } }, line);
 
   /** Puts lines into the list. New ones light up for a moment. */
   const write = (lines: LogLine[], light = false) => {
     const before = new Set(shown.map((l) => `${l.id} ${l.at}`));
     [shown, recorded] = [lines, logs.recorded];
     for (const [i, line] of lines.slice(0, long).entries()) {
-      const row = rows[i] ??= new Slip(open);
+      const row = rows[i] ??= new Slip(choose);
       row.show(line, note(line));
       if (light && !calm.matches && !before.has(`${line.id} ${line.at}`)) row.item.animate([{ backgroundColor: "#e3e6ea" }, { backgroundColor: "#e3e6ea00" }], { duration: 1800, easing: "ease-out" });
     }
     if (lines.length || !waiting()) fill(list, lines.length ? rows.slice(0, Math.min(long, lines.length)).map((r) => r.item) : [none]);
     older.hidden = lines.length <= long;
+    mark();
     tell();
   };
   const waiting = () => !logs.lines.length;

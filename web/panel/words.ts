@@ -82,9 +82,10 @@ export function report(run: Run, count: Count): string {
   if (run.steps.some((s) => s.what === "failed")) return `${names[run.what]}: this one really went wrong, and I'll have to look at it myself.`;
   const time = `${names[run.what]}: ${seconds(run.ms)} from the button until all was well.`;
   if (count.asked < 2) return time;
-  const asked = `Your browser asked ${many(count.asked, "time")} in the meantime`;
-  if (count.missed === 0) return `${time} ${asked}, and somebody answered every time.`;
-  return `${time} ${asked} and got no answer ${count.missed === 1 ? "once" : many(count.missed, "time")}${count.dark > 300 ? `, for ${seconds(count.dark)}` : ""}.`;
+  const asked = `${time} Your browser asked ${many(count.asked, "time")}`;
+  if (count.missed === 0) return `${asked} in the meantime, and somebody answered every time.`;
+  const dark = count.dark > 300 ? `, for ${seconds(count.dark)}` : "", why = count.dark > run.ms ? ", because Traefik only hears of new lamps every two seconds" : "";
+  return `${asked} and got no answer ${count.missed === 1 ? "once" : many(count.missed, "time")}${dark}${why}.`;
 }
 
 export type Line = { ms: number; who: string; text: string };
@@ -94,22 +95,28 @@ const together = 700;
 
 /** The run as a list: who did what, and when. */
 export function story(run: Run, mine: boolean): Line[] {
-  const groups: { ms: number; what: StepName; lamps: string[]; on: string[] }[] = [];
+  const groups: { ms: number; what: StepName; lamps: string[]; on: string[] }[] = [], leaving = new Set<string>();
   for (const step of run.steps) {
+    if (step.what === "deleted") leaving.add(step.lamp!);
+    // Whoever gets killed is gone in the same moment.
+    if (run.what === "all" && step.what === "gone" && leaving.has(step.lamp!)) continue;
     let group = groups.findLast((g) => g.what === step.what);
     if (!group || step.ms - group.ms > together || !step.lamp) groups.push(group = { ms: step.ms, what: step.what, lamps: [], on: [] });
     if (step.lamp) group.lamps.push(step.lamp);
     if (step.on && !group.on.includes(step.on)) group.on.push(step.on);
   }
   const seen = { deleted: 0 };
-  return groups.map(({ ms, what, lamps, on }) => {
-    const [who, text] = tell(run.what, what, list(lamps), lamps.length, list(on), mine, seen);
+  return groups.map(({ ms, what, lamps, on }, i) => {
+    // Some are sent away before they were even there.
+    const late = what === "started" && lamps.every((l) => groups.slice(0, i).some((g) => g.what === "deleted" && g.lamps.includes(l)));
+    const [who, text] = tell(run.what, what, list(lamps), lamps.length, on.sort(), mine, seen, late);
     return { ms, who, text };
   });
 }
 
-function tell(run: Experiment, what: StepName, lamps: string, n: number, on: string, mine: boolean, seen: { deleted: number }): [who: string, text: string] {
-  const kubelet = on ? `Kubelet on ${on}` : "Kubelet";
+function tell(run: Experiment, what: StepName, lamps: string, n: number, machines: string[], mine: boolean, seen: { deleted: number }, late: boolean): [who: string, text: string] {
+  const on = list(machines), both = machines.length > 1;
+  const kubelet = !on ? "Kubelet" : both ? `Kubelets on ${on}` : `Kubelet on ${on}`;
   switch (what) {
     case "asked": return [mine ? "You" : "A visitor", "pressed the button."];
     case "changed": switch (run) {
@@ -119,20 +126,23 @@ function tell(run: Experiment, what: StepName, lamps: string, n: number, on: str
     }
     case "deleted": switch (run) {
       case "one": return ["Glove", `deletes ${lamps}. It gets five seconds to finish.`];
+      case "all": return ["Glove", `kills ${lamps}.`];
       case "bad": return ["Deployment", `doesn't need ${lamps} any more.`];
       case "drift": return ["ReplicaSet", `counts five lamps, wants three, and sends ${lamps} away.`];
       default: return ["Deployment", seen.deleted++ ? `lets ${lamps} go, too.` : `sees that the new lamp works, and lets ${lamps} go.`];
     }
     case "made": switch (run) {
       case "one": return ["ReplicaSet", `counts two lamps, wants three, and orders ${lamps}.`];
-      case "all": return ["ReplicaSet", `counts none, wants three, and orders ${lamps}.`];
+      case "all": return ["ReplicaSet", `counts too few lamps, wants three, and orders ${lamps}.`];
       case "drift": return ["ReplicaSet", `counts three lamps, wants five, and orders ${lamps}.`];
       default: return ["Deployment", `orders ${lamps} in the new version.`];
     }
     case "placed": return ["Scheduler", `picks ${on} for ${n > 1 ? "them" : lamps}.`];
-    case "started": return [kubelet, `has started ${lamps}, and asks whether ${n > 1 ? "they're" : "it's"} ready.`];
-    case "ready": return [kubelet, `hears that ${lamps} ${n > 1 ? "are" : "is"} ready. From now on, ${n > 1 ? "they answer" : "it answers"} visitors.`];
-    case "gone": return run === "all" ? ["Glove", `kills ${lamps}.`] : [kubelet, `says that ${lamps} ${n > 1 ? "are" : "is"} gone.`];
+    case "started":
+      if (late) return [kubelet, `${both ? "have" : "has"} only just started ${lamps}, and ${both ? "stop" : "stops"} ${n > 1 ? "them" : "it"} again.`];
+      return [kubelet, `${both ? "have" : "has"} started ${lamps}, and ${both ? "ask" : "asks"} whether ${n > 1 ? "they're" : "it's"} ready.`];
+    case "ready": return [kubelet, `${both ? "hear" : "hears"} that ${lamps} ${n > 1 ? "are" : "is"} ready. From now on, ${n > 1 ? "they answer" : "it answers"} visitors.`];
+    case "gone": return run === "all" ? ["Glove", `kills ${lamps}.`] : [kubelet, `${both ? "say" : "says"} that ${lamps} ${n > 1 ? "are" : "is"} gone.`];
     case "reverted": return run === "drift" ? ["Argo CD", "has compared the cluster with Git, and wants three lamps again."] : ["Glove", "takes the broken version back."];
     case "helped": return ["Glove", "puts it back itself, because Argo CD hasn't noticed for a minute."];
     case "failed": return ["Glove", "has waited long enough and gives up."];

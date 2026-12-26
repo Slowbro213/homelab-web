@@ -87,19 +87,67 @@ test("the button says why it's locked", () => {
   assert.equal(button(news({ box: { ...quiet, waits: { drift: 212 } } }), "drift", null, 212_000).can, true);
 });
 
+const steps = (text: string) => text.trim().split("\n").map((line) => {
+  const [ms, what, lamp, on] = line.trim().split(" ");
+  return { ms: Number(ms), what, ...lamp && { lamp }, ...on && { on } } as Run["steps"][number];
+});
+
 test("a run is told in few lines, one for each kind of thing", () => {
-  const run: Run = { id: 1, what: "all", at: 0, ms: 3100, done: true, steps: [
-    { ms: 0, what: "asked" },
-    ...["a", "b", "c"].map((lamp, i) => ({ ms: 20 + i * 9, what: "gone" as const, lamp, on: "tux" })),
-    ...["d", "e", "f"].flatMap((lamp, i) => [{ ms: 60 + i * 4, what: "made" as const, lamp }, { ms: 70 + i * 4, what: "placed" as const, lamp, on: i ? "cachyos" : "tux" }]),
-    { ms: 900, what: "started", lamp: "d", on: "tux" }, { ms: 2600, what: "ready", lamp: "d", on: "tux" },
-    { ms: 2700, what: "ready", lamp: "e", on: "cachyos" }, { ms: 3100, what: "ready", lamp: "f", on: "cachyos" },
-  ] };
-  const lines = story(run, true);
-  assert.deepEqual(lines.map((l) => l.who), ["You", "Glove", "ReplicaSet", "Scheduler", "Kubelet on tux", "Kubelet on tux and cachyos"]);
-  assert.equal(lines[1]!.text, "kills a, b and c.");
-  assert.equal(lines[3]!.text, "picks tux and cachyos for them.");
+  // From a real one.
+  const run: Run = { id: 1, what: "all", at: 0, ms: 2133, done: true, steps: steps(`
+    0 asked
+    5 deleted tpkqg tux
+    11 gone tpkqg tux
+    14 made fwkzj
+    20 deleted 4tm9n cachyos
+    22 placed fwkzj tux
+    27 gone 4tm9n cachyos
+    33 made g7k89
+    35 placed g7k89 cachyos
+    35 deleted wdkwb cachyos
+    42 gone wdkwb cachyos
+    52 made 6zwfr
+    54 placed 6zwfr cachyos
+    1118 started 6zwfr cachyos
+    1122 started g7k89 cachyos
+    1131 started fwkzj tux
+    2123 ready g7k89 cachyos
+    2130 ready 6zwfr cachyos
+    2133 ready fwkzj tux`) };
+  assert.deepEqual(story(run, true).map(({ who, text }) => `${who} ${text}`), [
+    "You pressed the button.",
+    "Glove kills tpkqg, 4tm9n and wdkwb.",
+    "ReplicaSet counts too few lamps, wants three, and orders fwkzj, g7k89 and 6zwfr.",
+    "Scheduler picks cachyos and tux for them.",
+    "Kubelets on cachyos and tux have started 6zwfr, g7k89 and fwkzj, and ask whether they're ready.",
+    "Kubelets on cachyos and tux hear that g7k89, 6zwfr and fwkzj are ready. From now on, they answer visitors.",
+  ]);
   assert.equal(story(run, false)[0]!.who, "A visitor");
+  // Sometimes it's only heard that they're gone.
+  assert.equal(story({ ...run, steps: run.steps.filter((s) => s.what !== "deleted") }, true)[1]!.text, "kills tpkqg, 4tm9n and wdkwb.");
+});
+
+test("a lamp that's sent away before it's there doesn't get ready", () => {
+  const run: Run = { id: 1, what: "drift", at: 0, ms: 3990, done: true, steps: steps(`
+    0 asked
+    8 changed
+    16 made vhgsh
+    18 made k6xqn
+    20 placed vhgsh tux
+    22 placed k6xqn cachyos
+    240 reverted
+    250 deleted k6xqn cachyos
+    252 deleted vhgsh tux
+    860 started vhgsh tux
+    872 started k6xqn cachyos
+    3940 gone vhgsh tux
+    3990 gone k6xqn cachyos`) };
+  assert.deepEqual(story(run, true).slice(4).map(({ who, text }) => `${who} ${text}`), [
+    "Argo CD has compared the cluster with Git, and wants three lamps again.",
+    "ReplicaSet counts five lamps, wants three, and sends k6xqn and vhgsh away.",
+    "Kubelets on cachyos and tux have only just started vhgsh and k6xqn, and stop them again.",
+    "Kubelets on cachyos and tux say that vhgsh and k6xqn are gone.",
+  ]);
 });
 
 test("every step of every experiment has a sentence", () => {
@@ -116,6 +164,7 @@ test("the report counts honestly", () => {
   const run: Run = { id: 1, what: "one", at: 0, ms: 6123, done: true, steps: [] };
   assert.equal(report(run, { asked: 14, missed: 0, dark: 0, slowest: 40 }), "One lamp: 6.1 seconds from the button until all was well. Your browser asked 14 times in the meantime, and somebody answered every time.");
   assert.match(report({ ...run, what: "all" }, { asked: 14, missed: 9, dark: 2210, slowest: 40 }), /got no answer 9 times, for 2\.2 seconds\.$/);
+  assert.match(report({ ...run, what: "all", ms: 2133 }, { asked: 18, missed: 12, dark: 3190, slowest: 40 }), /asked 18 times and got no answer 12 times, for 3\.2 seconds, because Traefik only hears/);
   assert.match(report(run, { asked: 14, missed: 1, dark: 250, slowest: 40 }), /got no answer once\.$/);
   assert.equal(report(run, { asked: 0, missed: 0, dark: 0, slowest: 0 }), "One lamp: 6.1 seconds from the button until all was well.");
   assert.match(report({ ...run, steps: [{ ms: 90_000, what: "failed" }] }, { asked: 9, missed: 9, dark: 9, slowest: 0 }), /really went wrong/);

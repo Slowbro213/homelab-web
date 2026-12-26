@@ -51,9 +51,9 @@ export default async function ({ visitor, start, expect, picture }) {
       const said = document.querySelector("#report").textContent;
       return /until all was well|really went wrong/.test(said) && said.startsWith(title) && said;
     }, title);
-    expect(`${what}: the report`, report, new RegExp(`^${title}: [\\d.]+ seconds from the button until all was well\\. Your browser asked \\d+ times? in the meantime`));
+    expect(`${what}: the report`, report, new RegExp(`^${title}: [\\d.]+ seconds from the button until all was well\\. Your browser asked \\d+ times?`));
     expect(`${what}: who answered`, report, what === "all" ? /got no answer/ : /somebody answered every time|got no answer/);
-    const who = await tab.run(() => [...document.querySelectorAll("#story li b")].map((b) => b.textContent.replace(/ on .*$/, "")));
+    const who = await tab.run(() => [...document.querySelectorAll("#story li b")].map((b) => b.textContent.replace(/s? on .*$/, "")));
     let at = -1;
     const missing = cast[what].filter((name) => { const next = who.indexOf(name, at + 1); if (next < 0) return true; at = next; return false; });
     expect(`${what}: who is missing in the printout, ${who.join(", ")}`, missing, []);

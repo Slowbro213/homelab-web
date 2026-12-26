@@ -1,5 +1,6 @@
 // The recorder: asks for a lamp again and again, and writes down who answers.
 import type { News } from "./connection.ts";
+import type { Run } from "./protocol.ts";
 import { calm, get, lampClass, say, whileSeen } from "./dom.ts";
 import { onTheWall, Sockets } from "./sockets.ts";
 import { Tape } from "./tape.ts";
@@ -7,6 +8,7 @@ import { names, report } from "./words.ts";
 
 const speed = 24; // pixels of paper in a second, so a tile is a second
 const quietly = 1000, closely = 250, seldom = 5000;
+const patience = 6000; // how long to wait for an answer after a run
 
 const canvas = get<HTMLCanvasElement>("paper"), pen = canvas.getContext("2d")!;
 const rows = [...get("sockets").children] as HTMLElement[];
@@ -17,6 +19,9 @@ const sockets = new Sockets(rows.length), tape = new Tape();
 let news: News | null = null;
 let seen = false, asking = false, missed = 0, drawn = 0;
 let running: number | null = null, told: number | null = null;
+// A run that's over, until the first answer after it. Traefik only looks for new lamps
+// every other second.
+let over: { run: Run; at: number } | null = null, silent = false;
 
 /** Shows what's in the box now. */
 export function show(now: News) {
@@ -49,9 +54,16 @@ export function show(now: News) {
   }
   if (run?.done && running === run.id && told !== run.id) {
     told = run.id;
-    // The last answers may still be on their way.
-    setTimeout(() => say(text, report(run, tape.count(at - run.ms, Date.now()))), 400);
+    over = { run, at };
+    setTimeout(sum, patience, over);
   }
+}
+
+/** Says what a run meant for this browser. */
+function sum(which: typeof over) {
+  if (!which || over !== which) return;
+  over = null;
+  say(text, report(which.run, tape.count(which.at - which.run.ms, Date.now())));
 }
 
 function roll(counter: HTMLElement, number: number | undefined) {
@@ -67,18 +79,23 @@ function ask() {
   clearTimeout(next);
   if (!seen) return;
   if (asking && document.hidden) return;
-  const busy = news?.box?.run?.done === false;
+  const busy = news?.box?.run?.done === false || over;
   next = setTimeout(ask, busy ? closely : missed > 10 ? seldom : quietly);
   asking = true;
-  const asked = performance.now();
+  const asked = performance.now(), ending = over;
   fetch("/lamp", { cache: "no-store", signal: AbortSignal.timeout(3000) }).then(async (answer) => {
     const { lamp } = await answer.json() as { lamp: string };
     if (!answer.ok || typeof lamp !== "string") throw new Error("that wasn't a lamp");
-    if (missed >= 3 && running === told) say(text, usual);
+    if (silent) say(text, usual);
+    silent = false;
     missed = 0;
     tape.answer(Date.now(), lamp, performance.now() - asked);
+    sum(ending);
   }).catch(() => {
-    if (++missed === 3 && running === told) say(text, "Your browser goes on asking for a lamp, but nobody answers.");
+    if (++missed >= 3 && running === told && !over && !silent) {
+      silent = true;
+      say(text, "Your browser goes on asking for a lamp, but nobody answers.");
+    }
     if (seen) tape.answer(Date.now(), null, performance.now() - asked);
   }).finally(() => { asking = false; });
 }

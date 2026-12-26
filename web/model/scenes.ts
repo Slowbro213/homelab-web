@@ -62,6 +62,16 @@ export const scenes: Record<string, Scene> = {
   all: whole,
 };
 
+/** Where keyhole's programs are: on the left (-1), on the right (1), or on both sides (0). */
+export type Side = -1 | 0 | 1;
+
+/** A scene. Those about keyhole look at whichever laptop its programs run on. */
+export function toward(name: string, side: Side): Scene {
+  const scene = scenes[name]!, { view } = scene, [x, y, z] = view.look;
+  if (side === -1 || name !== "you" && name !== "pull") return scene;
+  return { ...scene, view: side ? { ...view, look: [-x, y, z] } : { ...view, look: [0, y, z], wide: 84 } };
+}
+
 /** All of it in one piece, before it's taken apart: every sheet lies on the one below. */
 export const packed: Scene = scene({
   ...far, look: [12.6, 11.6, 4], wide: 124, high: 78, town: 0,

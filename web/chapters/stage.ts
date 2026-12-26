@@ -8,7 +8,7 @@ import * as glovebox from "../model/glovebox.ts";
 import { isHome } from "../model/laptops.ts";
 import { Model, type Dot, type Rule } from "../model/model.ts";
 import { services } from "../model/outside.ts";
-import { apart, blend, isLayer, layers, packed, scenes, type Scene } from "../model/scenes.ts";
+import { apart, blend, isLayer, layers, packed, scenes, toward, type Scene, type Side } from "../model/scenes.ts";
 import type { Growth, Spot } from "../model/sheets.ts";
 import { limit, smooth } from "../model/space.ts";
 import { calm, wide } from "./dom.ts";
@@ -19,7 +19,7 @@ const round = Math.PI * 2;
 
 /** What matters in a chapter. Everything else in the drawing is faint. */
 const matters: Record<string, string[]> = {
-  cloudflare: ["cloud", "tunnel", "traefik"], tailscale: ["tailscale"], pull: ["traefik", "tunnel", "keyhole", "this-page", "glovebox"],
+  cloudflare: ["cloud", "tunnel", "traefik"], tailscale: ["tailscale"], pull: ["traefik", "tunnel", "keyhole", "glovebox"],
 };
 
 export class Stage {
@@ -45,6 +45,7 @@ export class Stage {
   #line = 0;
   #long = 1;
   #seats = new glovebox.Seats();
+  #side: Side = -1;
   #goals = new Map<string, Growth>();
   #moves = new Map<Block, { own: Seat; town: Seat }>();
   #seen: { panel: News["panel"]; lamps: Lamp[] | null; old: boolean } | null = null;
@@ -164,6 +165,7 @@ export class Stage {
       if (box.length) blocks.get("you")!.push(...arrange([{ id: "you", crowds: [{ part: "glovebox", pods: box, asleep: [] }] }]).get("you")!);
     }
     glovebox.settle(blocks.get("you")!, this.#seats);
+    this.#side = glovebox.side(blocks.get("you")!);
 
     // Whoever was there before goes to the new place instead of jumping there.
     const known = new Map(this.model.layers.flatMap((l) => l.blocks).map((b) => [b.key, b]));
@@ -224,7 +226,7 @@ export class Stage {
       if (i === 0) continue;
       const t = limit((y + this.#line - this.#tops[i]!) / this.#long);
       if (t === 0) break;
-      goal = blend(goal, scenes[section.dataset.scene!]!, smooth(t));
+      goal = blend(goal, toward(section.dataset.scene!, this.#side), smooth(t));
       if (t > 0.5) here = section.dataset.scene!;
     }
     // At the very end there's no more text that could move up.
@@ -240,7 +242,7 @@ export class Stage {
     }
     if (this.#closed) return packed;
     const { chosen, rules } = this.model, seen = chosen ? this.#zones([chosen, ...rules.flatMap((r) => [r.from, r.to])]) : this.#pointed;
-    if (chosen && !this.#shows(goal, chosen)) return scenes[this.#home(chosen)]!;
+    if (chosen && !this.#shows(goal, chosen)) return toward(this.#home(chosen), this.#side);
     if (!seen?.size) return goal;
     return { ...goal, at: Object.fromEntries(Object.entries(goal.at).map(([id, level]) => [id, isLayer(id) && !seen.has(id) ? { ...level, see: level.see * 0.34 } : level])) };
   }

@@ -34,7 +34,7 @@ async function preview() {
     const headline = document.querySelector(".start h1");
     headline.innerText = "Two old laptops\nrun everything\nI host.";
     headline.style.fontSize = "66px";
-    Object.assign(document.querySelector(".start p").style, { marginTop: "26px", fontSize: "29px", maxWidth: "15.5em" });
+    Object.assign(document.querySelector(".start p").style, { marginTop: "26px", fontSize: "29px", maxWidth: "14.8em" });
     document.querySelector("#model").style.translate = "0 14px";
   });
   await sleep(500);

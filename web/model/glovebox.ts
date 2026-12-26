@@ -4,6 +4,7 @@ import type { Block } from "./arrange.ts";
 import { ink, lighter, mix, paper } from "./ink.ts";
 import { isHome, type Home } from "./laptops.ts";
 import type { Pen } from "./pen.ts";
+import type { Side } from "./scenes.ts";
 import { rounded, type Place, type Point } from "./space.ts";
 
 /** The glass box, in the middle of the sheet. Its left half is on cachyos, and its right half on tux. */
@@ -49,12 +50,12 @@ export class Seats {
   }
 }
 
-/** Keyhole's programs and this page have places of their own next to the box, on whichever laptop they run. */
-const places: Record<string, { x: number; right?: number; y: number; w: number; h: number; name: string }> = {
+/** Keyhole's programs have places of their own next to the box, on whichever laptop they run. */
+const places: Record<string, { x: number; right?: number; y: number; w: number; h: number; name: string; aside?: number }> = {
   keyhole: { x: 35.8, y: 5.4, w: 8.4, h: 5.6, name: "keyhole" },
-  lookout: { x: 36.2, y: -8.2, w: 5, h: 3.4, name: "lookout" },
+  // Keyhole would hide its name on the right, and the line down to the cluster would go through it.
+  lookout: { x: 38.4, right: 32, y: -9.8, w: 5, h: 3.4, name: "lookout", aside: 1.5 },
   glove: { x: 23.6, y: 5.6, w: 5, h: 3.4, name: "glove" },
-  "homelab-web": { x: 24.4, right: 29, y: -8.2, w: 5, h: 1.6, name: "this page" }, // on the right, a lamp would hide its name
 };
 export function place(program: string, home: Home): { x: number; y: number; w: number; h: number; name: string } | null {
   const it = places[program];
@@ -64,7 +65,7 @@ export function place(program: string, home: Home): { x: number; y: number; w: n
 /** Where some parts want to be on other sheets, so that lines to them are short. */
 export const near: Record<string, Point> = { tunnel: [-19, 4.5], traefik: [14, 4] };
 
-const programs = ["keyhole", "lookout", "glove", "homelab-web"];
+const programs = Object.keys(places);
 
 /** Gives the blocks on this sheet the places that are made for them. */
 export function settle(blocks: Block[], seats: Seats) {
@@ -76,22 +77,29 @@ export function settle(blocks: Block[], seats: Seats) {
     if (it) block.own = { x: it.x, y: it.y, ...lamp };
     else if (part === "glovebox") block.own = { x: (n ? 1 : -1) * spots[Math.max(0, n - 1)]![0], y: spots[Math.max(0, n - 1)]![1], ...lamp };
     else {
-      // While nobody knows what runs where, they're only empty places on either laptop.
-      const program = there ? programs.find((p) => block.key.startsWith(p)) : part === "keyhole" ? programs[n] : "homelab-web";
-      const at = program && place(program, (there ? block.round : part !== "keyhole" && n === 0) ? "cachyos" : "tux");
+      // While nobody knows what runs where, there are empty places for them on the left.
+      const program = there ? programs.find((p) => block.key.startsWith(p)) : programs[n];
+      const at = program && place(program, there && !block.round ? "tux" : "cachyos");
       if (at) block.own = { x: at.x, y: at.y, w: at.w, h: at.h };
     }
   }
+}
+
+/** On which side of the sheet keyhole's programs are: -1 is the left, 1 is the right, and 0 is both. */
+export function side(blocks: Block[]): Side {
+  const right = blocks.filter((b) => b.part === "keyhole").map((b) => b.own.x > 0);
+  return !right.includes(true) ? -1 : right.includes(false) ? 0 : 1;
 }
 
 /** What's written on the sheet next to each program, and what's on top of it. */
 export function names(pen: Pen, blocks: { block: Block; x: number; y: number; w: number; see: number }[], z: number, high: (key: string) => number) {
   const seen = pen.see;
   for (const { block, x, y, w, see } of blocks) {
-    const program = Object.keys(places).find((p) => block.key.startsWith(p));
+    const program = programs.find((p) => block.key.startsWith(p));
     if (!program || !block.there) continue;
     pen.see = seen * see;
-    pen.write(places[program]!.name, [x, y + w / 2 + 1.7, z], 2, { weight: 550 });
+    const { name, aside = 0 } = places[program]!;
+    pen.write(name, [x + aside, y + w / 2 + 1.7, z], 2, { weight: 550 });
     const top: Place = [x, y, z + high(block.key)];
     if (program === "keyhole") hole(pen, top, w * 0.34);
     if (program === "lookout") pen.on(top, (c) => { c.fillStyle = ink; c.beginPath(); c.ellipse(0, 0, 1.7, 1, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = paper; c.beginPath(); c.arc(0, 0, 0.6, 0, Math.PI * 2); c.fill(); });

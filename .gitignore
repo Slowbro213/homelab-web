@@ -4,6 +4,4 @@
 # Build output
 /dist/
 /node_modules/
-
-# What the build puts into the image from the site before, see .gitea/workflows
-/previous/
+/.wrangler/

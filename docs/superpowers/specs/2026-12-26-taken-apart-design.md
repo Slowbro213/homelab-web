@@ -28,7 +28,8 @@ nothing about it, so the page says that this part isn't live. Tailscale is the d
 the phone stand, because it connects them. A dark cable goes from it up into the cluster, to its ten pods: one that looks after
 them, and one door for each of nine dashboards. Dark is only what's in the private network.
 
-"Only here for you" has keyhole's three programs, this page, and a glass box with the three programs that visitors may break.
+"Only here for you" has keyhole's three programs, and a glass box with the three programs that visitors may break. The page itself
+was there, too, until the owner decided on the same day that Cloudflare should hand it out. Now it's one of the tiles on the cloud.
 
 ## Look
 

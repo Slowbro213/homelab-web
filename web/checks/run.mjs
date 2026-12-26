@@ -4,7 +4,7 @@
 //   node web/checks/run.mjs drawing press    only these
 //   PICTURES=/tmp/x node web/checks/run.mjs  and leaves pictures there
 //
-// It needs Go, Firefox, and keyhole's repo next to this one, or its path in KEYHOLE.
+// It needs Go, Firefox, and keyhole's repo. KEYHOLE is its folder if it isn't ../../Gitea/keyhole.
 // With the path of a Chromium in CHROMIUM, it uses that one instead of Firefox.
 import { isDeepStrictEqual } from "node:util";
 import { openChromium } from "./chromium.mjs";

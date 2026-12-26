@@ -41,8 +41,8 @@ Everything that runs, as JSON. Times are in Unix seconds, and `null` means that 
 | `others` | How many more pods there are that visitors don't get to see. |
 | `facts` | About Argo CD (`apps`, `synced`, and its last `changes`), the last good `backup`, Vault's own (`vault`), the database cluster (`postgres`), and the number of `volumes` and network `rules`. |
 
-A change has a `commit` and a `repo` if anyone can look it up: `homelab` is on GitHub, and `dedup`, `homelab-web` and
-`keyhole` are on git.thanaspapa.com.
+A change has a `commit` and a `repo` if anyone can look it up: `homelab` is on GitHub, and `dedup` and `keyhole` are on
+git.thanaspapa.com.
 
 ## `GET /day`
 
@@ -83,8 +83,8 @@ that change them. The path has the ones that are on, in that order and with comm
 
 ## `GET /lamp`
 
-That's not keyhole but one of the lamps, on homelab.thanaspapa.com. It says its own ID as `lamp`, the machine it's `on`,
-and its `version`. If no lamp is on, Traefik answers with a `503`.
+That's not keyhole but one of the lamps, on the same address. It says its own ID as `lamp`, the machine it's `on`, and its
+`version`. Any site may ask. If no lamp is on, Traefik answers with a `503`, which browsers don't let a page read.
 
 ## Otherwise
 

@@ -119,14 +119,10 @@ func TestETag(t *testing.T) {
 	}
 }
 
-// A release can ask for a file from a copy of the site that doesn't have it yet.
-// If anyone remembered that answer, the page would stay broken.
-func TestMissingIsNotCached(t *testing.T) {
-	files := Files{"404.html": []byte("not found"), "_headers": []byte("/*\n  Cloudflare-CDN-Cache-Control: max-age=300\n" +
-		"/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n")}
-	w := httptest.NewRecorder()
-	files.Handler().ServeHTTP(w, httptest.NewRequest("GET", "/assets/new.js", nil))
-	if w.Code != 404 || w.Header().Get("Cache-Control") != "no-store" || w.Header().Get("Cloudflare-CDN-Cache-Control") != "" {
-		t.Errorf("got %d with %v", w.Code, w.Header())
+// Cloudflare also uses the rules for an address when there's nothing there.
+func TestMissing(t *testing.T) {
+	missing := get("/assets/new.js")
+	if got := missing.Header.Get("Cache-Control"); missing.StatusCode != 404 || got != "immutable" {
+		t.Errorf("got %d with %q", missing.StatusCode, got)
 	}
 }

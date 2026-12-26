@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"git.thanaspapa.com/thanas-papa/homelab-web/internal/routes"
+	"github.com/Slowbro213/homelab-web/internal/routes"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -99,7 +99,7 @@ type Zone struct {
 }
 
 // Outside is something that the homelab uses and that isn't in the cluster.
-type Outside struct{ ID, Title, Group, What, Why, Read string }
+type Outside struct{ ID, Title, Group, What, Why, Read, Code string }
 
 // Part is something that runs in the cluster. content/parts.yaml says what its
 // fields mean.

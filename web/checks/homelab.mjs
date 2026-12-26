@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { sleep } from "./firefox.mjs";
 
 const here = fileURLToPath(new URL("../..", import.meta.url));
-const keyhole = resolve(process.env.KEYHOLE ?? join(here, "../keyhole"));
+const keyhole = resolve(process.env.KEYHOLE ?? join(here, "../../Gitea/keyhole"));
 const run = promisify(execFile);
 const running = new Set();
 let folder;

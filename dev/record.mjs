@@ -8,7 +8,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { after } from "../web/live/replay.ts";
 
-const site = process.env.SITE ?? "http://homelab.localhost:8088", keyhole = process.env.KEYHOLE ?? "http://keyhole.localhost:8088";
+const site = process.env.SITE ?? "http://homelab.localhost:8089", keyhole = process.env.KEYHOLE ?? "http://keyhole.localhost:8088";
 const file = new URL("../web/live/recordings.json", import.meta.url);
 const order = ["one", "all", "new", "bad", "drift"], chosen = process.argv.slice(2);
 if (!chosen.length || chosen.some((what) => !order.includes(what))) throw new Error(`Say which ones: ${order.join(", ")}`);
@@ -56,7 +56,7 @@ async function record(what) {
   const answers = [], mine = () => boxes.filter(({ box }) => box.run?.id === id), end = () => mine().find(({ box }) => box.run.done);
   const ask = async () => {
     const asked = performance.now();
-    const lamp = await fetch(`${site}/lamp`, { signal: AbortSignal.timeout(3000) }).then(async (r) => r.ok ? (await r.json()).lamp : null).catch(() => null);
+    const lamp = await fetch(`${keyhole}/lamp`, { signal: AbortSignal.timeout(3000) }).then(async (r) => r.ok ? (await r.json()).lamp : null).catch(() => null);
     const now = performance.now();
     answers.push([now, lamp, Math.round(now - asked)]);
   };

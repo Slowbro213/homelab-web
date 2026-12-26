@@ -8,11 +8,13 @@ import (
 	"fmt"
 	"html/template"
 	"io/fs"
+	"maps"
 	"path"
+	"slices"
 	"strings"
 
-	"git.thanaspapa.com/thanas-papa/homelab-web/internal/bundle"
-	"git.thanaspapa.com/thanas-papa/homelab-web/internal/hosting"
+	"github.com/Slowbro213/homelab-web/internal/bundle"
+	"github.com/Slowbro213/homelab-web/internal/hosting"
 )
 
 // Sources are the folders that the site is made of.
@@ -55,6 +57,13 @@ func Build(from Sources) (hosting.Files, error) {
 	if err := errors.Join(problems...); err != nil {
 		return nil, err
 	}
+	// Browsers may keep these forever. One rule for the whole folder would also make them
+	// remember that a file is missing, which can happen in the middle of a release.
+	for _, name := range slices.Sorted(maps.Keys(a.files)) {
+		if strings.HasPrefix(name, "assets/") {
+			a.files["_headers"] = fmt.Appendf(a.files["_headers"], "\n/%s\n  Cache-Control: public, max-age=31536000, immutable\n", name)
+		}
+	}
 	return a.files, nil
 }
 
@@ -63,8 +72,7 @@ func note(name string) string {
 	return "https://thanaspapa.com/homelab/" + name
 }
 
-// assets are files whose names change with their content, so browsers can keep them
-// forever.
+// assets are files whose names change with their content.
 type assets struct {
 	web   fs.FS
 	files hosting.Files

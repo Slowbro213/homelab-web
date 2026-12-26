@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"git.thanaspapa.com/thanas-papa/homelab-web/internal/hosting"
-	"git.thanaspapa.com/thanas-papa/homelab-web/internal/pages"
+	"github.com/Slowbro213/homelab-web/internal/hosting"
+	"github.com/Slowbro213/homelab-web/internal/pages"
 )
 
 const usage = `usage:
@@ -127,7 +127,7 @@ func local(get func() (hosting.Files, error), address, keyhole, lamps string) (h
 		if err != nil {
 			return nil, err
 		}
-		mux.Handle("GET /lamp", server)
+		mux.Handle("GET "+lab+"/lamp", http.StripPrefix(lab, server))
 		mux.Handle("GET /wake/", server)
 		// Cloudflare answers this one itself, from wherever it's nearest.
 		mux.HandleFunc("GET /cdn-cgi/trace", func(w http.ResponseWriter, _ *http.Request) {

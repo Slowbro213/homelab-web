@@ -4,7 +4,7 @@
 //   node dev/guards.mjs [http://keyhole.localhost:8088]
 import { readFile } from "node:fs/promises";
 
-const keyhole = process.argv[2] ?? "http://keyhole.localhost:8088", page = keyhole.replace("keyhole", "homelab");
+const keyhole = process.argv[2] ?? "http://keyhole.localhost:8088", page = process.env.SITE ?? "http://homelab.localhost:8089";
 const { switches } = JSON.parse(await readFile(new URL("../protocol/gate.json", import.meta.url), "utf8"));
 const wait = (ms) => new Promise((go) => setTimeout(go, ms));
 

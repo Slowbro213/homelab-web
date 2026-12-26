@@ -1,6 +1,6 @@
-// Package hosting answers requests for the built site. The homelab serves it with
-// this, links are checked with it, and it shows the site locally. Addresses and the
-// _headers file follow the rules of Cloudflare's static hosting.
+// Package hosting answers requests for the built site like Cloudflare's static hosting
+// does online, with its rules for addresses and for the _headers file. That's how the
+// site is shown on this computer and in the checks.
 package hosting
 
 import (
@@ -92,10 +92,7 @@ func (f Files) Handler() http.Handler {
 			return
 		}
 		if file == "" || strings.HasPrefix(file, "_") {
-			// Whatever is missing may be there after the next release, so nobody
-			// may remember this, also not where files are kept forever.
-			w.Header().Del("Cloudflare-CDN-Cache-Control")
-			w.Header().Set("Cache-Control", "no-store")
+			// The rules for this address stay, like at Cloudflare.
 			w.Header().Set("Content-Type", types[".html"])
 			w.WriteHeader(http.StatusNotFound)
 			if r.Method != http.MethodHead {

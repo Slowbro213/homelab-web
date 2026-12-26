@@ -38,6 +38,8 @@ export class Homelab {
     });
   }
 
+  /** Where the three in the glass box say who they are. */
+  get lamp(): string { return `${this.#address}/lamp`; }
   get news(): News { return this.#played ? { ...this.#line.news, ...this.#played } : this.#line.news; }
   /** Whether something is broken, or was a moment ago. */
   get open(): boolean { return this.#runs.open; }
@@ -85,7 +87,7 @@ export class Homelab {
     if (!this.#played) {
       let lamp: string | null = null, on = "";
       try {
-        const answer = await fetch("/lamp", { cache: "no-store", signal: AbortSignal.timeout(3000) });
+        const answer = await fetch(this.lamp, { cache: "no-store", signal: AbortSignal.timeout(3000) });
         const it = answer.ok ? await answer.json() as { lamp?: unknown; on?: unknown } : {};
         if (typeof it.lamp === "string" && typeof it.on === "string") [lamp, on] = [it.lamp, it.on];
       } catch { /* that's a no */ }

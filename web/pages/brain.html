@@ -17,7 +17,7 @@
     <li data-at="zot"><b>Zot stores the image,</b> and a commit says which one to run. The runner cannot do more than make this commit, as it does not have a key to the cluster.</li>
     <li data-at="argocd" data-pod="argocd-application-controller"><b>Argo CD compares</b> what's in Git with what's running, and changes whatever is different.</li>
     <li data-at="kyverno" data-pod="kyverno-admission"><b>The guards also look at the change.</b> It does not matter to them that it comes from me.</li>
-    <li data-at="this-page"><b>Kubernetes swaps the pods.</b> A new pod must respond before an old one can be removed.</li>
+    <li data-at="glovebox"><b>Kubernetes swaps the pods.</b> A new pod must respond before an old one can be removed.</li>
   </ol>
   <p class="keys live"><button type="button" class="key" id="send-change">Follow one through</button></p>
   <div class="changes live">

@@ -14,7 +14,6 @@ gitea
 gitea-runners
 glovebox
 glovebox-gate
-homelab-web
 keda
 keyhole
 kube-node-lease

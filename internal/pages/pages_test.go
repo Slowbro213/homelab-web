@@ -2,6 +2,7 @@ package pages
 
 import (
 	"io/fs"
+	"net/http/httptest"
 	"os"
 	"regexp"
 	"slices"
@@ -9,7 +10,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"git.thanaspapa.com/thanas-papa/homelab-web/internal/hosting"
+	"github.com/Slowbro213/homelab-web/internal/hosting"
 )
 
 func sources(t *testing.T) Sources {
@@ -108,6 +109,30 @@ func TestSite(t *testing.T) {
 	}
 	if _, err := hosting.Read(memory(files)); err != nil {
 		t.Errorf("the host can't read it: %v", err)
+	}
+}
+
+// Browsers keep the files that belong to the page forever, because their names change with
+// their content. They must not keep the answer that one is missing: that can happen to
+// whoever comes in the middle of a release.
+func TestKept(t *testing.T) {
+	files, err := Build(sources(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	host := files.Handler()
+	kept := func(name string) bool {
+		w := httptest.NewRecorder()
+		host.ServeHTTP(w, httptest.NewRequest("GET", "/"+name, nil))
+		return strings.Contains(w.Header().Get("Cache-Control"), "immutable")
+	}
+	for name := range files {
+		if got, want := kept(name), strings.HasPrefix(name, "assets/"); got != want {
+			t.Errorf("%s: kept is %v, want %v", name, got, want)
+		}
+	}
+	if kept("assets/main.0123456789.js") {
+		t.Error("browsers would remember that a file is missing")
 	}
 }
 

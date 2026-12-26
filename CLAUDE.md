@@ -12,23 +12,26 @@ fences around them are in the homelab repo.
 
 The design is in `docs/superpowers/specs/2026-12-26-taken-apart-design.md`, with what was left out on purpose. The document of
 the day before is about an earlier look, and still right about keyhole. How it gets online is in the README and in
-`docs/going-online.md`. **A push to `main` on Gitea puts it online**, so ask before pushing.
+`docs/going-online.md`. **A push to `main` on GitHub puts it online**, so ask before pushing.
 
 ## Commands
 
 ```bash
-npm ci --ignore-scripts          # once: only TypeScript and Node's types
+npm ci --ignore-scripts          # once: TypeScript, Node's types and Wrangler
 ./build.sh                       # types, all tests without a browser, and dist/
 node --test --test-name-pattern "no stream" web/live/connection.test.ts
 go test ./internal/pages -run TestWide
 
-(cd ../keyhole && go run ./cmd/pretend)          # a made-up homelab, or: pretend degraded|stale|unknown
+(cd ../../Gitea/keyhole && go run ./cmd/pretend)          # a made-up homelab, or: pretend degraded|stale|unknown
 go run ./cmd/site serve -keyhole http://localhost:8082 -lamps http://localhost:8083
 
 node web/checks/run.mjs          # nine checks in Firefox, or only: run.mjs press drawing
 CHROMIUM=/path node web/checks/run.mjs
-KEYHOLE=../keyhole dev/preview.sh        # what's committed, on localhost:8080, until: preview.sh down
+dev/preview.sh                           # what's committed, on localhost:8080, until: preview.sh down
 ```
+
+The checks and scripts look for keyhole's repo in `../../Gitea/keyhole`, and for the homelab's in `../homelab`. `KEYHOLE` and
+`HOMELAB` change that.
 
 - After a change to the page, run the browser checks. They aren't part of `build.sh`.
 - After a change that has to do with the cluster, use `dev/copy.sh` (Docker, about 4 GB of memory). It installs what's
@@ -60,9 +63,11 @@ changes. That's the same in the drawing and in the text, so don't use one of the
 
 ## How it's put together
 
-- `internal/pages` turns `content/` and `web/` into files in memory, `cmd/site` writes or serves them, and `cmd/host` is all
-  that runs online. A mistake in `content/` stops the build. So does a part without a text, or a text without a part, by
-  the list in `protocol/parts.txt`.
+- `internal/pages` turns `content/` and `web/` into files in memory, and `cmd/site` writes or serves them. Online, Cloudflare
+  hands out `dist/` as `wrangler.jsonc` says, and `internal/hosting` answers the way Cloudflare does. A mistake in `content/`
+  stops the build. So does a part without a text, or a text without a part, by the list in `protocol/parts.txt`.
+- The page is at Cloudflare, and everything it asks is at home: keyhole, and `/lamp` at keyhole's address, where the three in
+  the glass box answer. Only `/cdn-cgi/trace` is at the page's own address.
 - `protocol/` is a copy from keyhole's repo. After a change there, copy it again. Both sides have to agree on `v`.
 - `content/routes.json` is made by `cmd/routes` from the cluster's network rules. Don't edit it.
 - **`web/live/`** is what keyhole says and what follows from it. `homelab.ts` has all of it for the others. **`web/model/`** is
@@ -79,7 +84,8 @@ changes. That's the same in the drawing and in the text, so don't use one of the
 - What needs JavaScript has the class `live` and is hidden without it.
 - Whoever reads something doesn't want it to jump: what comes in later has its room from the beginning. `rest.mjs` checks that.
 - `web/live/recordings.json` is what the buttons play while the homelab doesn't answer. It's written by `dev/record.mjs` and
-  not by hand. It's part of the script, because the page can come from Cloudflare's cache when nothing else can be loaded.
+  not by hand.
+- Only files that are there get the header that lets browsers keep them forever, one rule for each. The build writes those.
 
 ## In the checks
 

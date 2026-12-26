@@ -1,4 +1,4 @@
-module git.thanaspapa.com/thanas-papa/homelab-web
+module github.com/Slowbro213/homelab-web
 
 go 1.27.0
 

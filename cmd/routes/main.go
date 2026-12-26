@@ -19,8 +19,8 @@ import (
 	"log"
 	"os"
 
-	"git.thanaspapa.com/thanas-papa/homelab-web/internal/pages"
-	"git.thanaspapa.com/thanas-papa/homelab-web/internal/routes"
+	"github.com/Slowbro213/homelab-web/internal/pages"
+	"github.com/Slowbro213/homelab-web/internal/routes"
 )
 
 func main() {

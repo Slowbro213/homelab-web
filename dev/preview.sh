@@ -4,7 +4,7 @@
 # can try the page on my phone before it goes online. `dev/preview.sh down` stops it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-keyhole=${KEYHOLE:-../keyhole} at=${XDG_DATA_HOME:-$HOME/.local/share}/homelab-preview
+keyhole=${KEYHOLE:-../../Gitea/keyhole} at=${XDG_DATA_HOME:-$HOME/.local/share}/homelab-preview
 units=(homelab-preview-site homelab-preview-pretend)
 if [[ ${1:-} == down ]]; then systemctl --user stop "${units[@]}"; exit; fi
 

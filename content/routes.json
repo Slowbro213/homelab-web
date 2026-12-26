@@ -137,7 +137,6 @@
     ],
     "online": "internet"
   },
-  "this-page": {},
   "traefik": {
     "asks": [
       "argocd",
@@ -150,7 +149,6 @@
       "keyhole",
       "programming-club",
       "prometheus",
-      "this-page",
       "website",
       "whoami",
       "zot"

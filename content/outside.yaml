@@ -2,11 +2,13 @@
 # about these is live. web/model/outside.ts says where they are in the drawing.
 #
 # group  what they're drawn as: one of the tiles on the cloud, or a thing of its own
+# read   a page about it on thanaspapa.com/homelab
+# code   where anyone can read what it's made of
 - id: cloud-names
   title: Names
   group: cloudflare
   what: All of my addresses lead to Cloudflare, so they don't reveal where my home is.
-  why: The list of names is a file on my PC, and Terraform configures Cloudflare to match it.
+  why: The names that lead to my home are in a file on my PC, and Terraform configures Cloudflare to match it.
   read: kubernetes/networking-and-access
 
 - id: cloud-guard
@@ -19,13 +21,13 @@
 - id: cloud-cache
   title: Cache
   group: cloudflare
-  what: Cloudflare caches a copy of this page. If my home is offline, it will continue to serve that copy for up to a week.
-  why: The page notices when nothing at home is responding, and lets you know.
+  what: Cloudflare caches a copy of my website, thanaspapa.com. If my home is offline, it will continue to serve that copy for up to a week.
+  why: That website runs on the two laptops, so without the copy it would disappear together with them.
 
 - id: cloud-line
   title: Tunnel
   group: cloudflare
-  what: This is the other end of the connection that two programs at home keep open. All requests pass through it.
+  what: This is the other end of the connection that two programs at home keep open. All requests to my home pass through it.
   why: Because those two programs opened the connection, nothing at home has to wait for one from outside.
   read: kubernetes/networking-and-access
 
@@ -42,6 +44,13 @@
   what: Vault is locked when it starts. This little program unlocks it by pretending to be a service of Amazon's.
   why: The actual service costs a dollar a month.
   read: kubernetes/secrets-management
+
+- id: cloud-page
+  title: This page
+  group: cloudflare
+  what: Cloudflare hands out the page you're looking at right now. The page itself is nothing but files, and everything live on it comes from Keyhole.
+  why: It doesn't need my laptops, so you can also see it while my home is offline. The page notices when nothing there is responding, and lets you know.
+  code: https://github.com/Slowbro213/homelab-web
 
 - id: tailnet
   title: Tailscale

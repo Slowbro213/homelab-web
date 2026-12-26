@@ -26,7 +26,7 @@ zones:
     about: This is the part that people actually use, and the rest of the cluster is there for its benefit. Memory is always the first thing I run out of, so many of these apps are turned off while nobody is using them.
   - id: you
     title: Only here for you
-    about: Keyhole's three programs, this page, and three programs in a glass box that you may break.
+    about: Keyhole's three programs, and another three in a glass box that you may break.
   - id: in
     title: The way in
     about: This is how visitors get in. There's a tunnel that goes from the inside out to Cloudflare and always stays open, and Traefik takes every request that comes in through it and passes it on to the right app.
@@ -279,15 +279,6 @@ parts:
     what: whoami replies to any request with what was in that request. It was the first thing I ever ran here, to test if anything works at all.
     read: kubernetes/networking-and-access
 
-  - id: this-page
-    title: This page
-    space: homelab-web
-    zone: you
-    usual: 2
-    what: This hands out the page you're looking at right now. Each laptop runs one copy of it.
-    why: The page itself is nothing but files, and everything live on it comes from Keyhole.
-    code: https://git.thanaspapa.com/thanas-papa/homelab-web
-
   - id: keyhole
     title: Keyhole
     space: keyhole
@@ -312,7 +303,7 @@ parts:
     space: cloudflare
     zone: in
     usual: 2
-    what: The tunnel maintains a connection to Cloudflare, from the inside out. Everyone who visits one of my websites comes in through it, and so did you.
+    what: The tunnel maintains a connection to Cloudflare, from the inside out. Everyone who visits a website that runs here comes in through it, and so do the questions that this page asks Keyhole.
     why: My internet provider assigns many homes to the same address, so ports I open here cannot be reached from outside. With the tunnel, I don't have to open any.
     read: kubernetes/networking-and-access
 

@@ -1,6 +1,6 @@
 <section id="cloudflare" data-scene="cloudflare" data-color="cloudflare">
   <h2><i class="sheet" data-color="cloudflare"></i><span>Cloudflare</span></h2>
-  <p>My internet provider uses the same address for many homes, so nobody can connect to my laptops from outside. Instead, my laptops keep a connection open to Cloudflare, and your request came in through it.</p>
+  <p>My internet provider uses the same address for many homes, so nobody can connect to my laptops from outside. Instead, my laptops keep a connection open to Cloudflare, which is also where this page is stored. Whatever the page asks my laptops goes through that connection.</p>
   <ul class="chips">
     {{range .Outside}}{{if eq .Group "cloudflare"}}<li><button type="button" popovertarget="part-{{.ID}}" data-part="{{.ID}}">{{.Title}}</button></li>
     {{end}}{{end}}

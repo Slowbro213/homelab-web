@@ -5,7 +5,7 @@
 //   PICTURES=/tmp/x node dev/visit.mjs all        and leaves pictures there
 import { openFirefox, sleep } from "../web/checks/firefox.mjs";
 
-const page = process.env.SITE ?? "http://homelab.localhost:8088", pictures = process.env.PICTURES;
+const page = process.env.SITE ?? "http://homelab.localhost:8089", pictures = process.env.PICTURES;
 const all = ["one", "all", "new", "bad", "drift"], chosen = process.argv.slice(2);
 if (!chosen.length || chosen.some((what) => !all.includes(what))) throw new Error(`Say which ones: ${all.join(", ")}`);
 

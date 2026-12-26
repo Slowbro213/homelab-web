@@ -16,13 +16,13 @@ async function ask(address: string): Promise<Answer | null> {
   }
 }
 
-export function begin(_: Homelab, stage: Stage) {
+export function begin(homelab: Homelab, stage: Stage) {
   const key = get<HTMLButtonElement>("measure"), took = get("took"), ruler = get("ruler"), [toCloud, toHome] = all("span", ruler);
   const measure = async () => {
     const near: number[] = [], whole: number[] = [], trip: Trip = { colo: "", near: null, all: null, lamp: "", on: "" };
     // The first two open the line, so they don't count.
     for (let i = 0; i <= times; i++) {
-      const edge = await ask("/cdn-cgi/trace"), home = await ask("/lamp"), colo = edge ? airport(edge.text) : "";
+      const edge = await ask("/cdn-cgi/trace"), home = await ask(homelab.lamp), colo = edge ? airport(edge.text) : "";
       if (colo) trip.colo = colo;
       if (i === 0) continue;
       if (edge && colo) near.push(edge.took);

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A small copy of my homelab in Docker: two k3s machines with the names that the laptops
-# have, Argo CD, Kyverno, Prometheus, and the rules from the homelab repo. The page works
-# there like it does online, only that nobody else is there to see what breaks.
+# have, Argo CD, Kyverno, Prometheus, and the rules from the homelab repo. The page is next
+# to it, like online, only that nobody else is there to see what breaks.
 #
 #   dev/copy.sh up        takes a few minutes and 4 GB of memory
 #   dev/copy.sh update    after changing something in one of the three repos
@@ -12,10 +12,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-HOMELAB=${HOMELAB:-../../Github/homelab}
-KEYHOLE=${KEYHOLE:-../keyhole}
+HOMELAB=${HOMELAB:-../homelab}
+KEYHOLE=${KEYHOLE:-../../Gitea/keyhole}
 WORK=${WORK:-${TMPDIR:-/tmp}/homelab-copy}
-PORT=${PORT:-8088}
+PORT=${PORT:-8088} # keyhole
+PAGE=${PAGE:-8089}
 export KUBECONFIG="$WORK/kubeconfig"
 
 SUBNET=10.77.0.0/24
@@ -24,6 +25,7 @@ LAN=10.78.0 # What the network rules call the machines.
 K3S=rancher/k3s:v1.35.6-k3s1
 ARGOCD=v3.1.0
 GO=golang:1.27.5-trixie
+NODE=node:24.24.0-trixie-slim
 CRANE=gcr.io/go-containerregistry/crane:v0.22.1
 
 say() { printf '\n— %s\n' "$*"; }
@@ -60,23 +62,28 @@ machines() {
     && [ "$(kubectl get nodes --no-headers 2>/dev/null | grep -c ' Ready')" = 2 ]; do sleep 2; done
 }
 
-images() {
-  say "The programs"
-  docker build -q -t copy/keyhole "$KEYHOLE" &
-  # This page asks the keyhole of the copy.
-  rm -rf "$WORK/site" && git archive --prefix=site/ HEAD | tar -x -C "$WORK" && mkdir -p "$WORK/site/previous"
+# The page isn't in the cluster. Cloudflare hands it out, so here that's done by the program
+# that Cloudflare has made for trying things out. NixOS can't run it, but Docker can.
+page() {
+  say "The page"
+  rm -rf "$WORK/site" && git archive --prefix=site/ HEAD | tar -x -C "$WORK"
+  # This one asks the keyhole of the copy.
   sed -i "s#https://keyhole.thanaspapa.com#http://keyhole.localhost:$PORT#g" "$WORK/site/web/_headers" "$WORK/site/web/pages/index.html"
-  docker build -q -t copy/homelab-web "$WORK/site"
-  wait $!
-  # Docker itself only pushes to a registry that has a certificate.
-  for name in keyhole homelab-web; do
-    docker save "copy/$name" -o "$WORK/$name.tar" && chmod a+r "$WORK/$name.tar"
-    docker run --rm --network copy -v "$WORK:/work:ro" "$CRANE" push --insecure "/work/$name.tar" "copy-registry:5000/frontends/$name:main" \
-      | tee "$WORK/$name.ref"
-  done
+  (cd "$WORK/site" && go run ./cmd/site build && mkdir node_modules)
+  docker rm -f copy-page >/dev/null 2>&1 || true
+  docker run -d --name copy-page -p "127.0.0.1:$PAGE:$PAGE" --user "$(id -u):$(id -g)" -e HOME=/tmp -e WRANGLER_SEND_METRICS=false \
+    -v "$WORK/site:/site" -v "$PWD/node_modules:/site/node_modules:ro" -v "$(realpath /etc/ssl/certs/ca-certificates.crt):/etc/ssl/certs/ca-certificates.crt:ro" \
+    -w /site "$NODE" node_modules/.bin/wrangler dev --ip 0.0.0.0 --port "$PAGE" >/dev/null
 }
 
-digest() { cut -d@ -f2 "$WORK/$1.ref"; }
+image() {
+  say "Keyhole and the lamps"
+  docker build -q -t copy/keyhole "$KEYHOLE"
+  # Docker itself only pushes to a registry that has a certificate.
+  docker save copy/keyhole -o "$WORK/keyhole.tar" && chmod a+r "$WORK/keyhole.tar"
+  docker run --rm --network copy -v "$WORK:/work:ro" "$CRANE" push --insecure /work/keyhole.tar copy-registry:5000/frontends/keyhole:main \
+    | tee "$WORK/keyhole.ref"
+}
 
 # publish <folder> <name> puts a commit of what's in the folder where Argo CD looks.
 publish() {
@@ -87,22 +94,20 @@ publish() {
 repos() {
   say "The repos, with what's different in the copy"
   local all=(-e "s#192.168.1.0/24#$LAN.0/24#g" -e "s#https://github.com/Slowbro213/#git://$GIT/#g"
-    -e "s#https://git.thanaspapa.com/thanas-papa/#git://$GIT/#g" -e "s#homelab.thanaspapa.com#homelab.localhost#g"
-    -e "s#- host: keyhole.thanaspapa.com#- host: keyhole.localhost#g")
+    -e "s#https://git.thanaspapa.com/thanas-papa/#git://$GIT/#g" -e "s#- host: keyhole.thanaspapa.com#- host: keyhole.localhost#g")
   for name in homelab keyhole; do
     local from=$HOMELAB; [ $name = keyhole ] && from=$KEYHOLE
     rm -rf "$WORK/$name" && git clone -q "$from" "$WORK/$name" --branch "$(git -C "$from" branch --show-current)" --single-branch
     git -C "$WORK/$name" switch -qC main
     git -C "$WORK/$name" grep -lz . -- '*.yaml' | (cd "$WORK/$name" && xargs -0 sed -i "${all[@]}")
   done
-  sed -i "s#http://localhost:8080#http://homelab.localhost:$PORT#" "$WORK/keyhole/deploy/k8s/keyhole.yaml"
+  sed -i "s#http://localhost:8080#http://homelab.localhost:$PAGE#" "$WORK/keyhole/deploy/k8s/keyhole.yaml"
   for app in k8s/.argocd-source-keyhole glovebox/.argocd-source-glovebox; do
     # Like the workflow does it.
     printf 'kustomize:\n  images:\n    - registry.gentoo.lan/frontends/keyhole=registry.gentoo.lan/frontends/keyhole@%s\n' \
-      "$(digest keyhole)" > "$WORK/keyhole/deploy/$app.yaml"
+      "$(cut -d@ -f2 "$WORK/keyhole.ref")" > "$WORK/keyhole/deploy/$app.yaml"
   done
   git -C "$WORK/keyhole" add -A
-  printf '\nimages:\n  - name: registry.gentoo.lan/frontends/homelab-web\n    digest: %s\n' "$(digest homelab-web)" >> "$WORK/homelab/apps/homelab-web/kustomization.yaml"
   publish "$WORK/homelab" homelab
   publish "$WORK/keyhole" keyhole
 }
@@ -160,7 +165,7 @@ applications() {
   local apps=$WORK/homelab/clusters/gentoo/apps
   kubectl apply -f "$apps/projects.yaml" -f "$apps/security-baseline.yaml"
   settle security-baseline
-  kubectl apply -f "$apps/infra/keyhole-rights.yaml" -f "$apps/keyhole.yaml" -f "$apps/glovebox.yaml" -f "$apps/homelab-web.yaml"
+  kubectl apply -f "$apps/infra/keyhole-rights.yaml" -f "$apps/keyhole.yaml" -f "$apps/glovebox.yaml"
 
   # The metrics without what needs passwords, a volume or somebody to tell.
   kubectl patch --local -f "$apps/infra/monitoring.yaml" --type merge -o yaml -p '{"spec": {"source": {"helm": {"valuesObject": {
@@ -173,18 +178,18 @@ ready() {
   for app in $(kubectl -n argocd get applications -o name); do settle "${app#*/}"; done
   kubectl -n monitoring rollout status --timeout=180s statefulset/prometheus-monitoring-kube-prometheus-prometheus
   kubectl -n argocd get applications
-  echo; echo "http://homelab.localhost:$PORT"
+  echo; echo "http://homelab.localhost:$PAGE"
 }
 
 case ${1-} in
-  up) docker inspect copy-cachyos >/dev/null 2>&1 || machines; images; repos; cluster; ready ;;
+  up) docker inspect copy-cachyos >/dev/null 2>&1 || machines; page; image; repos; cluster; ready ;;
   update)
-    images; repos
+    page; image; repos
     applications >/dev/null
     kubectl -n argocd annotate applications --all argocd.argoproj.io/refresh=hard --overwrite >/dev/null
     sleep 5; ready ;;
   down)
-    docker rm -fv copy-cachyos copy-tux copy-registry copy-git 2>/dev/null || true
+    docker rm -fv copy-cachyos copy-tux copy-registry copy-git copy-page 2>/dev/null || true
     docker network rm copy 2>/dev/null || true
     rm -rf "$WORK" ;;
   *) sed -n '2,12p' "$0" | cut -c3-; exit 1 ;;

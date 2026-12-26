@@ -12,7 +12,7 @@ export const cloudThick = 0.9;
 /** What Cloudflare does for the homelab. */
 export const services: Record<string, { x: number; y: number; w: number; name: string }> = {
   names: { x: -12.4, y: -7.6, w: 12.6, name: "Names" }, guard: { x: 2.8, y: -7.6, w: 12.6, name: "Guard" }, cache: { x: 18, y: -7.6, w: 12.6, name: "Cache" },
-  line: { x: -22.4, y: 3.2, w: 14.6, name: "Tunnel" }, copies: { x: -5.4, y: 3.2, w: 14.6, name: "Backups" }, key: { x: 11.6, y: 3.2, w: 14.6, name: "Vault's key" },
+  line: { x: -22.4, y: 3.2, w: 14.6, name: "Tunnel" }, copies: { x: -5.4, y: 3.2, w: 14.6, name: "Backups" }, key: { x: 11.6, y: 3.2, w: 14.6, name: "Vault's key" }, page: { x: 28.2, y: 3.2, w: 13.8, name: "This page" },
 };
 const deep = 7.4, tiles = new Map(Object.values(services).map((s) => [s.w, rounded(s.w, deep, 1.1, 3)]));
 export const top = (id: string, z: number): Place => [services[id]!.x, services[id]!.y, z + cloudThick + 1];

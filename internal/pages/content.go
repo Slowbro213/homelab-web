@@ -4,7 +4,10 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"html/template"
 	"io/fs"
+	"maps"
+	"path"
 	"regexp"
 	"slices"
 	"strings"
@@ -18,10 +21,12 @@ import (
 type Texts struct {
 	Zones    []Zone // the layers above Kubernetes, from the lowest to the highest
 	Parts    []Part
+	Logos    []Logo
 	Outside  []Outside
 	Machines []Machine
 	Gate     Gate
 	Asleep   []Sleeper
+	Ways     Ways
 	Log      Log
 }
 
@@ -112,8 +117,22 @@ type Part struct {
 	Read, Visit, Code string
 	Here              struct{ Chapter, Says string }
 
+	Logo  string
+	Face  string            // the program that has the logo in the drawing
+	Signs map[string]string // the other programs that have one, and which
+
 	Online        string `yaml:"-"` // how far it gets outside
 	Asks, AskedBy []Name `yaml:"-"` // the parts it may connect to, and those that may connect to it
+}
+
+// Address is where one can visit it, as a browser would show it.
+func (p Part) Address() string { return strings.TrimPrefix(p.Visit, "https://") }
+
+// Logo is something that's cut out of a sheet: the line along which it's cut, and what's
+// printed on it.
+type Logo struct {
+	ID    string
+	Paths template.HTML
 }
 
 // Name is enough to link to a part.
@@ -121,7 +140,7 @@ type Name struct{ ID, Title string }
 
 func read(from Sources) (Texts, error) {
 	var texts Texts
-	return texts, errors.Join(texts.readParts(from), texts.readOutside(from), load(from.Content, "machines.yaml", &texts.Machines), load(from.Content, "asleep.yaml", &texts.Asleep), texts.Gate.read(from), texts.Log.read(from), texts.agree())
+	return texts, errors.Join(texts.readParts(from), texts.readLogos(from), texts.readOutside(from), texts.readWays(from), load(from.Content, "machines.yaml", &texts.Machines), load(from.Content, "asleep.yaml", &texts.Asleep), texts.Gate.read(from), texts.Log.read(from), texts.agree())
 }
 
 // agree checks that whatever the texts say about the drawing is in it.
@@ -279,6 +298,48 @@ func (t *Texts) readParts(from Sources) error {
 		if !slices.Contains(spaces, p.Space) {
 			problem("%s is in the namespace %s, which keyhole never names", p.ID, p.Space)
 		}
+	}
+	return errors.Join(problems...)
+}
+
+// These are written into the page as they are, so nothing else may be in them.
+var logo = regexp.MustCompile(`^<svg xmlns="http://www\.w3\.org/2000/svg" viewBox="-14 -14 28 28">(<path d="[-\w. ]+"/><path transform="translate\(-12 -12\)(?: scale\([\d.]+\))?"(?: fill-rule="evenodd")? d="[-\w., ]+"/>)</svg>\s*$`)
+
+func (t *Texts) readLogos(from Sources) error {
+	files, err := fs.Glob(from.Web, "art/logos/*.svg")
+	if err != nil {
+		return err
+	}
+	var problems []error
+	wanted := map[string]bool{}
+	for _, p := range t.Parts {
+		// Only keyhole and the glass box look like nothing else.
+		if (p.Logo == "") != (p.Zone == "you") {
+			problems = append(problems, fmt.Errorf("content/parts.yaml: %s needs a logo, or has one too many", p.ID))
+		}
+		wanted[p.Logo] = true
+		for _, name := range p.Signs {
+			wanted[name] = true
+		}
+	}
+	delete(wanted, "")
+	for _, name := range files {
+		id := strings.TrimSuffix(path.Base(name), ".svg")
+		text, err := fs.ReadFile(from.Web, name)
+		if err != nil {
+			return err
+		}
+		if m := logo.FindSubmatch(text); m == nil {
+			problems = append(problems, fmt.Errorf("web/%s: make it with web/art/logos.mjs", name))
+		} else if !wanted[id] {
+			problems = append(problems, fmt.Errorf("web/%s: nobody needs it", name))
+		} else {
+			t.Logos = append(t.Logos, Logo{id, template.HTML(m[1])})
+		}
+		delete(wanted, id)
+	}
+	for _, id := range slices.Sorted(maps.Keys(wanted)) {
+		problems = append(problems, fmt.Errorf("content/parts.yaml: there's no logo %q in web/art/logos", id))
 	}
 	return errors.Join(problems...)
 }

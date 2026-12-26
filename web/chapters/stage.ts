@@ -6,20 +6,21 @@ import type { Lamp, Pod } from "../live/protocol.ts";
 import { arrange, empty, slide, type Block, type Seat } from "../model/arrange.ts";
 import * as glovebox from "../model/glovebox.ts";
 import { isHome } from "../model/laptops.ts";
+import { cut, edgeOf, type Logo } from "../model/logos.ts";
 import { Model, type Dot, type Rule } from "../model/model.ts";
 import { services } from "../model/outside.ts";
-import { apart, blend, isLayer, layers, packed, scenes, toward, type Scene, type Side } from "../model/scenes.ts";
+import { apart, blend, isLayer, layers, packed, passing, scenes, toward, type Scene, type Side } from "../model/scenes.ts";
 import type { Growth, Spot } from "../model/sheets.ts";
-import { limit, smooth } from "../model/space.ts";
-import { calm, wide } from "./dom.ts";
+import { limit, smooth, type Point } from "../model/space.ts";
+import { all, calm, wide } from "./dom.ts";
 
-export type Part = { id: string; title: string; zone: string; space: string; pods: string[]; usual: number };
+export type Part = { id: string; title: string; zone: string; space: string; pods: string[]; usual: number; logo: string; face: string; signs: Record<string, string>; address: string };
 
 const round = Math.PI * 2;
 
 /** What matters in a chapter. Everything else in the drawing is faint. */
 const matters: Record<string, string[]> = {
-  cloudflare: ["cloud", "tunnel", "traefik"], tailscale: ["tailscale"], pull: ["traefik", "tunnel", "keyhole", "glovebox"],
+  cloudflare: ["cloud", "tunnel"], tailscale: ["tailscale"], pull: ["traefik", "tunnel", "keyhole", "glovebox"],
 };
 
 export class Stage {
@@ -33,6 +34,8 @@ export class Stage {
   tapped: (part: string) => void = () => {};
   /** Called before every picture. Says whether there has to be another one. */
   before: ((now: number, passed: number) => boolean)[] = [];
+  /** Moves what's on its way, before every picture. Says whether it goes on. */
+  travel: ((now: number) => boolean) | null = null;
   #homelab: Homelab;
   #canvas: HTMLCanvasElement;
   #box: HTMLElement;
@@ -51,8 +54,12 @@ export class Stage {
   #seen: { panel: News["panel"]; lamps: Lamp[] | null; old: boolean } | null = null;
   #title = "";
   #pointed: Set<string> | null = null;
+  /** The layers on the way of the request that somebody follows. */
+  #passed = scenes.request!;
   #closed = false;
   #over: Spot | null = null;
+  /** Where the pointer was seen last, for whoever keeps watch. */
+  #pointer: { x: number; y: number } | null = null;
   #speed = 0;
   #aim = 0;
   #held: { x: number; id: number; moved: boolean; at: number } | null = null;
@@ -69,7 +76,7 @@ export class Stage {
     this.#canvas = canvas;
     this.#box = canvas.parentElement!;
     this.#parts = parts;
-    this.model = new Model(canvas, { ...Object.fromEntries(["nixos", "kubernetes", ...layers].map((id) => [id, color(id)])), cloud: color("cloudflare") });
+    this.model = new Model(canvas, { ...Object.fromEntries(["nixos", "kubernetes", ...layers].map((id) => [id, color(id)])), cloud: color("cloudflare") }, logos());
     this.model.layers = layers.map((id) => ({ id, name: names[id] ?? "", color: this.model.color(id), blocks: [] }));
     homelab.hear((news) => this.#hear(news));
     setInterval(() => this.#hear(homelab.news), 1000); // news gets old by itself
@@ -122,8 +129,20 @@ export class Stage {
     this.wake();
   }
 
-  /** The name of a pod, to send something there. */
-  pod(part: string, like = ""): string { return this.model.highest(part, like)?.key ?? ""; }
+  /** Shows only what a request passes on its way, in the chapter about that. */
+  passes(parts: string[]) {
+    this.#passed = passing([...this.#zones(parts)]);
+    this.wake();
+  }
+
+  /** Scrolls until a chapter is the one that's drawn, if it isn't yet. */
+  reach(name: string) {
+    const part = this.#reached(this.#sections.findIndex((s) => s.dataset.scene === name), scrollY);
+    if (part <= 0.5) scrollBy({ top: (1 - part) * this.#long + 1 });
+  }
+
+  /** The name of a pod, to send something there. If it sleeps, or if nobody knows what runs, that's the name of a place. */
+  pod(part: string, like = ""): string { return (this.model.main(part, like) ?? this.model.main(part, `asleep-${part}-${like}`) ?? this.model.main(part))?.key ?? ""; }
   /** The way that a question takes, as far as it can be seen. */
   way(to: string | null): string[] { return ["you", "cloud-names", "cloud-line", this.pod("tunnel"), this.pod("traefik", "traefik"), ...(to ? [to] : [])]; }
 
@@ -154,10 +173,10 @@ export class Stage {
     let blocks: Map<string, Block[]>;
     if (panel) {
       blocks = arrange(layers.map((id) => ({
-        id, crowds: this.#parts.filter((p) => p.zone === id).map(({ id }) => {
+        id, crowds: this.#parts.filter((p) => p.zone === id).map(({ id, logo, face, signs }) => {
           const { pods, asleep } = this.shares.get(id)!;
           if (id !== "glovebox") for (const p of pods) goals.set(p.name, { size: p.state === "starting" ? 0.4 : 1, up: 0, wire: old });
-          return { part: id, pods: id === "glovebox" ? box : pods, asleep, near: glovebox.near[id], together: id === "tailscale" };
+          return { part: id, pods: id === "glovebox" ? box : pods, asleep, logo, face, signs };
         }),
       })));
     } else {
@@ -219,14 +238,17 @@ export class Stage {
     this.#long = wide.matches ? innerHeight * 0.5 : Math.min(230, (innerHeight - bottom) * 0.56);
   }
 
+  /** How much of a chapter is reached: nothing (0), or all of it (1). It's the one on the screen from the middle on. */
+  #reached(section: number, y: number) { return limit((y + this.#line - this.#tops[section]!) / this.#long); }
+
   /** What the drawing should look like for this place on the page. */
   #goal(y: number): Scene {
     let goal = scenes.start!, here = "start";
     for (const [i, section] of this.#sections.entries()) {
       if (i === 0) continue;
-      const t = limit((y + this.#line - this.#tops[i]!) / this.#long);
+      const t = this.#reached(i, y);
       if (t === 0) break;
-      goal = blend(goal, toward(section.dataset.scene!, this.#side), smooth(t));
+      goal = blend(goal, section.dataset.scene === "request" ? this.#passed : toward(section.dataset.scene!, this.#side), smooth(t));
       if (t > 0.5) here = section.dataset.scene!;
     }
     // At the very end there's no more text that could move up.
@@ -266,9 +288,11 @@ export class Stage {
       this.#held = { x: e.clientX, id: e.pointerId, moved: false, at: e.timeStamp };
       this.#speed = 0;
       this.#swiped = false;
+      this.#follow(e);
     });
     canvas.addEventListener("pointermove", (e) => {
       const held = this.#held;
+      this.#follow(e);
       if (!held || held.id !== e.pointerId) return this.#hover(e);
       const dx = e.clientX - held.x;
       if (!held.moved && Math.abs(dx) < 7) return;
@@ -288,7 +312,7 @@ export class Stage {
     };
     canvas.addEventListener("pointerup", free);
     canvas.addEventListener("pointercancel", free);
-    canvas.addEventListener("pointerleave", () => this.#hover(null));
+    canvas.addEventListener("pointerleave", (e) => { this.#hover(null); if (e.pointerType === "mouse") this.#follow(null); });
     canvas.addEventListener("click", (e) => { if (!this.#swiped) this.tapped(this.#at(e)?.part ?? ""); });
     canvas.addEventListener("keydown", (e) => {
       const by = e.key === "ArrowLeft" ? -0.3 : e.key === "ArrowRight" ? 0.3 : 0;
@@ -314,6 +338,29 @@ export class Stage {
     this.wake();
   }
 
+  #follow(e: PointerEvent | null) {
+    const box = this.#canvas.getBoundingClientRect();
+    this.#pointer = e && { x: e.clientX - box.left, y: e.clientY - box.top };
+    if ((this.model.level("watch").see) > 0.3) this.wake();
+  }
+
+  /** The eye looks at what somebody has chosen, or else at whoever is there. Says whether it still moves. */
+  #gaze(passed: number): boolean {
+    const { model } = this, { gaze, pen: { eye } } = model, { see, z } = model.level("watch");
+    if (see < 0.01) return false;
+    let to: Point = [0, 0];
+    const it = model.chosen ? model.main(model.chosen) : null, seat = it && this.#zone(it.part) === "watch" ? it.own : null;
+    if (seat) to = [seat.x, seat.y];
+    else if (this.#pointer && !calm.matches) {
+      const [cx, cy] = eye.at(0, 0, z), dx = (this.#pointer.x - cx) / eye.scale, dy = (this.#pointer.y - cy) / eye.scale / eye.flat;
+      to = [dx * eye.cos + dy * eye.sin, dy * eye.cos - dx * eye.sin];
+    }
+    const long = Math.max(1, Math.hypot(...to) / 14), by = calm.matches ? 1 : 1 - Math.exp(-passed / 90), before = `${gaze}`;
+    to = [to[0] / 14 / long, to[1] / 14 / long];
+    if (Math.hypot(to[0] - gaze[0], to[1] - gaze[1]) < 0.004) model.gaze = to; else model.gaze = [gaze[0] + (to[0] - gaze[0]) * by, gaze[1] + (to[1] - gaze[1]) * by];
+    return `${model.gaze}` !== before;
+  }
+
   // ---- time ----
 
   #frame = (now: number) => {
@@ -332,14 +379,17 @@ export class Stage {
     const turning = Math.abs(this.#aim - model.turned) > 0.0008;
     model.turned = turning ? model.turned + (this.#aim - model.turned) * (calm.matches ? 1 : 1 - Math.exp(-passed / (this.#held ? 30 : 120))) : this.#aim;
 
-    const cut = limit(y - this.#top, 0, this.#hidden), growing = this.#grow(passed, now);
+    const cut = limit(y - this.#top, 0, this.#hidden), growing = this.#grow(passed, now), looking = this.#gaze(passed);
     const more = this.before.map((b) => b(now, passed)).some(Boolean);
-    if (growing || turning || more || this.#dirty || model.now !== before || cut !== model.cut || model.dots.length || this.#speed) {
+    const changed = growing || looking || turning || more || this.#dirty || model.now !== before || cut !== model.cut || this.#speed !== 0;
+    const going = this.travel?.(now) ?? false;
+    if (!going) this.travel = null;
+    if (changed || model.dots.length || going) {
       model.cut = cut;
       this.#dirty = false;
       this.#still = 0;
       this.#label();
-      model.draw(now);
+      model.draw(now, changed);
     } else this.#still += passed;
     // Nobody needs sixty looks a second at something that doesn't move.
     if (this.#still < 1500) requestAnimationFrame(this.#frame);
@@ -349,13 +399,25 @@ export class Stage {
   #label() {
     const { model } = this, over = this.#over, { chosen } = model;
     model.labels = [];
-    const place = (part: string) => model.highest(part)?.key ?? part;
+    // The browser window shows the address of whatever somebody looks at.
+    const shown = this.#parts.find((p) => p.zone === "visit" && p.id === (chosen || over?.part));
+    model.address = shown?.address || "*.thanaspapa.com";
+    const place = (part: string) => model.main(part)?.key ?? part;
     if (over && over.part !== chosen) {
       const title = this.#parts.find((p) => p.id === over.part)?.title;
       if (title) model.labels.push({ at: over.key, text: title });
     }
     if (chosen && this.#title) model.labels.push({ at: place(chosen), text: this.#title, strong: true });
   }
+}
+
+/** The page has the logos for its names, and the drawing cuts its blocks out of the same ones. */
+function logos(): Map<string, Logo> {
+  return new Map(all<SVGSymbolElement>("#logos symbol").map(({ id, children }) => {
+    const [edge, ink] = children as unknown as [SVGPathElement, SVGPathElement], print = new Path2D();
+    print.addPath(new Path2D(ink.getAttribute("d")!), ink.transform.baseVal.consolidate()!.matrix);
+    return [id.slice("logo-".length), cut(edgeOf(edge.getAttribute("d")!), print, ink.getAttribute("fill-rule") === "evenodd" ? "evenodd" : "nonzero")];
+  }));
 }
 
 const cloudKeys = Object.fromEntries(Object.keys(services).map((id) => [`cloud-${id}`, true]));

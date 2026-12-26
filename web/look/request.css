@@ -1,0 +1,35 @@
+.request .chips li:first-child { --plate: var(--you); }
+.request .chips li:not(:first-child) { --plate: var(--visit); }
+.request .chips button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* After Traefik, each request has a way of its own. */
+.request > .path li:last-child::after { content: ""; position: absolute; top: 28px; bottom: -11px; left: 17px; width: 1.5px; background: var(--ink); }
+.forks { width: 100%; margin-top: 2px; }
+.forks h3 { display: none; }
+.forks .path { margin-top: 0; }
+/* Each line can be tapped. */
+.request .path b { text-decoration: underline; text-decoration-thickness: 1.2px; text-underline-offset: .2em; }
+.request .path button { position: absolute; inset: 0; width: 100%; border-radius: var(--cut); }
+.request .path li:not([data-now]):has(button:hover) { background: #eceef1; }
+
+/* How long it took has its room from the beginning. */
+.back { min-height: 7.4em; }
+.took { display: block; margin-top: 6px; font-variant-numeric: tabular-nums; }
+#forks > :first-child .back { min-height: 12.6em; }
+.ruler { display: flex; height: 34px; margin: 4px 12px 0 38px; border: 1.5px solid var(--ink); border-radius: var(--cut); overflow: hidden; }
+.ruler span { flex: var(--long, 1) 1 0; min-width: max-content; padding: 0 9px; font-size: 15px; font-weight: 600; line-height: 31px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ruler span:first-child { background: color-mix(in srgb, var(--cloudflare) 62%, white); border-right: 1.5px solid var(--ink); }
+.ruler span:last-child { background: color-mix(in srgb, var(--in) 48%, white); }
+
+@media (scripting: enabled) {
+  .forks > :not([data-chosen]) { display: none; }
+}
+@media (scripting: none) {
+  .request > .path li:last-child::after { content: none; }
+  .request .path b { text-decoration: none; }
+  .forks > * { margin-top: 26px; }
+  .forks h3 { display: block; }
+  .forks .path { margin-top: 10px; }
+  .forks > :not(:last-child) .back { display: none; }
+  #forks .back { min-height: 0; }
+}

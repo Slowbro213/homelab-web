@@ -52,6 +52,7 @@ export const scenes: Record<string, Scene> = {
   visit: pulled("visit", ["keep", "watch", "run"]),
   in: pulled("in", ["keep", "watch", "run", "visit"]),
   cloudflare: scene({ look: [0, 0, 31], wide: 84, high: 74, yaw: -0.7, pitch: 0.6, at: { in: [16, 0.6], cloud: [50] }, lines: { you: 1, tunnel: 1 } }),
+  request: passing(["you", "in"]),
   tailscale: scene({ yaw: far.yaw, pitch: 0.66, look: [13.1, 10.9, 16], wide: 124, high: 92, town: 0, at: { ...both, in: [34], tailnet: [0], pc: [0], phone: [0] }, lines: { tail: 1 } }),
   brain: scene({ yaw: far.yaw, pitch: 0.6, look: [13.8, 9.8, 28], wide: 124, high: 104, town: 0, at: { ...both, nixos: [10], run: [37], cloud: [67], tailnet: [0], phone: [0], pc: [0] }, lines: { nixos: 1, git: 1, terraform: 1 } }),
   change: scene({ ...far, look: [12, 8.9, 31.7], wide: 117, high: 100, at: { keep: [2], watch: [16], run: [30], visit: [44], you: [58], pc: [0] }, lines: { git: 1 } }),
@@ -61,6 +62,15 @@ export const scenes: Record<string, Scene> = {
   log: scene({ ...far, look: [0, 0, 51], wide: 90, high: 128, at: { ...both, ...stack } }),
   all: whole,
 };
+
+/** Only the layers that a request passes on its way from the cloud, above the laptops that it's going to. */
+export function passing(ids: string[]): Scene {
+  const at: Short["at"] = { ...both };
+  let z = 14;
+  // The glass box is higher than anything else.
+  for (const id of layers) if (ids.includes(id)) { at[id] = [z]; z += id === "you" ? 27 : id === "in" ? 25 : 18; }
+  return scene({ look: [0, 0, z / 2 - 1], wide: 90, high: z * 0.86 + 50, yaw: -0.7, pitch: 0.58, town: 0, at: { ...at, cloud: [z] }, lines: { you: 1, tunnel: 1 } });
+}
 
 /** Where keyhole's programs are: on the left (-1), on the right (1), or on both sides (0). */
 export type Side = -1 | 0 | 1;

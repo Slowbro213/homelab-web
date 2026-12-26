@@ -1,19 +1,14 @@
 <section id="cloudflare" data-scene="cloudflare" data-color="cloudflare">
-  <h2><i class="sheet" data-color="cloudflare"></i><span>Cloudflare</span></h2>
+  <h2>{{template "sheet" "cloudflare"}}<span>Cloudflare</span></h2>
   <p>My internet provider uses the same address for many homes, so nobody can connect to my laptops from outside. Instead, my laptops keep a connection open to Cloudflare, which is also where this page is stored. Whatever the page asks my laptops goes through that connection.</p>
   <ul class="chips">
     {{range .Outside}}{{if eq .Group "cloudflare"}}<li><button type="button" popovertarget="part-{{.ID}}" data-part="{{.ID}}">{{.Title}}</button></li>
     {{end}}{{end}}
   </ul>
-  <div class="trip live" id="trip">
-    <p>Your browser can measure how long it takes to my home and back.</p>
-    <button type="button" class="key" id="measure">Measure it</button>
-    <p id="took" aria-live="polite"></p>
-    <div class="ruler" id="ruler" hidden><span></span><span></span></div>
-  </div>
 </section>
+{{template "request.html" .Ways}}
 <section id="tailscale" data-scene="tailscale" data-color="mine">
-  <h2><i class="sheet" data-color="mine"></i><span>Tailscale</span></h2>
+  <h2>{{template "sheet" "mine"}}<span>Tailscale</span></h2>
   <p>This is my personal way in. Everything on the dark plate is in a private network that only my devices have access to. When I'm not at home, it's the only way for me to sign in to a dashboard or one of the laptops.</p>
   <p>It also reaches into the cluster. Nine of the ten blocks up there are the door to one dashboard each: Alertmanager, Argo CD, Authentik, Gitea, Grafana, Longhorn, pgAdmin, RustFS and Vault.</p>
   <ul class="chips">

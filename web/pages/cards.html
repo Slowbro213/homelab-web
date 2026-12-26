@@ -1,9 +1,9 @@
 {{define "names"}}<span>{{range $i, $_ := .}}{{if $i}},</span> <span>{{end}}<button type="button" popovertarget="part-{{.ID}}">{{.Title}}</button>{{end}}</span>{{end -}}
 <div class="cards" id="cards">
 {{range .Parts}}
-<article class="card" popover id="part-{{.ID}}" data-part="{{.ID}}" data-title="{{.Title}}" data-color="{{.Zone}}" data-zone="{{.Zone}}" data-space="{{.Space}}" data-pods="{{range .Pods}}{{.}} {{end}}" data-usual="{{.Usual}}" data-asks="{{range .Asks}}{{.ID}} {{end}}">
+<article class="card" popover id="part-{{.ID}}" data-part="{{.ID}}" data-title="{{.Title}}" data-color="{{.Zone}}" data-zone="{{.Zone}}" data-space="{{.Space}}" data-pods="{{range .Pods}}{{.}} {{end}}" data-usual="{{.Usual}}" data-logo="{{.Logo}}" data-face="{{.Face}}" data-signs="{{range $program, $logo := .Signs}}{{$program}}={{$logo}} {{end}}" data-address="{{.Address}}" data-asks="{{range .Asks}}{{.ID}} {{end}}">
   <button type="button" class="close" popovertarget="part-{{.ID}}" popovertargetaction="hide" aria-label="Close"></button>
-  <h2>{{.Title}}</h2>
+  <h2>{{template "logo" .Logo}}{{.Title}}</h2>
   <p class="where live"></p>
   <p>{{.What}}</p>
   {{with .Why}}<p>{{.}}</p>{{end}}

@@ -1,7 +1,7 @@
 # homelab.thanaspapa.com
 
-My homelab, taken apart, for anyone. One drawing shows all of it, live: two old laptops at the bottom, a colored sheet for
-each layer above them, and a block for each pod. Cloudflare is a cloud on top, Tailscale is the dark plate below, and my PC
+My homelab, taken apart, for anyone. One drawing shows all of it, live: two old laptops at the bottom, a layer of colored
+acrylic for each kind of program above them, and a block for each pod. Cloudflare is a cloud on top, Tailscale is the dark plate below, and my PC
 stands next to it, because that's where all of it is decided. Three of the blocks are only there for visitors, who can pull
 them out, release a broken version, or change the cluster behind Git's back, and watch Kubernetes and Argo CD put it right.
 
@@ -11,11 +11,12 @@ passes on what visitors wish. Without it, the page still says what everything is
 
 | | |
 |---|---|
-| `content/` | What the page says about each part, the laptops, what isn't at home, the switches and what went wrong, and `routes.json` |
+| `content/` | What the page says about each part, the laptops, what isn't at home, how requests get in, the switches and what went wrong, and `routes.json` |
 | `web/pages/` | The page, one file for each chapter |
 | `web/look/` | CSS, one file for each chapter |
 | `web/chapters/` | What a chapter does, in TypeScript, without a framework |
 | `web/model/` | The drawing, on a canvas, without a library |
+| `web/art/` | Pictures, and the logos of what runs in the homelab |
 | `web/live/` | What keyhole says, and what follows from it. None of it needs a browser. |
 | `web/checks/` | Uses the page in a browser, like a visitor would |
 | `protocol/` | What keyhole says, copied from its repo |
@@ -67,8 +68,10 @@ dev/copy.sh down
   what's wrong.
 - **Who may talk to whom:** `cmd/routes` works it out from the network rules of the cluster. How is written at the top of its
   `main.go`.
-- **A new part in the drawing:** add it to `content/parts.yaml`. If its namespace is new, `protocol/parts.txt` and
+- **A new part in the drawing:** add it to `content/parts.yaml`, give it a place in `web/model/plans.ts`, and a logo as
+  [`web/art/logos`](web/art/logos/README.md) says. If its namespace is new, `protocol/parts.txt` and
   `internal/panel/names.go` in keyhole's repo have to know it, or it stays "another project".
+- **The stops of a request:** `content/ways.yaml`. A way that the network rules don't allow stops the build.
 - **What the page plays while the homelab is off:** `node dev/record.mjs one all` breaks the three and writes down what
   happens. At the top of the file is how to do that with the real homelab.
 - **The icon, the preview and the picture for whoever doesn't allow JavaScript:** `node web/art/draw.mjs` takes them again.

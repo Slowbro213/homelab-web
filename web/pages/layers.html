@@ -1,21 +1,21 @@
 <section id="nixos" data-scene="nixos">
-  <h2><i class="sheet" data-color="nixos"></i><span>NixOS</span></h2>
+  <h2>{{template "sheet" "nixos"}}<span>NixOS</span></h2>
   <p>Both laptops run NixOS, which means everything about them is specified in files. When I change a file, NixOS changes the laptop to match it. If a change breaks something, I can go back to the previous version.</p>
   <p class="more"><a href="{{note "nixos"}}">My notes about NixOS</a></p>
 </section>
 <section id="kubernetes" data-scene="kubernetes">
-  <h2><i class="sheet" data-color="kubernetes"></i><span>Kubernetes</span></h2>
+  <h2>{{template "sheet" "kubernetes"}}<span>Kubernetes</span></h2>
   <p>Kubernetes runs on both laptops and turns them into a single computer. I tell it what to run and how many copies I want, and it chooses the laptop. If a copy goes missing, Kubernetes starts a new one.</p>
-  <p>Each block is a pod, which is one program or a few that belong together. The higher the block, the more memory it uses. Round blocks run on cachyos, and square ones on tux.</p>
+  <p>The name is Greek for helmsman, which is why it's a ship here. The blocks on it are pods, and a pod is one program or a few that belong together. The higher the block, the more memory it uses. Round blocks run on cachyos, and square ones on tux. On the layers above, the main block of each app looks like its logo, so there it's the plate under it that's round or square.</p>
   <p class="sum live" id="sum"></p>
   <p class="more"><a href="{{note "kubernetes"}}">My notes about Kubernetes</a></p>
 </section>
 {{range .Zones}}{{if ne .ID "you"}}
 <section class="layer" id="{{.ID}}" data-scene="{{.ID}}" data-color="{{.ID}}">
-  <h2><i class="sheet" data-color="{{.ID}}"></i><span>{{.Title}}</span></h2>
+  <h2>{{template "sheet" .ID}}<span>{{.Title}}</span></h2>
   <p>{{.About}}</p>
   <ul class="chips">
-    {{range .Parts}}<li><button type="button" popovertarget="part-{{.ID}}" data-part="{{.ID}}">{{.Title}} <span></span></button></li>
+    {{range .Parts}}<li><button type="button" popovertarget="part-{{.ID}}" data-part="{{.ID}}">{{template "logo" .Logo}}{{.Title}} <span></span></button></li>
     {{end}}
   </ul>
   {{if eq .ID "visit"}}{{template "asleep.html" $}}{{end}}

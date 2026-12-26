@@ -1,12 +1,12 @@
 // The three guards as gates on the way into the cluster, and the request that has to get past them.
-import { sheet } from "./arrange.ts";
 import { ink, paper, tint, trouble } from "./ink.ts";
 import type { Model } from "./model.ts";
 import type { Pen } from "./pen.ts";
+import { thick } from "./shapes.ts";
 import { limit, smooth } from "./space.ts";
 
 const gates = [{ x: -17, name: "Limits" }, { x: 2, name: "Pod Security" }, { x: 21, name: "Kyverno" }] as const;
-const start = -36, end = 35, gap = 7.6;
+const start = -32, end = 31, gap = 7.6;
 const post = 1.5, opening = 7.2, high = 15.6;
 /** The request itself. With 64 GiB of memory, it's higher than any gate. */
 const size = { w: 7, d: 10.6, small: 3.2, big: 19 };
@@ -73,7 +73,7 @@ export class Request {
 }
 
 export function draw(pen: Pen, model: Model, request: Request) {
-  const { eye } = pen, z = model.level("kubernetes").z + sheet.thick, color = model.color("watch"), left = eye.sin < 0;
+  const { eye } = pen, z = model.level("kubernetes").z + thick, color = model.color("watch"), left = eye.sin < 0;
   const things: { near: number; draw: () => void }[] = [];
   const add = (x: number, y: number, draw: () => void) => things.push({ near: eye.near(x, y), draw });
   pen.see = model.now.gates;

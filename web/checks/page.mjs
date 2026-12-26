@@ -18,8 +18,8 @@ async function unfold() {
   document.documentElement.style.scrollBehavior = "auto";
   const wait = (ms) => new Promise((next) => setTimeout(next, ms));
   for (const chapter of document.querySelectorAll("[data-scene]")) { chapter.scrollIntoView(); await wait(150); }
-  document.querySelector("#measure").click();
-  while (document.querySelector("#measure").textContent !== "Again") await wait(50);
+  document.querySelector("#requests button").click();
+  while (!document.querySelector("#forks .took").textContent.trim()) await wait(50);
   for (const input of document.querySelectorAll("#wishes input")) input.click();
   document.querySelector("#wishes button").click();
   while (!document.querySelector("#verdict li")) await wait(50);

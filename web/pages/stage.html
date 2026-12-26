@@ -1,22 +1,24 @@
+{{define "looks"}}A drawing of my homelab. Two laptops lie at the bottom, each with the snowflake of NixOS on it, and every layer above them is cut into something: a ship with the pods as its cargo, a drawer for what's kept, an eye for who keeps watch, gears for who runs the place, a browser window for what people visit, a ticket for what's only here for you, and a doormat for the way in. Cloudflare is a cloud above all that, and my PC stands next to it.{{end -}}
 <div class="stage live" id="stage">
-  <canvas id="model" tabindex="0" role="img" aria-label="A drawing of my homelab. Two laptops lie at the bottom, with a colored sheet above them for each layer of programs. Cloudflare is a cloud above all that, and my PC stands next to it. The left and right arrow keys turn it. Everything that's in it can also be found in the text."></canvas>
+  <canvas id="model" tabindex="0" role="img" aria-label="{{template "looks"}} The left and right arrow keys turn it. Everything that's in it can also be found in the text."></canvas>
   <p class="status" id="status" data-state="unknown"><i aria-hidden="true"></i><span>Looking for my homelab</span></p>
   <button type="button" class="contents-key" id="contents-key" popovertarget="contents" aria-label="Contents"><span aria-hidden="true">{{range .Zones}}<i data-color="{{.ID}}" data-name="{{.Title}}"></i>{{end}}</span></button>
 </div>
 <nav class="contents" id="contents" popover aria-label="Contents">
   <ol>
-    <li><a href="#laptops"><i class="sheet" data-color="laptops"></i>Two laptops</a></li>
-    <li><a href="#nixos"><i class="sheet" data-color="nixos"></i>NixOS</a></li>
-    <li><a href="#kubernetes"><i class="sheet" data-color="kubernetes"></i>Kubernetes</a></li>
-    {{range .Zones}}{{if ne .ID "you"}}<li><a href="#{{.ID}}"><i class="sheet" data-color="{{.ID}}"></i>{{.Title}}</a></li>
-    {{end}}{{end}}<li><a href="#cloudflare"><i class="sheet" data-color="cloudflare"></i>Cloudflare</a></li>
-    <li><a href="#tailscale"><i class="sheet" data-color="mine"></i>Tailscale</a></li>
-    <li><a href="#brain"><i class="sheet" data-color="laptops"></i>My PC</a></li>
-    <li><a href="#change"><i class="sheet" data-color="run"></i>How a change gets in</a></li>
-    <li><a href="#keyhole"><i class="sheet" data-color="you"></i>Keyhole</a></li>
-    <li><a href="#pull"><i class="sheet" data-color="you"></i>Pull one out</a></li>
-    <li><a href="#guards"><i class="sheet" data-color="watch"></i>The guards</a></li>
-    <li><a href="#log"><i class="sheet" data-color="laptops"></i>What went wrong</a></li>
-    <li><a href="#all"><i class="sheet" data-color="laptops"></i>All of it again</a></li>
+    <li><a href="#laptops">{{template "sheet" "laptops"}}Two laptops</a></li>
+    <li><a href="#nixos">{{template "sheet" "nixos"}}NixOS</a></li>
+    <li><a href="#kubernetes">{{template "sheet" "kubernetes"}}Kubernetes</a></li>
+    {{range .Zones}}{{if ne .ID "you"}}<li><a href="#{{.ID}}">{{template "sheet" .ID}}{{.Title}}</a></li>
+    {{end}}{{end}}<li><a href="#cloudflare">{{template "sheet" "cloudflare"}}Cloudflare</a></li>
+    <li><a href="#request">{{template "sheet" "in"}}How a request gets in</a></li>
+    <li><a href="#tailscale">{{template "sheet" "mine"}}Tailscale</a></li>
+    <li><a href="#brain"><svg class="sheet" data-color="laptops" aria-hidden="true"><use href="#sheet-pc"/></svg>My PC</a></li>
+    <li><a href="#change">{{template "sheet" "run"}}How a change gets in</a></li>
+    <li><a href="#keyhole">{{template "sheet" "you"}}Keyhole</a></li>
+    <li><a href="#pull">{{template "sheet" "you"}}Pull one out</a></li>
+    <li><a href="#guards">{{template "sheet" "watch"}}The guards</a></li>
+    <li><a href="#log"><svg class="sheet" data-color="laptops" aria-hidden="true"><use href="#sheet-plain"/></svg>What went wrong</a></li>
+    <li><a href="#all"><svg class="sheet" data-color="laptops" aria-hidden="true"><use href="#sheet-plain"/></svg>All of it again</a></li>
   </ol>
 </nav>

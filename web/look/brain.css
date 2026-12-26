@@ -14,7 +14,7 @@
 .path li:not(:last-child)::after { content: ""; position: absolute; top: 28px; bottom: -11px; left: 17px; width: 1.5px; background: var(--ink); }
 .path b { font-weight: 600; }
 .path li { scroll-margin: 32px 0; }
-.path li[data-now] { background: color-mix(in srgb, var(--run) 15%, white); }
+.path li[data-now] { background: color-mix(in srgb, var(--plate, var(--run)) 15%, white); }
 .path li[data-now]::before { background: var(--ink); }
 
 .changes { width: 100%; margin-top: 34px; }

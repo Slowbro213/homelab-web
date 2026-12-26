@@ -81,18 +81,24 @@ export class Homelab {
     this.#timer = setTimeout(() => void this.#ask(), wait);
   }
 
+  /** Asks once which lamp is there, and tells everybody who wants to know. */
+  async who(): Promise<Answer> {
+    const at = Date.now();
+    let lamp: string | null = null, on = "";
+    try {
+      const answer = await fetch(this.lamp, { cache: "no-store", signal: AbortSignal.timeout(3000) });
+      const it = answer.ok ? await answer.json() as { lamp?: unknown; on?: unknown } : {};
+      if (typeof it.lamp === "string" && typeof it.on === "string") [lamp, on] = [it.lamp, it.on];
+    } catch { /* that's a no */ }
+    const it = { at, lamp, on, ms: Date.now() - at };
+    if (this.#visible && !this.#played) this.#answered(it);
+    return it;
+  }
+
   /** Asks for a lamp once in a while, and much more often while something is broken. */
   async #ask() {
     const at = Date.now();
-    if (!this.#played) {
-      let lamp: string | null = null, on = "";
-      try {
-        const answer = await fetch(this.lamp, { cache: "no-store", signal: AbortSignal.timeout(3000) });
-        const it = answer.ok ? await answer.json() as { lamp?: unknown; on?: unknown } : {};
-        if (typeof it.lamp === "string" && typeof it.on === "string") [lamp, on] = [it.lamp, it.on];
-      } catch { /* that's a no */ }
-      if (this.#visible && !this.#played) this.#answered({ at, lamp, on, ms: Date.now() - at });
-    }
+    if (!this.#played) await this.who();
     this.#runs.giveUp(Date.now(), patience);
     this.#next(Math.max(20, (this.open ? closely : this.#missed > 10 ? seldom : quietly) - (Date.now() - at)));
   }

@@ -83,19 +83,26 @@ p { text-wrap: pretty; }
 .more a { margin-right: 14px; font-weight: 550; }
 .tied { white-space: nowrap; }
 
-/* A small piece of the same acrylic as in the drawing, seen from the same side. */
-.sheet {
-  display: inline-block;
-  flex: none;
-  width: 27px;
-  height: 14px;
-  border: 1.5px solid var(--ink);
-  border-radius: 2.5px;
-  background: linear-gradient(100deg, transparent 22%, rgb(255 255 255 / .4) 0 34%, transparent 0) color-mix(in srgb, var(--plate) 80%, white);
-  transform: matrix(.814, -.304, .581, .4255, 0, 0);
-}
-h2:has(.sheet) { display: flex; gap: .4em; }
-h2 .sheet { width: .95em; height: .5em; margin-top: .28em; }
+/* The layers next to their names. Whatever is flat in the drawing is flat in sheets.html as well, and gets tilted here. */
+.sheet { flex: none; width: 34px; height: 17px; overflow: visible; }
+h2:has(.sheet) { display: flex; gap: .32em; }
+h2 .sheet { width: 1.52em; height: .76em; margin-top: .14em; }
+symbol { overflow: visible; }
+/* A copy of a symbol only knows what's inside the symbol, so these rules can't begin any higher. */
+symbol[id^="sheet-"] > g { transform: matrix(.814, -.304, .581, .4255, 0, 0); }
+symbol[id^="sheet-"] :is(path, circle) { fill: color-mix(in srgb, var(--plate) 74%, white); stroke: var(--ink); stroke-width: 1.4px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+symbol[id^="sheet-"] .thin { stroke-width: .8px; }
+symbol[id^="sheet-"] .line { fill: none; stroke-width: .9px; }
+symbol[id^="sheet-"] .white { fill: var(--paper); }
+symbol[id^="sheet-"] .ink { fill: var(--ink); }
+symbol[id^="sheet-"] :is(.teeth, .fringe, .dots) { fill: none; stroke-width: 6; vector-effect: none; }
+symbol[id^="sheet-"] .teeth { stroke-dasharray: 1.1 .9; }
+symbol[id^="sheet-"] .fringe { stroke-dasharray: 1.6 1.65; }
+symbol[id^="sheet-"] .dots { stroke: var(--paper); stroke-width: 4.6; stroke-linecap: round; }
+
+/* A logo, cut out of the same white material as the ones in the drawing. */
+.logo { flex: none; width: 27px; height: 27px; overflow: visible; }
+symbol[id^="logo-"] > path:first-child { fill: var(--paper); stroke: var(--ink); stroke-width: 1.3; }
 
 .keys { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .key {
@@ -124,8 +131,8 @@ h2 .sheet { width: .95em; height: .5em; margin-top: .28em; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .chips button {
   display: flex;
-  gap: 9px;
-  align-items: baseline;
+  gap: 8px;
+  align-items: center;
   min-height: 44px;
   padding: 9px 13px;
   border: 1.5px solid var(--ink);
@@ -160,7 +167,8 @@ summary::marker { color: var(--quiet); }
   .chapters section > *, .all > * { max-width: 100%; }
   /* These get longer when somebody presses something in them. They begin where they'd begin in the middle, and only grow
      downwards, so that nothing slides away under the finger. */
-  .chapters :is(.pull, .guards, .log) { justify-content: flex-start; padding-top: max(clamp(28px, 10vh, 90px), 50vh - var(--half)); }
+  .chapters :is(.request, .pull, .guards, .log) { justify-content: flex-start; padding-top: max(clamp(28px, 10vh, 90px), 50vh - var(--half)); }
+  .request { --half: 400px; }
   .pull { --half: 460px; }
   .guards { --half: 440px; }
   .log { --half: 360px; }

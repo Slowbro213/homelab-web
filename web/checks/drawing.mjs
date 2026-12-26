@@ -64,12 +64,11 @@ export default async function ({ visitor, start, expect, picture }) {
   await Promise.all(sizes.map(([width, height]) => visitor(width, height, async (tab) => {
     const size = `${width}×${height}`, go = async (id) => {
       const parts = await tab.run(names, id);
-      // Questions are always on their way to Cloudflare, so nothing stands still there.
-      if (id === "cloudflare") await tab.run(() => new Promise((next) => setTimeout(next, 900))); else await still(tab);
+      await still(tab);
       return parts;
     };
     await settle(tab, address);
-    const chapters = await tab.run(() => [...document.querySelectorAll("section:has(> .chips)")].map((s) => s.id));
+    const chapters = await tab.run(() => [...document.querySelectorAll("section:has(> .chips [data-part])")].map((s) => s.id));
     expect(`${size}: chapters with parts`, chapters.length, 7);
     for (const id of chapters) {
       const parts = await go(id), found = await tab.run(everywhere);

@@ -21,7 +21,10 @@ export class Pen {
     const { c, density } = this;
     c.setTransform(density, 0, 0, density, 0, 0);
     c.clearRect(0, 0, width, height);
-    c.lineJoin = c.lineCap = "round";
+    // Round corners take twice as long, and nobody could tell the difference on lines this thin.
+    c.lineCap = "round";
+    c.lineJoin = "miter";
+    c.miterLimit = 2;
     this.see = 1;
   }
 
@@ -40,6 +43,18 @@ export class Pen {
   paint(points: Point[], fill: string | null, stroke: string | null = ink, width = 0.9) {
     const { c } = this;
     this.trace(points);
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.stroke(); }
+  }
+
+  /** Several shapes in the same color. That's much faster than one after another. */
+  all(shapes: Point[][], fill: string | null, stroke: string | null = null, width = 0.9, closed = true) {
+    const { c } = this;
+    c.beginPath();
+    for (const points of shapes) {
+      for (const [i, [x, y]] of points.entries()) if (i) c.lineTo(x, y); else c.moveTo(x, y);
+      if (closed) c.closePath();
+    }
     if (fill) { c.fillStyle = fill; c.fill(); }
     if (stroke) { c.strokeStyle = stroke; c.lineWidth = width; c.stroke(); }
   }
@@ -103,31 +118,31 @@ export class Pen {
 
   /** Something thick with any outline: a sheet, a laptop, a cloud. */
   slab(outline: Outline, x: number, y: number, z: number, h: number, color: string, { top = lighter(color, 0.12) as string | null, side = 1, width = 1.1, stroke = ink as string | null, soft = false } = {}) {
-    const { eye, c } = this, n = outline.length, drop = h * eye.steep * eye.scale;
+    const { eye } = this, n = outline.length, drop = h * eye.steep * eye.scale;
     const edge = outline.map(([px, py]) => eye.at(x + px, y + py, z + h));
     if (drop > 0.5) {
       let normals = facing.get(outline);
       if (!normals) facing.set(outline, normals = walls(outline));
-      const front = normals.map(([nx, ny]) => eye.near(nx, ny) > 0.001);
+      const front = normals.map(([nx, ny]) => eye.near(nx, ny) > 0.001), sides: Point[][] = [], lines: Point[][] = [];
       // Every part of the edge that faces the viewer has a wall under it.
       for (let i = 0; i < n; i++) {
         if (!front[i] || front[(i + n - 1) % n]) continue;
         let long = 0;
         while (long < n && front[(i + long) % n]) long++;
         const above = Array.from({ length: long + 1 }, (_, k) => edge[(i + k) % n]!), below = above.map(([px, py]): Point => [px, py + drop]);
-        if (soft) {
-          // On something thick, each bit of a round corner gets its own light.
-          for (let k = 0; k < long; k++) {
-            const [nx, ny] = normals[(i + k) % n]!, tone = wall(color, eye.light(nx, ny), side);
-            this.paint([above[k]!, above[k + 1]!, below[k + 1]!, below[k]!], tone, tone, 0.7);
-          }
-        } else {
-          this.trace([...above, ...below.toReversed()]);
-          c.fillStyle = wall(color, 0.45, side);
-          c.fill();
+        sides.push([...above, ...below.toReversed()]);
+        lines.push([above[0]!, ...below, above.at(-1)!]);
+        if (!soft) continue;
+        // On something thick, each bit of a round corner gets its own light, as far as one can tell the difference.
+        const light = (k: number) => { const [nx, ny] = normals![(i + k) % n]!; return Math.round(eye.light(nx, ny) * 12) / 12; };
+        for (let from = 0, to = 0; from < long; from = to) {
+          while (to < long && light(to) === light(from)) to++;
+          const tone = wall(color, light(from), side);
+          this.paint([...above.slice(from, to + 1), ...below.slice(from, to + 1).toReversed()], tone, tone, 0.7);
         }
-        if (stroke) this.line([above[0]!, ...below, above.at(-1)!], width, stroke);
       }
+      if (!soft) this.all(sides, wall(color, 0.45, side));
+      if (stroke) this.all(lines, null, stroke, width, false);
     }
     this.paint(edge, top, stroke, width);
   }

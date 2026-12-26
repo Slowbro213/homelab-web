@@ -10,21 +10,21 @@ import * as guards from "./guards.ts";
 import * as laptops from "./laptops.ts";
 import * as layers from "./layers.ts";
 import * as log from "./log.ts";
-import * as outside from "./outside.ts";
 import * as pull from "./pull.ts";
+import * as request from "./request.ts";
 import { Stage } from "./stage.ts";
 
 const homelab = new Homelab(document.documentElement.dataset.keyhole ?? "");
-const parts = all(".card[data-zone]").map(({ dataset: d }) => ({ id: d.part!, title: d.title!, zone: d.zone!, space: d.space!, pods: words(d.pods), usual: Number(d.usual) }));
+const parts = all(".card[data-zone]").map(({ dataset: d }) => ({ id: d.part!, title: d.title!, zone: d.zone!, space: d.space!, pods: words(d.pods), usual: Number(d.usual), logo: d.logo!, face: d.face!, signs: Object.fromEntries(words(d.signs).map((s) => s.split("="))), address: d.address! }));
 const names = Object.fromEntries(all("#contents-key i").map((i) => [i.dataset.color!, i.dataset.name!]));
 const stage = new Stage(get<HTMLCanvasElement>("model"), homelab, parts, names);
 
-for (const chapter of [cards, laptops, layers, asleep, outside, brain, pull, guards, log, facts]) chapter.begin(homelab, stage);
+for (const chapter of [cards, laptops, layers, asleep, request, brain, pull, guards, log, facts]) chapter.begin(homelab, stage);
 
-// The chapters in which one can see a question on its way
-const curious = new Set(["start", "cloudflare", "pull", "all"]), links = all<HTMLAnchorElement>("#contents a"), contents = get("contents");
+const links = all<HTMLAnchorElement>("#contents a"), contents = get("contents");
 stage.moved.push((here) => {
-  homelab.ask(curious.has(here));
+  // While somebody breaks something, one question after the other says whether it's still there.
+  homelab.ask(here === "pull");
   const section = all("[data-scene]").find((s) => s.dataset.scene === here)!;
   // The two laptops have chapters of their own, and only one line in the list.
   const line = links.find((a) => a.hash === `#${section.id}`) ?? (section.dataset.machine ? links[0] : undefined);
@@ -32,7 +32,7 @@ stage.moved.push((here) => {
 });
 contents.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) contents.hidePopover(); });
 homelab.answered(({ at, lamp }) => {
-  if (curious.has(stage.here)) stage.send({ path: stage.way(lamp), from: performance.now() - Math.min(150, Date.now() - at), lasts: 1100, kind: "question", back: true, lost: lamp === null });
+  if (stage.here === "pull") stage.send({ path: stage.way(lamp), from: performance.now() - Math.min(150, Date.now() - at), lasts: 1100, kind: "question", back: true, lost: lamp === null });
 });
 
 const line = get("status"), text = line.querySelector("span")!;

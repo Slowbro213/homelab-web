@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Block } from "./arrange.ts";
 import { place, Seats, settle, side } from "./glovebox.ts";
-import { scenes, toward } from "./scenes.ts";
+import { layers, passing, scenes, toward } from "./scenes.ts";
 import { Camera } from "./space.ts";
 
 const programs = ["keyhole", "lookout", "glove"], seat = { x: 0, y: 0, w: 1, h: 1 };
-const block = (name: string, round: boolean, there = true): Block => ({ key: `${name}-1`, part: "keyhole", tone: 0, round, there, own: seat, town: seat });
+const block = (name: string, round: boolean, there = true): Block => ({ key: `${name}-1`, part: "keyhole", tone: 0, round, there, logo: "", own: seat, town: seat });
 const settled = (...blocks: Block[]) => { settle(blocks, new Seats()); return blocks; };
 
 test("the drawing looks at whichever laptop keyhole's programs run on", () => {
@@ -30,4 +30,13 @@ test("keyhole's programs are in the picture, wherever they run", () => {
     }
   }
   assert.equal(toward("log", 1), scenes.log);
+});
+
+test("a request only passes the layers on its way, and there's room between them", () => {
+  const { at } = passing(["keep", "visit", "in"]), high = (id: string) => at[id]!.z;
+  assert.deepEqual(layers.filter((id) => (at[id]?.see ?? 0) > 0), ["keep", "visit", "in"]);
+  assert.ok(high("keep") + 15 < high("visit") && high("visit") + 15 < high("in") && high("in") + 15 < high("cloud"));
+  // The glass box is higher than anything that stands on the other sheets.
+  const box = passing(["you", "in"]).at;
+  assert.ok(box.in!.z - box.you!.z > 20);
 });

@@ -25,7 +25,7 @@ go test ./internal/pages -run TestWide
 (cd ../../Gitea/keyhole && go run ./cmd/pretend)          # a made-up homelab, or: pretend degraded|stale|unknown
 go run ./cmd/site serve -keyhole http://localhost:8082 -lamps http://localhost:8083
 
-node web/checks/run.mjs          # nine checks in Firefox, or only: run.mjs press drawing
+node web/checks/run.mjs          # ten checks in Firefox, or only: run.mjs press drawing
 CHROMIUM=/path node web/checks/run.mjs
 dev/preview.sh                           # what's committed, on localhost:8080, until: preview.sh down
 ```
@@ -57,15 +57,23 @@ The checks and scripts look for keyhole's repo in `../../Gitea/keyhole`, and for
 
 ## What means what
 
-Round is cachyos and square is tux. Higher is more memory. Each color belongs to one layer. Yellow is there for visitors, dark
-is only in the private network, and red is trouble and nothing else. White dots are questions, yellow ones wishes, black ones
-changes. That's the same in the drawing and in the text, so don't use one of them for something else.
+Round is cachyos and square is tux. Higher is more memory. That's also true for a block with a logo: the plate under it is round
+or square, and the logo is as high as the memory. Each color belongs to one layer, and so does each shape: a ship, a drawer, an
+eye, gears, a browser window, a ticket, a doormat. Yellow is there for visitors, dark is only in the private network, and red is
+trouble and nothing else. White dots are questions, yellow ones wishes, black ones changes. That's the same in the drawing and in
+the text, so don't use one of them for something else.
 
 ## How it's put together
 
 - `internal/pages` turns `content/` and `web/` into files in memory, and `cmd/site` writes or serves them. Online, Cloudflare
   hands out `dist/` as `wrangler.jsonc` says, and `internal/hosting` answers the way Cloudflare does. A mistake in `content/`
   stops the build. So does a part without a text, or a text without a part, by the list in `protocol/parts.txt`.
+- In the drawing, `shapes.ts` has what each layer is cut into, `plans.ts` where each part stands on it, and `logos.ts` makes
+  blocks out of the logos in `web/art/logos`, which the page also shows next to the names. A new part needs a plan and a logo.
+  The same shapes as small icons are in `web/pages/sheets.html`, and whoever changes one has to change the other.
+- `content/ways.yaml` has the stops of the requests that visitors can follow. `chapters/journey.ts` moves the dot, and
+  `chapters/request.ts` sends the real request. `data-wake` on `<html>` is only filled in by `site serve`, so that nobody wakes a
+  real app while working on this.
 - The page is at Cloudflare, and everything it asks is at home: keyhole, and `/lamp` at keyhole's address, where the three in
   the glass box answer. Only `/cdn-cgi/trace` is at the page's own address.
 - `protocol/` is a copy from keyhole's repo. After a change there, copy it again. Both sides have to agree on `v`.
@@ -93,4 +101,4 @@ changes. That's the same in the drawing and in the text, so don't use one of the
 - Firefox only gives clicks to one window of each browser. A check that clicks needs `visitor()`, not `open()`.
 - Keyhole limits visitors by address. A check that asks a lot pretends to be several with `CF-Connecting-IP`.
 - To wait for something, use `tab.until()`, which waits in the page. Node 22 can only send Firefox 4096 messages in all.
-- `still()` waits until the drawing doesn't move. Where questions travel, it always moves: start, cloudflare, pull and all.
+- `still()` waits until the drawing doesn't move. Where questions travel, it moves again and again: start, pull and all.

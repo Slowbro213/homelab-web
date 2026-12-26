@@ -67,7 +67,7 @@ func TestSite(t *testing.T) {
 	allowed := strings.Fields(find(policy, `connect-src 'self' ([^;]*);`)[0])
 	slices.Sort(asked)
 	slices.Sort(allowed)
-	if !slices.Equal(asked, allowed) {
+	if asked = slices.Compact(asked); !slices.Equal(asked, allowed) {
 		t.Errorf("the page asks %v, and may ask %v", asked, allowed)
 	}
 	// Scripts and pages have to agree on names.
@@ -100,8 +100,9 @@ func TestSite(t *testing.T) {
 		}
 	}
 	for _, part := range find(page, ` data-at="([^"]*)"`) {
-		if !slices.Contains(ids, "part-"+part) {
-			t.Errorf("a change goes through %s, which has no card", part)
+		// A request comes from the visitor.
+		if part != "you" && !slices.Contains(ids, "part-"+part) {
+			t.Errorf("something goes through %s, which has no card", part)
 		}
 	}
 	if _, ok := files["_headers"]; !ok || len(files) < 10 {
@@ -203,8 +204,8 @@ func TestParts(t *testing.T) {
 			}
 		}
 	}
-	if len(texts.Machines) != 2 || len(texts.Outside) == 0 || len(texts.Asleep) == 0 || len(texts.Log.Entries) == 0 {
-		t.Errorf("something is missing: %d machines, %d outside, %d asleep, %d entries", len(texts.Machines), len(texts.Outside), len(texts.Asleep), len(texts.Log.Entries))
+	if len(texts.Machines) != 2 || len(texts.Outside) == 0 || len(texts.Asleep) == 0 || len(texts.Log.Entries) == 0 || len(texts.Ways.Requests) == 0 || len(texts.Logos) == 0 {
+		t.Errorf("something is missing: %d machines, %d outside, %d asleep, %d entries, %d requests, %d logos", len(texts.Machines), len(texts.Outside), len(texts.Asleep), len(texts.Log.Entries), len(texts.Ways.Requests), len(texts.Logos))
 	}
 }
 
@@ -230,9 +231,14 @@ func TestMistakes(t *testing.T) {
 		"two with the same name":    {"outside.yaml", "- id: cloud-names", "- id: traefik", "traefik"},
 		"a switch too many":         {"gate.yaml", "- id: root", "- id: toor", "gate.yaml"},
 		"a route to nowhere":        {"routes.json", `"traefik": {`, `"nobody": {`, "nobody"},
+		"a stop that isn't there":   {"ways.yaml", "- at: alarm-clock", "- at: doorbell", "doorbell"},
+		"a stop that says too much": {"ways.yaml", "does: Puts the page together", "does: Puts the whole page together for you", `"gitea"`},
+		"a way that's closed":       {"ways.yaml", "- at: glovebox", "- at: vault", "can't get from traefik to vault"},
+		"a part without its logo":   {"parts.yaml", "    logo: postgres\n", "", "postgres needs a logo"},
+		"a logo that isn't there":   {"parts.yaml", "    logo: traefik", "    logo: treafik", "treafik"},
 	} {
 		broken := fstest.MapFS{}
-		for _, file := range []string{"asleep.yaml", "gate.yaml", "log.yaml", "machines.yaml", "outside.yaml", "parts.yaml", "routes.json"} {
+		for _, file := range []string{"asleep.yaml", "gate.yaml", "log.yaml", "machines.yaml", "outside.yaml", "parts.yaml", "routes.json", "ways.yaml"} {
 			text, err := fs.ReadFile(good.Content, file)
 			if err != nil {
 				t.Fatal(err)

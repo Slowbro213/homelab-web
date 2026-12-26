@@ -5,7 +5,7 @@ import { ink, lighter, mix, paper } from "./ink.ts";
 import { isHome, type Home } from "./laptops.ts";
 import type { Pen } from "./pen.ts";
 import type { Side } from "./scenes.ts";
-import { rounded, type Place, type Point } from "./space.ts";
+import { rounded, type Place } from "./space.ts";
 
 /** The glass box, in the middle of the sheet. Its left half is on cachyos, and its right half on tux. */
 export const box = { w: 37, d: 21.4, y: -2, h: 14 };
@@ -61,9 +61,6 @@ export function place(program: string, home: Home): { x: number; y: number; w: n
   const it = places[program];
   return it ? { ...it, x: home === "cachyos" ? -it.x : it.right ?? it.x } : null;
 }
-
-/** Where some parts want to be on other sheets, so that lines to them are short. */
-export const near: Record<string, Point> = { tunnel: [-19, 4.5], traefik: [14, 4] };
 
 const programs = Object.keys(places);
 

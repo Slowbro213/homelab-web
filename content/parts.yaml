@@ -3,6 +3,10 @@
 # space  the namespace. Keyhole only names those in protocol/parts.txt.
 # pods   how the names of its pods begin, if it shares the namespace with others. The
 #        part without this gets the rest.
+# logo   what it's cut into in the drawing: a file in web/art/logos, see the README there
+# face   the program that gets the logo, if there are several. Without it, that's the one
+#        that needs the most memory. Copies of the same program look the same.
+# signs  its other programs that have a logo of their own, as program: logo
 # usual  how many pods it has on a normal day. That many places are drawn while nobody
 #        knows.
 # read   a page about it on thanaspapa.com/homelab
@@ -34,6 +38,7 @@ zones:
 parts:
   - id: postgres
     title: PostgreSQL
+    logo: postgres
     space: databases
     zone: keep
     usual: 3
@@ -43,6 +48,7 @@ parts:
 
   - id: redis
     title: Redis
+    logo: redis
     space: redis
     zone: keep
     usual: 1
@@ -51,6 +57,7 @@ parts:
 
   - id: nats
     title: NATS
+    logo: nats
     space: nats
     zone: keep
     usual: 1
@@ -59,6 +66,7 @@ parts:
 
   - id: rustfs
     title: RustFS
+    logo: rustfs
     space: rustfs
     zone: keep
     usual: 1
@@ -68,6 +76,7 @@ parts:
 
   - id: zot
     title: Zot
+    logo: zot
     space: registry
     zone: keep
     usual: 1
@@ -76,6 +85,8 @@ parts:
 
   - id: longhorn
     title: Longhorn
+    logo: longhorn
+    face: longhorn-manager
     space: longhorn-system
     zone: keep
     usual: 22
@@ -85,6 +96,7 @@ parts:
 
   - id: vault
     title: Vault
+    logo: vault
     space: vault
     zone: keep
     usual: 1
@@ -94,6 +106,7 @@ parts:
 
   - id: velero
     title: Velero
+    logo: velero
     space: velero
     zone: keep
     usual: 1
@@ -103,6 +116,9 @@ parts:
 
   - id: prometheus
     title: Prometheus
+    logo: prometheus
+    face: prometheus-monitoring-kube-prometheus-prometheus
+    signs: {monitoring-grafana: grafana}
     space: monitoring
     zone: watch
     usual: 10
@@ -112,6 +128,7 @@ parts:
 
   - id: falco
     title: Falco
+    logo: falco
     space: falco
     zone: watch
     usual: 2
@@ -121,6 +138,7 @@ parts:
 
   - id: disks
     title: smartctl
+    logo: disk
     space: smartctl-exporter
     zone: watch
     usual: 2
@@ -129,6 +147,8 @@ parts:
 
   - id: loki
     title: Loki
+    logo: loki
+    face: loki
     space: logging
     zone: watch
     usual: 6
@@ -138,6 +158,8 @@ parts:
 
   - id: kyverno
     title: Kyverno
+    logo: kyverno
+    face: kyverno-admission-controller
     space: kyverno
     zone: watch
     usual: 3
@@ -147,6 +169,9 @@ parts:
 
   - id: argocd
     title: Argo CD
+    logo: argo
+    face: argocd-application-controller
+    signs: {argocd-redis: redis}
     space: argocd
     zone: run
     usual: 9
@@ -156,6 +181,7 @@ parts:
 
   - id: alarm-clock
     title: Sablier
+    logo: hourglass
     space: pgadmin
     pods: [pgadmin-wake]
     zone: run
@@ -165,6 +191,8 @@ parts:
 
   - id: keda
     title: KEDA
+    logo: keda
+    face: keda-operator
     space: keda
     zone: run
     usual: 2
@@ -173,6 +201,8 @@ parts:
 
   - id: cloudnativepg
     title: CloudNativePG
+    logo: cloudnativepg
+    face: cnpg-operator-cloudnative-pg
     space: cnpg-system
     zone: run
     usual: 2
@@ -181,6 +211,8 @@ parts:
 
   - id: kubernetes
     title: Kubernetes
+    logo: kubernetes
+    face: coredns
     space: kube-system
     zone: run
     usual: 5
@@ -190,6 +222,7 @@ parts:
 
   - id: vault-operator
     title: Vault operator
+    logo: key
     space: vault-secrets-operator
     zone: run
     usual: 1
@@ -200,6 +233,7 @@ parts:
 
   - id: runner
     title: Runner
+    logo: runner
     space: gitea-runners
     zone: run
     usual: 1
@@ -209,6 +243,7 @@ parts:
 
   - id: pgadmin
     title: pgAdmin
+    logo: pgadmin
     space: pgadmin
     zone: run
     usual: 1
@@ -217,6 +252,7 @@ parts:
 
   - id: ghosts
     title: Ghosts
+    logo: ghost
     space: ghosts
     zone: visit
     usual: 1
@@ -225,6 +261,9 @@ parts:
 
   - id: dedup
     title: Dedup
+    logo: dedup
+    face: platform
+    signs: {nats: nats, neo4j: neo4j, postgres: postgres}
     space: dedup
     zone: visit
     usual: 11
@@ -235,6 +274,8 @@ parts:
 
   - id: chess
     title: Chess Review
+    logo: pawn
+    face: chess
     space: chess
     zone: visit
     usual: 3
@@ -245,6 +286,8 @@ parts:
 
   - id: programming-club
     title: Programming Club
+    logo: terminal
+    face: programmingclub-web
     space: programmingclub
     zone: visit
     usual: 7
@@ -253,6 +296,8 @@ parts:
 
   - id: gitea
     title: Gitea
+    logo: gitea
+    face: gitea
     space: gitea
     zone: visit
     usual: 3
@@ -263,6 +308,7 @@ parts:
 
   - id: whoami
     title: whoami
+    logo: badge
     space: apps
     zone: visit
     usual: 1
@@ -290,6 +336,7 @@ parts:
 
   - id: tunnel
     title: Tunnel
+    logo: cloudflare
     space: cloudflare
     zone: in
     usual: 2
@@ -299,6 +346,8 @@ parts:
 
   - id: traefik
     title: Traefik
+    logo: traefik
+    face: traefik
     space: kube-system
     pods: [traefik, svclb-traefik]
     zone: in
@@ -309,6 +358,8 @@ parts:
 
   - id: tailscale
     title: Tailscale
+    logo: tailscale
+    face: operator
     space: tailscale
     zone: in
     usual: 10
@@ -318,6 +369,8 @@ parts:
 
   - id: authentik
     title: Authentik
+    logo: authentik
+    face: authentik-server
     space: authentik
     zone: in
     usual: 2
@@ -327,6 +380,8 @@ parts:
 
   - id: certificates
     title: cert-manager
+    logo: cert-manager
+    face: cert-manager
     space: cert-manager
     zone: in
     usual: 4

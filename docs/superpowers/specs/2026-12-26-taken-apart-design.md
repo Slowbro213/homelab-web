@@ -17,9 +17,14 @@ other one. Whoever pulls out a block pulls it out of the real cluster.
 | From below to above | What it is |
 |---|---|
 | Two laptops | They open. How busy or full each piece is, is drawn into it. |
-| NixOS | One sheet on each laptop, because they don't share it. |
-| Kubernetes | One sheet across both. At first, all pods stand on it as a town. |
-| Where things are kept, who keeps watch, who runs the place, what people visit, only here for you, the way in | One sheet each, in the order in which a request falls through them, from the last to the first. |
+| NixOS | Its snowflake on each laptop, because they don't share it. |
+| Kubernetes | A container ship across both, because the word is Greek for helmsman. At first, all pods stand on it as its cargo. |
+| Where things are kept | A drawer with a front and compartments |
+| Who keeps watch | An eye. It looks at the pointer, or at whatever somebody has chosen. |
+| Who runs the place | Three gears that fit into each other |
+| What people visit | A browser window, with the address of whatever is chosen in it |
+| Only here for you | A ticket |
+| The way in | A doormat |
 | Cloudflare | A cloud, because it's the only part that isn't at home. It has a tile for each thing that it does. |
 
 Next to that stands the owner's PC, with a cable to each thing that it decides about: NixOS on the laptops, Git for Kubernetes,
@@ -30,6 +35,26 @@ them, and one door for each of nine dashboards. Dark is only what's in the priva
 
 "Only here for you" has keyhole's three programs, and a glass box with the three programs that visitors may break. The page itself
 was there, too, until the owner decided on the same day that Cloudflare should hand it out. Now it's one of the tiles on the cloud.
+
+In the evening the owner looked at it again: "they seem very bland? each layer seems the same as the last except it has different
+colors", while Cloudflare "looks like the cloudflare logo, and hence it has meaning". So each layer is cut into something that
+says what it's for, and the main block of each app becomes its logo when its layer comes apart. The plate under a logo is still
+round or square, and a logo is still as high as the memory that its pod takes. The small pieces next to the headings have the
+same shapes.
+
+## A request
+
+"It just goes from cloudflare to one layer below it, bounces between some 2-3 objects and comes back. it doesnt say much as it
+is", the owner said about the dots that ran through the drawing before. Now one question at a time goes through it, with a tag at
+each stop that says who has it and what happens to it there. It has a chapter of its own between Cloudflare and Tailscale, with
+three real requests: one for the three in the glass box, one for the owner's projects, and one that wakes up an app. The drawing
+only shows the layers that it passes, the text lights up line by line, and the page says how long it really took, since the
+drawing is some hundred times slower. While an app starts, the dot waits at the one that wakes it. If nobody answers, it ends in a
+red cross where it got lost.
+
+The page may only read the answer of the first one, so that's the only one whose way is measured. Of the others it knows when
+they've answered. The stops are written down in `content/ways.yaml`, and the build stops if one of them isn't allowed by the
+cluster's network rules.
 
 ## Look
 
@@ -51,7 +76,7 @@ right side. The chapters:
 3. NixOS, and Kubernetes with its town.
 4. The layers, one at a time. A tap on a block or on a name opens a card about it, and shows who may talk to it, and to whom it
    may talk. The card lies on the text and never on the drawing. Apps that sleep can be woken up.
-5. Cloudflare, with the time that the visitor's own request takes, and Tailscale.
+5. Cloudflare, how a request gets in, and Tailscale.
 6. The PC, and how a change gets from it into the cluster. Whoever likes can send one on its way and follow it.
 7. Keyhole: how this page knows all of this, and why strangers may touch it.
 8. Pull one out: the five experiments. The guards: six switches and three gates.

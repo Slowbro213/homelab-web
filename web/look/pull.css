@@ -1,7 +1,7 @@
 .answer { container-type: inline-size; display: grid; width: 100%; max-width: 35em; margin-top: 22px !important; padding: 13px 16px 14px; border: 1.5px solid var(--ink); border-radius: var(--cut); font-variant-numeric: tabular-nums; }
 /* The widest name there can be is mmmmm, and with that the line is 14.2 em long. */
 .answer b { font-size: min(22px, 7cqi); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; white-space: nowrap; }
-.answer span { min-height: 1.4em; font-size: 16px; color: var(--quiet); }
+.answer span { min-height: 1.4em; font-size: 16px; line-height: 1.4; color: var(--quiet); }
 .answer[data-state="yes"] { background: color-mix(in srgb, var(--you) 34%, white); }
 .answer[data-state="no"] { border-color: var(--trouble); background: var(--trouble); color: #fff; }
 .answer[data-state="no"] span { color: #fff; }

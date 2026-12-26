@@ -7,7 +7,7 @@ import { all, get, make, say, wide, words } from "./dom.ts";
 import type { Stage } from "./stage.ts";
 
 export function begin(homelab: Homelab, stage: Stage) {
-  const cards = new Map(all(".card").map((c) => [c.dataset.part!, c])), chips = all<HTMLButtonElement>(".chips button"), drawing = get("stage");
+  const cards = new Map(all(".card").map((c) => [c.dataset.part!, c])), chips = all<HTMLButtonElement>(".chips [data-part]"), drawing = get("stage");
   const rules = [...cards].flatMap(([from, { dataset }]) => words(dataset.asks).map((to) => ({ from, to })));
   let open: HTMLElement | null = null, from: HTMLElement | null = null, handed = false;
 

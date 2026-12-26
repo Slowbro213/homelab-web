@@ -22,6 +22,8 @@ const says = (selector, want) => new RegExp(want).test(document.querySelector(se
 /** Waits until the page has an opinion, and compares all of its texts. Those that say something may take a bit longer. */
 async function compare(tab, state, expect) {
   await tab.until(says, "#status", wanted[state]["#status"].source).catch(() => {});
+  // That's where the page asks every second who's there.
+  await chapter(tab, "pull");
   await sleep(1500);
   for (const [selector, want] of Object.entries(wanted[state])) {
     if (want instanceof RegExp) await tab.until(says, selector, want.source).catch(() => {});
@@ -42,6 +44,11 @@ export default async function ({ open, visitor, start, expect, picture }) {
       const { address } = await start("away");
       await tab.go(address);
       await compare(tab, "away", expect);
+      await chapter(tab, "request");
+      await tab.clickOn("#requests button", "Ask");
+      expect("away: a request", await tab.until(() => document.querySelector("#forks .took").textContent.trim()), /^Cloudflare answered from [A-Z]{3}, but my home didn't\.$/);
+      await sleep(6500);
+      expect("away: how far it gets", await tab.run(() => [...document.querySelectorAll(".request [data-now]")].map((li) => li.dataset.name).join()), "Cloudflare");
       await chapter(tab, "guards");
       await tab.clickOn("#wishes button");
       expect("away: the guards", await tab.until(() => document.querySelector("#verdict").textContent), "I can't reach the guards right now.");

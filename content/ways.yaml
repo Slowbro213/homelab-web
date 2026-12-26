@@ -1,0 +1,88 @@
+# The ways that a request takes into the homelab, stop by stop. The first stops are the
+# same for all of them. After that, each request has some of its own.
+#
+# title  what the visitor wants
+# asks   the address that their browser really asks
+# finds  what Traefik does with it
+# at     where the stop is: something in parts.yaml or outside.yaml
+# pod    how the name of the program begins, if it's not the one with the logo
+# past   what it passes on the way there without a stop
+# name   what the stop is called in the drawing, if that's not the title of the part
+# does   what happens there. It's next to the stop in the drawing, so it has to be short.
+# lead   the same in the text, and why. The lead is bold, and the text goes on from there.
+# text
+stops:
+  - at: cloud-names
+    name: Cloudflare
+    does: My addresses all lead here
+    lead: Cloudflare picks it up
+    text: in a building near you. My home shares its address with many others, so nobody can reach it that way, and my own addresses lead to Cloudflare instead.
+  - at: tunnel
+    past: {at: cloud-line}
+    does: Carries it into my home
+    lead: The tunnel carries it into my home.
+    text: Two programs there keep a connection to Cloudflare open, and your request comes in through one of them. That way, I don't have to open anything for strangers.
+  - at: traefik
+    lead: Traefik reads the address
+    text: and passes the request on to the right program. Up to this point, every request takes the same way.
+
+requests:
+  - id: who
+    title: Ask who's there
+    asks: https://keyhole.thanaspapa.com/lamp
+    finds: Sends it to the glass box
+    stops:
+      - at: glovebox
+        name: Glass box
+        does: Says its name
+        lead: One of three tiny programs answers
+        text: with its name and the laptop that it's on. The three of them take turns, and nobody but Traefik can get through to them.
+  - id: code
+    title: Look at my projects
+    asks: https://git.thanaspapa.com/explore/repos
+    finds: Sends it to Gitea
+    stops:
+      - at: gitea
+        pod: gitea-public-readonly-proxy
+        name: A small proxy
+        does: Lets people read, nothing else
+        lead: A small proxy only lets people read.
+        text: Whoever tries to sign in or push something gets turned away, even if it's me, because I can only do that from my private network.
+      - at: gitea
+        does: Puts the page together
+        lead: Gitea puts the page together,
+        text: but it doesn't know by heart which projects there are, so it has to ask.
+      - at: postgres
+        does: Knows all of my projects
+        lead: PostgreSQL knows all of them
+        text: and tells Gitea. The password that Gitea needs for this is a new one every Monday.
+  - id: chess
+    title: Wake up Chess Review
+    asks: https://chess.thanaspapa.com/api/users
+    finds: Sends it to Chess Review
+    stops:
+      - at: chess
+        pod: http-wake
+        name: A small proxy
+        does: Asks Sablier if it can go on
+        lead: A small proxy holds on to it
+        text: and asks Sablier if it can go on. It has to, because Chess Review sleeps when nobody needs it.
+      - at: alarm-clock
+        does: Wakes the app if it's asleep
+        lead: Sablier wakes the app up
+        text: and only says yes once it's ready. If somebody was there in the last 30 minutes, the app is still awake, and you don't have to wait.
+      - at: chess
+        pod: chess
+        # The proxy only asks Sablier. It passes the request on by itself.
+        past: {at: chess, pod: http-wake}
+        does: Wants to know who plays
+        lead: Chess Review gets to work
+        text: as if it had been awake all along. It wants to know whose games it has, so there's one more stop.
+      - at: postgres
+        does: Has the players and their games
+        lead: PostgreSQL has the players and their games.
+        text: It never sleeps, because Gitea and others need it as well.
+
+back:
+  lead: The answer goes back the same way,
+  text: through the connection that's already open.

@@ -1,5 +1,6 @@
 // What the cluster uses and what isn't in it: Cloudflare, Tailscale, my PC and my phone.
 import { ink, lighter, paper } from "./ink.ts";
+import { print, type Logo } from "./logos.ts";
 import type { Pen } from "./pen.ts";
 import type { Spot } from "./sheets.ts";
 import { bubbles, corners, rounded, type Place } from "./space.ts";
@@ -42,9 +43,10 @@ export function cloudflare(pen: Pen, z: number, color: string, chosen: string, f
 const plate = corners([[53, 60], [12.5, 60], [12.5, 23], [-43, 23], [-43, -15.5], [53, -15.5]], 3.4);
 export const tail = { left: -43, thick: 1, color: "#2b2d33" };
 
-export function tailscale(pen: Pen, spots: Spot[] | null) {
+export function tailscale(pen: Pen, logo: Logo | undefined, spots: Spot[] | null) {
   pen.slab(plate, 0, 0, -tail.thick, tail.thick, tail.color, { top: tail.color });
-  pen.write("Tailscale", [-24.5, 17.4, 0], 5.4, { color: paper });
+  if (logo) print(pen, logo, pen.eye.at(-37.6, 17.4, 0), 5.6 / 24 * pen.eye.scale, paper);
+  pen.write("Tailscale", [-20.6, 17.4, 0], 5.4, { color: paper });
   if (spots) for (const [x, y, r] of [[-24.5, 17.4, 11], [32, 27, 13]] as const) { const [px, py] = pen.eye.at(x, y, 0); spots.push({ key: "tailnet", part: "tailnet", x: px, y: py, r: r * pen.eye.scale }); }
 }
 

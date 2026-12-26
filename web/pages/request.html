@@ -1,0 +1,24 @@
+{{define "stop"}}<li data-at="{{.At}}" data-pod="{{.Pod}}"{{with .Past.At}} data-past="{{.}}" data-past-pod="{{$.Past.Pod}}"{{end}} data-name="{{.Name}}" data-does="{{.Does}}"><b>{{.Lead}}</b> {{.Text}}<button type="button" class="live" aria-label="Show {{.Name}} in the drawing"></button></li>{{end -}}
+<section class="request" id="request" data-scene="request" data-color="in">
+  <h2>{{template "sheet" "in"}}<span>How a request gets in</span></h2>
+  <p>When you visit something at my home, your request has a few stops to make before anybody can answer it. That usually takes less time than reading this sentence, so the drawing shows it a lot slower. <span class="live">Pick one, and your browser will really send it.</span></p>
+  <ul class="chips live" id="requests">
+    {{range $i, $r := .Requests}}<li><button type="button" data-request="{{.ID}}" data-visit="{{.Asks}}" data-finds="{{.Finds}}" aria-pressed="{{eq $i 0}}">{{template "logo" .Logo}}{{.Title}}</button></li>
+    {{end}}
+  </ul>
+  <ol class="path" id="way">
+    {{range .Stops}}{{template "stop" .}}
+    {{end}}
+  </ol>
+  <div class="forks" id="forks">
+    {{range $i, $r := .Requests}}<div{{if eq $i 0}} data-chosen{{end}}>
+      <h3>{{.Title}}</h3>
+      <ol class="path">
+        {{range .Stops}}{{template "stop" .}}
+        {{end}}<li class="back" data-at="you" data-name="You"><b>{{$.Back.Lead}}</b> {{$.Back.Text}} <span class="took live"><span role="status"></span> <span></span></span><button type="button" class="live" aria-label="Show the way back in the drawing"></button></li>
+      </ol>
+      {{if eq .ID "who"}}<div class="ruler" id="ruler" hidden><span></span><span></span></div>{{end}}
+    </div>
+    {{end}}
+  </div>
+</section>

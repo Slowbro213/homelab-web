@@ -1,4 +1,4 @@
-// Everything else that one can do: wake an app, measure the way, follow a change, look at
+// Everything else that one can do: wake an app, order something, follow a change, look at
 // an hour of the day, read the log, and put it all back together. And nothing moves away
 // from whoever reads or taps.
 import { chapter, settle, still } from "./homelab.mjs";
@@ -23,15 +23,6 @@ export default async function ({ visitor, start, expect, picture }) {
       expect("the button is gone", await tab.run((name) => document.querySelector(`.nap[data-name="${name}"] button`).hidden, name), true);
       await picture(tab, "awake");
     }),
-    visit("cloudflare", async (tab) => {
-      await tab.clickOn("#measure");
-      const took = await tab.until(() => /tries\.$/.test(document.querySelector("#took").textContent) && document.querySelector("#took").textContent), split = /Cloudflare/.test(took);
-      // On a busy computer, the way to a made-up Cloudflare can take as long as all of it.
-      expect("how long it took", took, split ? /^It's \d+ ms to my home and back\. \d+ ms of it goes to Cloudflare, whose building near you is called MXP, like the airport, and \d+ ms from there to one of the laptops\./ : /^It's \d+ ms to my home and back\. That's/);
-      expect("the ruler", await tab.run(() => [...document.querySelectorAll("#ruler span")].filter((s) => s.checkVisibility()).map((s) => /^\d+ ms$/.test(s.textContent))), split ? [true, true] : []);
-      expect("it can be done again", await tab.run(text, "#measure"), "Again");
-      await picture(tab, "way");
-    }, 390, 844),
     visit("tux", async (tab) => {
       const tile = '[data-machine="tux"] [data-measure="cpu"]';
       const { x, y } = await tab.until((tile) => {
@@ -89,7 +80,7 @@ export default async function ({ visitor, start, expect, picture }) {
     }, 390, 844),
     ...[[390, 844], [1440, 900], [2560, 1440]].map(([width, height]) => visit("start", async (tab) => {
       const slides = {};
-      for (const [button, seconds] of [["#measure", 1.5], ["#orders li:last-child button", 0.5], ["#wishes li:last-child label", 0.5], ["#wishes button", 2.5],
+      for (const [button, seconds] of [["#requests button", 1.5], ["#orders li:last-child button", 0.5], ["#wishes li:last-child label", 0.5], ["#wishes button", 2.5],
         ["#book details:nth-of-type(2) summary", 0.5], ["#book details:nth-of-type(5) summary", 0.5], ['#pulls [data-do="one"]', 4]]) {
         await tab.run((button) => {
           const pressed = document.querySelector(button), top = () => pressed.getBoundingClientRect().top;

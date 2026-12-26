@@ -1,0 +1,4 @@
+<svg id="logos" hidden>{{range .Logos}}
+<symbol id="logo-{{.ID}}" viewBox="-14 -14 28 28">{{.Paths}}</symbol>{{end}}
+</svg>
+{{define "logo"}}{{with .}}<svg class="logo" aria-hidden="true"><use href="#logo-{{.}}"/></svg>{{end}}{{end}}

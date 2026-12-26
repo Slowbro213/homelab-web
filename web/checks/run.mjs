@@ -11,7 +11,7 @@ import { openChromium } from "./chromium.mjs";
 import { openFirefox } from "./firefox.mjs";
 import { build, start, stop } from "./homelab.mjs";
 
-const all = ["page", "drawing", "press", "states", "guards", "rest", "keys", "plain", "calm"];
+const all = ["page", "drawing", "request", "press", "states", "guards", "rest", "keys", "plain", "calm"];
 const chosen = process.argv.length > 2 ? process.argv.slice(2) : all, pictures = process.env.PICTURES;
 const unknown = chosen.filter((name) => !all.includes(name));
 if (unknown.length) throw new Error(`There's no check called ${unknown.join(" or ")}. There are ${all.join(", ")}.`);

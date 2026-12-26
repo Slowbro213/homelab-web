@@ -10,7 +10,8 @@ import { build, settle, start, stop } from "../checks/homelab.mjs";
 const here = (name) => new URL(name, import.meta.url);
 
 await build();
-const [browser, { address }] = await Promise.all([openFirefox(), start()]);
+// With less motion, no question is on its way through the drawing.
+const [browser, { address }] = await Promise.all([openFirefox({ calm: true }), start()]);
 const snap = async (tab, name, format) => {
   const { data } = await tab.send("browsingContext.captureScreenshot", { origin: "viewport", format });
   await writeFile(here(name), Buffer.from(data, "base64"));

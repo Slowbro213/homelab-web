@@ -8,9 +8,12 @@
 .columns { display: grid; grid-template-columns: repeat(var(--bn), calc(var(--bw) * var(--t))); gap: var(--t) calc(var(--bg) * var(--t)); align-items: start; }
 .columns ul { display: contents; }
 
+/* The titles stay within the first column on narrow walls, so lines get past them. */
+@media (max-width: 599px) { .zone h3 { height: auto; } .zone h3 span { display: block; max-width: calc(var(--bw) * var(--t)); text-wrap: balance; } }
 @media (max-width: 359px) { .wall { --bw: 5; } }
-@media (min-width: 384px) { .wall { --bw: 7; --bg: 1; } }
-@media (min-width: 408px) { .wall { --bg: 2; } }
+@media (min-width: 384px) { .wall { --bg: 3; } }
+@media (min-width: 408px) { .wall { --bw: 7; --bg: 2; } }
+@media (min-width: 432px) { .wall { --bg: 3; } }
 @media (min-width: 480px) { .wall { --bw: 8; } }
 @media (min-width: 600px) { .wall { --bw: 6; --bn: 3; --bg: 3; } }
 @media (min-width: 768px) { .wall { --bn: 4; --bg: 2; } }

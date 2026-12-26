@@ -30,6 +30,10 @@ The order kept every step harmless until the next one:
    | Deploy command | `npx wrangler deploy` |
    | Variables for the build | `SKIP_DEPENDENCY_INSTALL=1`, because the build command does that itself, without scripts |
 
+   GitHub only tells Cloudflare about a push if Cloudflare's app may see the repo. That's set at
+   <https://github.com/settings/installations>, under "Cloudflare Workers and Pages". Until then, `npx wrangler deploy` puts
+   the page online after `./build.sh`.
+
 Before any of this, all of it had run on a copy, see `dev/copy.sh`.
 
 ## What to look at after a change
@@ -57,6 +61,6 @@ SITE=https://homelab.thanaspapa.com KEYHOLE=https://keyhole.thanaspapa.com node 
 |---|---|
 | The five buttons and the guards | `replicas: 0` in `deploy/k8s/glove.yaml` in keyhole's repo. The page says that glove isn't running, and the rest goes on. |
 | A version of the page | `npx wrangler rollback`, or a push that undoes the commit. |
-| The page | `npx wrangler delete`. It also takes away the address. |
+| The page | `npx wrangler delete`. Look under DNS whether the address is gone too. The certificate stays under SSL/TLS until it's deleted there. |
 
 What's in the cluster has to go through Git. Argo CD undoes what's only changed there, which is the point of the fifth button.

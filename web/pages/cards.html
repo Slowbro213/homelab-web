@@ -25,4 +25,5 @@
   {{if or .Visit .Code .Read}}<p class="more">{{with .Visit}}<a href="{{.}}">Go there</a>{{end}} {{with .Code}}<a href="{{.}}">The code</a>{{end}} {{with .Read}}<a href="{{note .}}">My notes</a>{{end}}</p>{{end}}
 </article>
 {{end}}
+{{template "line.html" .}}
 </div>

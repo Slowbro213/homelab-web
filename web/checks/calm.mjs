@@ -2,7 +2,7 @@
 import { chapter, settle } from "./homelab.mjs";
 import { sleep } from "./firefox.mjs";
 
-const chapters = ["start", "tux", "cloudflare", "request", "brain", "pull", "guards", "all"];
+const chapters = ["start", "tux", "cloudflare", "request", "brain", "pull", "guards", "lines", "all"];
 
 export default async function ({ visitor, start, expect }) {
   const { address } = await start();

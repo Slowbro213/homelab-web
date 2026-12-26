@@ -20,7 +20,7 @@ export const plans: Record<string, Plan> = {
   zot: { at: [12, 5.8], size: 7.8 }, vault: { at: [23.8, 5.8], size: 8 }, velero: { at: [35.4, 5.8], size: 7.6 },
   // An eye, with nobody in front of the pupil
   prometheus: { at: [-22.5, -6.6], size: 9.6, crew: { x: -26.5, y: 0, w: 25, d: 23 }, big: 5.4 },
-  loki: { at: [20.4, -8.2], size: 9, crew: { x: 25.5, y: -8, w: 21, d: 13 }, big: 5 },
+  loki: { at: [20.4, -8.2], size: 9, crew: { x: 24, y: -8, w: 18, d: 13 }, big: 5 },
   kyverno: { at: [21, 7], size: 8.6, crew: { x: 26.5, y: 7.4, w: 16, d: 9 }, big: 5 },
   disks: { at: [35.6, 0.2], size: 7, crew: { x: 42, y: 0.2, w: 5.4, d: 5.4 }, big: 5.4 },
   // Three wheels

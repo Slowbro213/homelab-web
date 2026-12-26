@@ -2,7 +2,7 @@
 import { isOld, type News } from "../live/connection.ts";
 import type { Homelab } from "../live/homelab.ts";
 import { share, type Share } from "../live/pods.ts";
-import type { Lamp, Pod } from "../live/protocol.ts";
+import type { Lamp, LogLine, Pod } from "../live/protocol.ts";
 import { arrange, empty, slide, type Block, type Seat } from "../model/arrange.ts";
 import * as glovebox from "../model/glovebox.ts";
 import { isHome } from "../model/laptops.ts";
@@ -53,6 +53,9 @@ export class Stage {
   #moves = new Map<Block, { own: Seat; town: Seat }>();
   #seen: { panel: News["panel"]; lamps: Lamp[] | null; old: boolean } | null = null;
   #title = "";
+  /** Where the name of what's chosen is, if that's not at the block with its logo. */
+  #named = "";
+  #chosen = "";
   #pointed: Set<string> | null = null;
   /** The layers on the way of the request that somebody follows. */
   #passed = scenes.request!;
@@ -101,20 +104,27 @@ export class Stage {
     requestAnimationFrame(this.#frame);
   }
 
-  /** Shows where one part is and what it has to do with others, and nothing if there's no name. */
-  choose(id: string, title = "", rules: Rule[] = []) {
+  /** Shows where one part is and what it has to do with others, and nothing if there's no name. Its own name can be at one of its pods. A laptop has no layer, so something else has to say which one it's about. */
+  choose(id: string, title = "", rules: Rule[] = [], at = "", layer = "") {
+    this.#chosen = layer;
     this.model.chosen = id;
     this.model.rules = rules;
     this.#title = title;
+    this.#named = at;
     this.wake();
   }
 
-  /** Says what matters until the next chapter. Sheets without anything that matters step back. */
-  point(parts: string[] | null) {
+  /** Says what matters until the next chapter. Sheets without anything that matters step back, and so does everything but one `layer`. */
+  point(parts: string[] | null, layer = "") {
     this.model.focus = parts && new Set(parts);
-    this.#pointed = parts && this.#zones(parts);
+    this.#pointed = parts && (layer ? new Set([layer]) : this.#zones(parts));
     this.wake();
   }
+
+  /** Whether a part or a laptop can be seen in this chapter, without going anywhere else for it. */
+  shows(part: string): boolean { return this.#shows(toward(this.here, this.#side), part); }
+  /** The parts on a layer. */
+  parts(layer: string): string[] { return this.#parts.filter((p) => p.zone === layer).map((p) => p.id); }
 
   /** Puts everything back together, or takes it apart again. */
   close(closed: boolean) {
@@ -145,6 +155,12 @@ export class Stage {
   pod(part: string, like = ""): string { return (this.model.main(part, like) ?? this.model.main(part, `asleep-${part}-${like}`) ?? this.model.main(part))?.key ?? ""; }
   /** The way that a question takes, as far as it can be seen. */
   way(to: string | null): string[] { return ["you", "cloud-names", "cloud-line", this.pod("tunnel"), this.pod("traefik", "traefik"), ...(to ? [to] : [])]; }
+
+  /** The way of a line from the logs: Alloy picks it up on the laptop where it was written, Loki keeps it, and lookout tells keyhole about it. */
+  road(writer: string, { on = "", pod }: LogLine): string[] {
+    const alloy = this.model.layers.flatMap((l) => l.blocks).find((b) => b.part === "loki" && b.there && b.key.startsWith("alloy") && b.round === (on === "cachyos"));
+    return [writer ? this.pod(writer, pod) : on, alloy?.key ?? "", this.pod("loki"), this.pod("keyhole", "lookout"), this.pod("keyhole", "keyhole"), "you"].filter(Boolean);
+  }
 
   // ---- what's in it ----
 
@@ -263,10 +279,10 @@ export class Stage {
       for (const tell of this.moved) tell(here);
     }
     if (this.#closed) return packed;
-    const { chosen, rules } = this.model, seen = chosen ? this.#zones([chosen, ...rules.flatMap((r) => [r.from, r.to])]) : this.#pointed;
+    const { chosen, rules } = this.model, about = chosen ? this.#zones([chosen, ...rules.flatMap((r) => [r.from, r.to])]) : this.#pointed, seen = about?.size || !this.#chosen ? about : new Set([this.#chosen]);
     if (chosen && !this.#shows(goal, chosen)) return toward(this.#home(chosen), this.#side);
     if (!seen?.size) return goal;
-    return { ...goal, at: Object.fromEntries(Object.entries(goal.at).map(([id, level]) => [id, isLayer(id) && !seen.has(id) ? { ...level, see: level.see * 0.34 } : level])) };
+    return { ...goal, at: Object.fromEntries(Object.entries(goal.at).map(([id, level]) => [id, isLayer(id) && !seen.has(id) && level.see > 0.5 ? { ...level, see: level.see * 0.34 } : level])) };
   }
 
   #zone(part: string) { return this.#parts.find((p) => p.id === part)?.zone; }
@@ -407,7 +423,7 @@ export class Stage {
       const title = this.#parts.find((p) => p.id === over.part)?.title;
       if (title) model.labels.push({ at: over.key, text: title });
     }
-    if (chosen && this.#title) model.labels.push({ at: place(chosen), text: this.#title, strong: true });
+    if (chosen && this.#title) model.labels.push({ at: this.#named && model.place(this.#named) ? this.#named : place(chosen), text: this.#title, strong: true });
   }
 }
 

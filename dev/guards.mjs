@@ -20,18 +20,24 @@ async function ask(choice, visitor) {
 }
 
 const all = Array.from({ length: 2 ** switches.length }, (_, n) => switches.filter((_, i) => n >> i & 1).join(","));
-const texts = new Map(), counts = {}, times = [], unclear = [];
+const texts = new Map(), counts = {}, times = [], unclear = [], silent = [], answers = new Map();
 for (const [i, choice] of all.entries()) {
   await wait(500); // Everyone together may ask twice a second.
-  const { result, by, reasons, ms } = await ask(choice, 1 + i % 60);
+  const { result, by, reasons, ms, line } = await ask(choice, 1 + i % 60);
   times.push(ms);
   const who = result === "stopped" ? by : result;
   counts[who] = (counts[who] ?? 0) + 1;
   if (result === "unclear") unclear.push(choice);
+  // Visitors can read the original answer. One without a line has something in it that isn't on keyhole's list.
+  if (!line) silent.push(choice);
+  else answers.set(by ?? result, line.text.map((t) => t === null ? "[...]" : typeof t === "string" ? t : t[1]).join(""));
   if (result === "passed") console.log(`passed: ${choice || "nothing switched on"}`);
   for (const r of reasons) texts.set(`${by} | ${r.rule} | ${r.text}`, choice);
 }
 console.log(counts, `${Math.min(...times)} to ${Math.max(...times)} ms`);
 if (unclear.length) console.log("unclear:", unclear);
+if (silent.length) console.log("without the original answer:", silent);
+for (const [who, text] of answers) console.log(`\n${who} says: ${text}`);
+console.log();
 for (const [text, choice] of [...texts].sort()) console.log(`${text}   (${choice})`);
-process.exitCode = counts.passed === 1 && !unclear.length ? 0 : 1;
+process.exitCode = counts.passed === 1 && !unclear.length && !silent.length ? 0 : 1;

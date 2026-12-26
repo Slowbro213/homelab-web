@@ -3,7 +3,7 @@ import { between, type Place, type View } from "./space.ts";
 
 /** How high something floats, and how well it can be seen. Whatever isn't `sorted` still stands in the town. */
 export type Level = { z: number; see: number; sorted: number };
-export type LineName = "you" | "tunnel" | "nixos" | "git" | "terraform" | "tail" | "look" | "act";
+export type LineName = "you" | "tunnel" | "nixos" | "git" | "terraform" | "tail" | "look" | "act" | "logs";
 export type Scene = {
   view: View;
   at: Record<string, Level>;
@@ -59,6 +59,7 @@ export const scenes: Record<string, Scene> = {
   you: scene({ look: [-19, 0, 31], wide: 58, high: 74, yaw: -0.74, pitch: 0.6, at: { kubernetes: [6, 0.8], you: [38] }, lines: { you: 1, look: 1, act: 1 } }),
   pull: scene({ look: [-5.5, 0, 43], wide: 65, high: 78, yaw: -0.68, pitch: 0.58, at: { kubernetes: [6, 0.16], you: [30], in: [62, 0.3] }, lines: { you: 1 } }),
   guards: scene({ look: [0, 0, 15], wide: 74, high: 78, yaw: -1.02, pitch: 0.52, town: 0, gates: 1, at: { kubernetes: [4] } }),
+  lines: scene({ ...far, look: [0, 0, 47], wide: 90, high: 124, at: { ...both, nixos: [8], kubernetes: [14], keep: [24], watch: [37], run: [58], visit: [72], you: [89] }, lines: { you: 1, logs: 1 } }),
   log: scene({ ...far, look: [0, 0, 51], wide: 90, high: 128, at: { ...both, ...stack } }),
   all: whole,
 };

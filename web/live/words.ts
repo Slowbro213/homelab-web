@@ -1,5 +1,6 @@
 // The sentences about the line to the homelab, and about what visitors do to it.
 import { isOld, type News } from "./connection.ts";
+import type { Logs } from "./logs.ts";
 import type { Experiment, Run, StepName } from "./protocol.ts";
 import type { Recording } from "./replay.ts";
 import type { Count } from "./tape.ts";
@@ -74,6 +75,18 @@ export function status(news: News, now: number): { good: boolean; bad?: boolean;
   const down = news.panel?.machines.filter((m) => m.up === false).map((m) => m.name) ?? [];
   const more = down.length ? `, but ${list(down)} ${down.length > 1 ? "are" : "is"} down` : news.here && news.here > 1 ? `, and ${news.here} of you are here` : "";
   return { good: !down.length, bad: down.length > 0, text: `${news.panel?.pretend ? "Made up" : "Live"}, ${ago < 2 ? "just now" : `${ago} s ago`}${more}` };
+}
+
+/** How good the logs are, above a list with `count` lines. Lookout reads them at least twice a minute. */
+export function reading({ recorded, kept, lost, looked, lines, pretend }: Pick<Logs, "recorded" | "kept" | "lost" | "looked" | "lines" | "pretend">, there: boolean | null, count: number, now: number): string {
+  if (recorded) return kept ? `My homelab doesn't answer. Recorded on ${day.format(kept.log.at)}.` : "My homelab doesn't answer, and I can't get to the recording either.";
+  if (there === false) return "My homelab doesn't answer anymore, so nothing new comes in.";
+  if (lost) return "I can't get to the logs right now.";
+  if (there === null || looked === undefined || !lines.length && looked !== null) return "Looking for the logs.";
+  if (looked === null) return "Lookout hasn't read the logs yet.";
+  const ago = Math.max(0, Math.round((now - looked) / 1000));
+  if (ago > 150) return `Lookout hasn't got to the logs for ${many(Math.round(ago / 60), "minute")}, so there may be newer lines.`;
+  return `The newest of ${many(count, `${pretend ? "made-up " : ""}line`)}, read ${ago < 2 ? "just now" : `${ago} s ago`}.`;
 }
 
 export type Button = { can: boolean; text: string };

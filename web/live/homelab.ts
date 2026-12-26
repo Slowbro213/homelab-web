@@ -1,8 +1,9 @@
 // The homelab, as far as this page can reach: what's in it, who answers, and what visitors may do to it.
 import { Connection, type News } from "./connection.ts";
+import { Logs } from "./logs.ts";
 import { play, stop, type Played } from "./player.ts";
 import { boxed } from "./pods.ts";
-import { read, type Day, type Experiment, type Lamp, type Panel, type Verdict } from "./protocol.ts";
+import { read, type Day, type Experiment, type Lamp, type Log, type LogLine, type Panel, type Run, type Verdict } from "./protocol.ts";
 import { Runs, type Follower } from "./runs.ts";
 import { Tape } from "./tape.ts";
 import { path } from "./verdict.ts";
@@ -14,6 +15,7 @@ const quietly = 1000, closely = 250, seldom = 5000, patience = 6000, unreachable
 
 export class Homelab {
   tape = new Tape();
+  logs: Logs;
   /** The run that this visitor has started. */
   mine: number | null = null;
   #address: string;
@@ -22,6 +24,9 @@ export class Homelab {
   #runs = new Runs(this.tape);
   #hearers: ((news: News) => void)[] = [];
   #answers: ((answer: Answer) => void)[] = [];
+  #readers: ((news: LogLine[]) => void)[] = [];
+  #log: Log | null = null;
+  #reading = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
   #curious = false;
   #visible = false;
@@ -29,11 +34,15 @@ export class Homelab {
   #day: { day: Day; asked: number } | null = null;
   #boxed: { panel: Panel | null; lamps: Lamp[] | null } = { panel: null, lamps: null };
 
-  constructor(address: string) {
+  /** `lines` is where the recording of the logs is. */
+  constructor(address: string, lines: string) {
     this.#address = address;
-    this.#line = new Connection(address, ({ there }) => {
+    this.logs = new Logs(address, lines, (news) => { for (const tell of this.#readers) tell(news); });
+    this.#line = new Connection(address, ({ there, crowded, log }) => {
       // Nobody needs a recording any more.
       if (there && this.#played) { stop(); this.#played = null; }
+      this.logs.reach(there, !crowded);
+      if (log && log !== this.#log) this.logs.hear(this.#log = log);
       this.#tell();
     });
   }
@@ -54,11 +63,14 @@ export class Homelab {
   hear(what: (news: News) => void) { this.#hearers.push(what); what(this.news); }
   answered(what: (answer: Answer) => void) { this.#answers.push(what); }
   follow(who: Follower) { this.#runs.follow(who); }
+  /** Tells about new lines in the logs, and about everything else that has changed there. */
+  written(what: (news: LogLine[]) => void) { this.#readers.push(what); }
 
   /** Says whether anybody looks at the page. */
   watch(visible: boolean) {
     this.#visible = visible;
     this.#line.watch(visible);
+    this.logs.want(visible && this.#reading);
     this.#next(0);
   }
 
@@ -67,6 +79,21 @@ export class Homelab {
     if (curious === this.#curious) return;
     this.#curious = curious;
     this.#next(0);
+  }
+
+  /** Says whether anybody looks at a place where all lines can be read. */
+  read(curious: boolean) {
+    if (curious === this.#reading) return;
+    this.#reading = curious;
+    this.logs.want(this.#visible && curious);
+  }
+
+  /** Everything that's been written down about a run, in the order in which it happened, and when that began. */
+  words(run: Run): { start: number; lines: LogLine[] } {
+    const { words } = this.#line.news, played = run.id < 0;
+    const told = played ? this.logs.kept?.words[run.what]?.lines ?? [] : words?.run === run.id ? words.lines : [];
+    const start = told.find((l) => l.kind === "glove.wish")?.at ?? run.at * 1000;
+    return { start, lines: [...told, ...played ? [] : this.logs.around(run, start)].sort((a, b) => a.at - b.at) };
   }
 
   #tell() {
@@ -116,6 +143,7 @@ export class Homelab {
   /** Really breaks something, or plays how that went another time. Returns what keyhole had against it, or nothing. */
   async press(what: Experiment): Promise<string> {
     if (this.#line.news.there === false) {
+      void this.logs.keep().then(() => this.#tell());
       play(what, (played) => {
         this.#played = played && { ...played, boxAt: Date.now() };
         this.#tell();

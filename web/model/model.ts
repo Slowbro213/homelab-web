@@ -12,15 +12,15 @@ import { shapes, system, thick } from "./shapes.ts";
 import { blocks, film, moving, type Crew, type Growth, type Sheet, type Spot } from "./sheets.ts";
 import { between, limit, type Place, type Point } from "./space.ts";
 
-/** Something on its way: a question from a visitor, something that a visitor wishes for, or a change of mine. */
-export type Dot = { path: string[]; from: number; lasts: number; kind: keyof typeof dots; back: boolean; lost?: boolean };
+/** Something on its way: a question from a visitor, something that a visitor wishes for, a change of mine, or a line from the logs. */
+export type Dot = { path: string[]; from: number; lasts: number; kind: keyof typeof dots | "slip"; back: boolean; lost?: boolean };
 /**
  * A request that one can follow. Its way goes through all these places, `here` is where it is (1.5 is halfway from the second
  * one to the third), and `far` is how far it has been.
  */
 export type Trip = { way: string[]; here: number; far: number; say: { name: string; does: string } | null; lost: boolean };
-/** Two parts, of which the first may talk to the second. */
-export type Rule = { from: string; to: string };
+/** Two parts, of which the first may talk to the second. If it's about two pods, those are the `ends`. */
+export type Rule = { from: string; to: string; ends?: readonly [string, string] };
 export type Label = { at: string; text: string; strong?: boolean };
 
 const nothing: Level = { z: 0, see: 0, sorted: 0 };
@@ -284,8 +284,8 @@ export class Model {
 
   /** Who may talk to the chosen part, and to whom it may talk. Each string is plugged into the one that gets asked. */
   #strings() {
-    const { pen } = this, { eye } = pen, end = (part: string) => this.place(this.main(part)?.key ?? "");
-    const strings = this.rules.map(({ from, to }) => [end(from), end(to)]).filter((s): s is [Place, Place] => s[0] !== null && s[1] !== null).map(([a, b]) => {
+    const { pen } = this, { eye } = pen, end = (part: string, pod = "") => this.place(pod) ?? this.place(this.main(part)?.key ?? "");
+    const strings = this.rules.map(({ from, to, ends = [] }) => [end(from, ends[0]), end(to, ends[1])]).filter((s): s is [Place, Place] => s[0] !== null && s[1] !== null).map(([a, b]) => {
       const up = 2 + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * 0.16;
       return [eye.at(...a), eye.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 + up * 2), eye.at(...b)] as const;
     });
@@ -295,14 +295,15 @@ export class Model {
 
   /** What keyhole's programs have to do with each other, and with everything else. */
   #programs(thin: (name: LineName, places: (Place | null)[], look?: Parameters<Pen["wire"]>[1]) => void) {
-    const top = (like: string) => this.place(this.main("keyhole", like)?.key ?? "");
-    const [keyhole, lookout, glove] = [top("keyhole"), top("lookout"), top("glove")], ground = this.level("kubernetes").z + thick;
+    const top = (part: string, like = "") => this.place(this.main(part, like)?.key ?? "");
+    const [keyhole, lookout, glove] = ["keyhole", "lookout", "glove"].map((program) => top("keyhole", program)) as [Place | null, Place | null, Place | null], ground = this.level("kubernetes").z + thick;
     if (lookout) {
       const below: Place = [lookout[0], lookout[1], ground];
       this.#places.set("town", below);
       thin("look", [[lookout[0], lookout[1], this.level("you").z], below], { dash: [4, 4] });
     }
     thin("look", [lookout, keyhole], { width: 1.6 });
+    thin("logs", [top("loki"), lookout, keyhole], { width: 1.6 });
     thin("act", [keyhole, glove], { width: 1.6 });
     if (!glove) return;
     const edge: Place = [Math.sign(glove[0]) * glovebox.box.w / 2, glove[1], glove[2]];
@@ -335,7 +336,7 @@ export class Model {
       const stops = path.map((key) => this.spot(key)).filter((p) => p !== null);
       if (stops.length < 2 || time < from) continue;
       const way = back && !lost ? [...stops, ...stops.slice(0, -1).reverse()] : stops, t = (time - from) / lasts, here = along(way, t), late = limit((t - 1) / 0.35);
-      pen.see = (1 - late) * (kind === "change" ? 1 : you);
+      pen.see = (1 - late) * (kind === "change" || kind === "slip" ? 1 : you);
       if (t < 1) {
         for (let i = 0; i < 6; i++) pen.line([along(way, Math.max(0, t - 0.024 * (i + 1))), along(way, Math.max(0, t - 0.024 * i))], 2.8 - i * 0.42);
       }
@@ -343,9 +344,23 @@ export class Model {
         const [x, y] = here;
         pen.line([[x - 6, y - 6], [x + 6, y + 6]], 3, trouble);
         pen.line([[x + 6, y - 6], [x - 6, y + 6]], 3, trouble);
-      } else if (t < 1) { const [r, color] = dots[kind]; pen.dot(here, r, color || this.color("you"), ink, 2.2); }
+      } else if (t < 1 && kind === "slip") this.#slip(here);
+      else if (t < 1) { const [r, color] = dots[kind as keyof typeof dots]; pen.dot(here, r, color || this.color("you"), ink, 2.2); }
     }
     pen.see = 1;
+  }
+
+  /** A piece of paper with something written on it. */
+  #slip([x, y]: Point) {
+    const { c } = this.pen;
+    c.fillStyle = paper;
+    c.strokeStyle = ink;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.rect(x - 6, y - 7.5, 12, 15);
+    c.fill();
+    c.stroke();
+    for (const [up, long] of [[-3.4, 6.5], [0, 7.5], [3.4, 4.5]] as const) this.pen.line([[x - 3.7, y + up], [x - 3.7 + long, y + up]], 1.1);
   }
 
   #trip({ way, here, far, say, lost }: Trip) {

@@ -167,10 +167,11 @@ summary::marker { color: var(--quiet); }
   .chapters section > *, .all > * { max-width: 100%; }
   /* These get longer when somebody presses something in them. They begin where they'd begin in the middle, and only grow
      downwards, so that nothing slides away under the finger. */
-  .chapters :is(.request, .pull, .guards, .log) { justify-content: flex-start; padding-top: max(clamp(28px, 10vh, 90px), 50vh - var(--half)); }
+  .chapters :is(.request, .pull, .guards, .lines, .log) { justify-content: flex-start; padding-top: max(clamp(28px, 10vh, 90px), 50vh - var(--half)); }
   .request { --half: 400px; }
   .pull { --half: 460px; }
   .guards { --half: 440px; }
+  .lines { --half: 480px; }
   .log { --half: 360px; }
 }
 

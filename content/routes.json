@@ -64,6 +64,7 @@
   },
   "keyhole": {
     "asks": [
+      "loki",
       "prometheus"
     ]
   },

@@ -33,6 +33,17 @@ function start(answer: () => Promise<string> = async () => panel) {
 const settle = () => new Promise(setImmediate);
 test.afterEach(() => mock.timers.reset());
 
+test("hears what's in the logs", () => {
+  const { line, stream } = start();
+  stream().say("log", JSON.stringify(live.log[0].answer));
+  stream().say("words", JSON.stringify(live.words[0].answer));
+  const { there, log, words } = line.news;
+  assert.deepEqual([there, log, words], [true, live.log[0].answer, live.words[0].answer]);
+  // One in a version that this page doesn't know changes nothing.
+  stream().say("log", '{"v": 3}');
+  assert.equal(line.news.log, log);
+});
+
 test("listens, and knows how old a reading is", () => {
   const { line, stream } = start();
   assert.equal(line.news.there, null);

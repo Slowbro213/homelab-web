@@ -151,9 +151,10 @@ parts:
     face: loki
     space: logging
     zone: watch
-    usual: 6
+    usual: 7
     what: Loki stores the logs of every program for a week, so I can also look at programs which don't exist anymore.
     why: I had forgotten one line in its settings, so nothing was deleted for seven months.
+    here: {chapter: lines, says: Read some of it}
     read: kubernetes/monitoring-and-logging
 
   - id: kyverno

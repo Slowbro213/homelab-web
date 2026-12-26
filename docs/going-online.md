@@ -40,6 +40,8 @@ Before any of this, all of it had run on a copy, see `dev/copy.sh`.
 - The line under the drawing says "Live", and every part has its blocks.
 - Press all five buttons under "Now pull one out". The last one should be undone by Argo CD, not by glove. The list below says
   who it was.
+- Read a line under "What they all write down", and one behind a step of the experiment. What's on the list in keyhole's repo gets
+  out, and the rest is blacked out.
 - Show the guards a request with only "Take whatever image is the latest". That's the one that gets as far as Kyverno.
 - Measure the way under "Cloudflare". It should name the building that's near you.
 - Wake one of the apps.
@@ -51,8 +53,11 @@ The recordings are what the buttons play while the homelab is off. After a chang
 really breaks the three, five times:
 
 ```bash
-SITE=https://homelab.thanaspapa.com KEYHOLE=https://keyhole.thanaspapa.com node dev/record.mjs one all new bad drift
+SITE=https://homelab.thanaspapa.com KEYHOLE=https://keyhole.thanaspapa.com node dev/record.mjs one all new bad drift log
 ```
+
+`log` is for the lines from the logs, which visitors can read then, too. They come through a small window in front of Loki,
+`log-window` in the homelab repo, which always asks the same questions. Lookout says "Logs: All is well" when it gets through.
 
 ## Taking it back
 

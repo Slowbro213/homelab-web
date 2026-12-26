@@ -89,21 +89,21 @@ export function about(line: LogLine, spots: Spot[]): string | undefined {
   return owner(spots, space.slice(space.lastIndexOf("/") + 1), first("name", "pod") || line.pod || "")?.id;
 }
 
+const date = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 const day = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" });
 const clock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 const exact = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" });
-const hour = (at: number) => Math.floor(at / 3_600_000);
 
-/** How often it came, when, and where. In a recording, nothing is a minute ago. */
+/** How often it came within an hour, when, and where. In a recording, nothing is a minute ago. This has to fit into one line on a phone, or the list would jump while time goes by. */
 export function when({ at, on, times }: LogLine, now: number, recorded: boolean): string {
-  const often = times ? `${times} times ${!recorded && hour(at) === hour(now) ? "this" : "in an"} hour` : "";
-  return [often, recorded ? `${day.format(at)}, ${clock.format(at)}` : `${often ? "last " : ""}${ago(now, at)}`, on ? `on ${on}` : ""].filter(Boolean).join(", ");
+  const often = times ? `${times} times` : "";
+  return [often, recorded ? `${date.format(at)}, ${clock.format(at)}` : `${often ? "last " : ""}${ago(now, at)}`, on ? `on ${on}` : ""].filter(Boolean).join(", ");
 }
 
 /** The same to the second, for whoever compares it with what's written in the line. */
 export function moment({ at, on, times, since }: LogLine, now: number): string {
-  const date = day.format(at), today = date === day.format(now) ? "Today" : date;
-  return `${today} at ${exact.format(at)}${on ? `, on ${on}` : ""}. ${times && since ? `There were ${times} like it since ${exact.format(since)}, and this is the last one. ` : ""}That's by your clock.`;
+  const then = day.format(at), today = then === day.format(now) ? "Today" : then;
+  return `${today} at ${exact.format(at)} your time${on ? `, on ${on}` : ""}.${times && since ? ` It's the last of ${times} like it since ${clock.format(since)}.` : ""}`;
 }
 
 // Nobody goes through more than that.
@@ -129,7 +129,7 @@ export class Journal {
 const steps: Record<string, StepName[]> = {
   "glove.wish": ["asked"], "glove.released": ["changed", "reverted"], "glove.scaled": ["changed", "helped"], "glove.deleted": ["deleted"],
   "event.made": ["made"], "event.placed": ["placed"], "event.pulled": ["started"], "event.created": ["started"], "event.started": ["started"], "event.unready": ["started"],
-  "event.stopped": ["deleted"], "event.deleted": ["deleted"], "pod.ready": ["ready"], "k3s.up": ["ready"], "k3s.refused": ["gone", "deleted"],
+  "event.stopped": ["deleted"], "event.deleted": ["deleted"], "pod.ready": ["ready"], "k3s.up": ["ready"], "k3s.refused": ["gone", "deleted"], "systemd.ended": ["gone"],
   "argocd.differs": ["reverted"], "argocd.sync": ["reverted"], "argocd.synced": ["reverted"],
 };
 

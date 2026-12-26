@@ -59,6 +59,9 @@ refused "scaling it the usual way"        "is forbidden"     api PATCH /apis/app
 refused "deleting the Deployment"         "is forbidden"     "${glove[@]}" -n glovebox delete deployment lamp
 refused "a pod in the glovebox"           "is forbidden"     "${glove[@]}" -n glovebox run visitor --image docker.io/library/nginx:1.29.4
 refused "a shell in a lamp"               "is forbidden"     api POST "/api/v1/namespaces/glovebox/pods/$(kubectl -n glovebox get pods -o jsonpath='{.items[0].metadata.name}')/exec?command=sh" ''
+works   "what happens in the glovebox"    "${glove[@]}" -n glovebox get events
+refused "what happens elsewhere"          "is forbidden"     "${glove[@]}" get events -A
+refused "a made-up event"                 "is forbidden"     api POST /api/v1/namespaces/glovebox/events '{}'
 refused "a lamp's log"                    "is forbidden"     "${glove[@]}" -n glovebox logs deployment/lamp
 refused "deleting keyhole"                "is forbidden"     "${glove[@]}" -n keyhole delete pod -l app.kubernetes.io/name=keyhole
 refused "changing keyhole"                "is forbidden"     "${glove[@]}" -n keyhole patch deployment keyhole --type merge -p '{"spec":{"replicas":0}}'
@@ -89,6 +92,7 @@ refused "reading secrets"                 "is forbidden"     "${lookout[@]}" get
 refused "Argo CD's settings"              "is forbidden"     "${lookout[@]}" -n argocd get configmaps
 refused "reading pods with their settings" "is forbidden"    "${lookout[@]}" get pods -A
 refused "a log"                           "is forbidden"     "${lookout[@]}" -n keyhole logs deployment/keyhole
+refused "a log through Kubernetes"        "is forbidden"     "${lookout[@]}" get --raw /api/v1/namespaces/logging/services/loki-gateway:80/proxy/loki/api/v1/labels
 refused "deleting a lamp"                 "is forbidden"     "${lookout[@]}" -n glovebox delete pod --all
 
 exit $wrong

@@ -1,21 +1,24 @@
 // The three programs that visitors may break, and what happens to them.
 import type { Answer, Homelab } from "../live/homelab.ts";
-import type { Experiment, Run } from "../live/protocol.ts";
-import { plans, recorded, report, seconds, story } from "../live/words.ts";
+import { behind } from "../live/lines.ts";
+import type { Experiment, LogLine, Run } from "../live/protocol.ts";
+import { plans, recorded, report, seconds, story, type Told } from "../live/words.ts";
 import { all, get, make, say } from "./dom.ts";
+import { known } from "./kinds.ts";
+import { read } from "./reader.ts";
 import type { Stage } from "./stage.ts";
 
-const hint = "These three pods are shared by everybody who's here right now, so somebody else may be faster than you.";
+const shared = "These three pods are shared by everybody who's here right now, so somebody else may be faster than you.";
 
 export function begin(homelab: Homelab, stage: Stage) {
-  const box = get("pulls"), keys = all<HTMLButtonElement>("button", box), answer = get("answer"), [who, how] = [answer.querySelector("b")!, answer.querySelector("span")!], plan = get("plan"), list = get("story");
+  const box = get("pulls"), keys = all<HTMLButtonElement>("button", box), answer = get("answer"), [who, how] = [answer.querySelector("b")!, answer.querySelector("span")!], plan = get("plan"), list = get("story"), hint = get("behind");
   let sending = false, over: Experiment | null = null, said: { title: string; text: string; until: number } | null = null, shown = "", last: Answer | null = null, since = 0;
 
   /** One place says everything: what would happen, what's happening, and how it went. */
   const tell = () => {
     const now = Date.now(), run = homelab.open ? homelab.news.box?.run ?? null : null;
     if (said && now > said.until) said = null;
-    let title = "", text = hint;
+    let title = "", text = shared;
     if (said) ({ title, text } = said);
     else if (run) text = homelab.button(run.what).text;
     else if (homelab.news.there === false || !homelab.button("one").can && !resting()) text = homelab.button("one").text;
@@ -58,15 +61,51 @@ export function begin(homelab: Homelab, stage: Stage) {
     });
   }
 
-  const presser = (id: number) => homelab.news.recording ? "I" : id === homelab.mine ? "You" : "Somebody";
+  const presser = (id: number) => id < 0 ? "I" : id === homelab.mine ? "You" : "Somebody";
   let run: Run | null = null, played = false;
+
+  /** A step of the story. It stays the same element while more is known about it, or a tap on it would get lost. */
+  const step = () => {
+    const time = make("time"), who = make("b"), text = make("span"), key = make("button"), item = make("li", "", time, make("p", "", who, " ", text));
+    let first: LogLine | null = null, all: LogLine[] = [];
+    key.type = "button";
+    key.addEventListener("click", () => {
+      if (first) read({ lines: all, backwards: false, turned: (line) => {
+        const at = line ? parts.findIndex((lines) => lines.includes(line)) : -1;
+        for (const [i, s] of steps.entries()) if (i === at) s.key.setAttribute("aria-current", "true"); else s.key.removeAttribute("aria-current");
+        return steps[at]?.key;
+      } }, first);
+    });
+    return { item, key, show: (told: Told, own: LogLine[], lines: LogLine[]) => {
+      say(time, `${(told.ms / 1000).toFixed(1)} s`);
+      say(who, told.who);
+      say(text, told.text);
+      [first, all] = [own[0] ?? null, lines];
+      key.ariaLabel = `Read what's behind this: ${told.who} ${told.text}`;
+      if (first && !key.isConnected) item.append(key);
+      if (!first) key.remove();
+    } };
+  };
+  let steps: ReturnType<typeof step>[] = [], parts: LogLine[][] = [], about = 0, heard = homelab.news.words;
   // Whoever reads something further down doesn't want it to move because somebody else presses a button.
   const write = () => {
     // While a wish is on its way, nobody knows yet whose run this is.
     if (stage.here !== "pull" || !run || sending) return;
+    const told = story(run, presser(run.id)), words = homelab.words(run), lines = words.lines.filter(known);
     list.hidden = false;
-    // Some steps belong into a line that's already there, so all of them are written anew.
-    list.replaceChildren(...story(run, presser(run.id)).map(({ ms, who, text }) => make("li", "", make("time", "", `${(ms / 1000).toFixed(1)} s`), make("p", "", make("b", "", who), ` ${text}`))));
+    // Lines from a real run come in a moment later, but a recording has them right away or not at all.
+    hint.hidden = run.id < 0 && !lines.length;
+    parts = behind(told, lines, words.start);
+    if (about !== run.id) {
+      about = run.id;
+      steps = [];
+      list.replaceChildren();
+    }
+    // Some steps belong into one that's already there, so all of them are looked at again.
+    for (const [i, it] of told.entries()) {
+      if (!steps[i]) list.append((steps[i] = step()).item);
+      steps[i].show(it, parts[i]!, lines);
+    }
   };
   homelab.follow({
     begin: (now) => {
@@ -103,7 +142,11 @@ export function begin(homelab: Homelab, stage: Stage) {
     played = !!recording;
     show();
     tell();
+    // What's behind a step comes in a moment later than the step.
+    if (homelab.news.words !== heard || recording) { heard = homelab.news.words; write(); }
   });
   setInterval(tell, 100);
+  // Argo CD's own lines come from the logs, and that takes a few seconds more.
+  homelab.written(write);
   stage.moved.push((here) => { if (here === "pull") write(); else if (!homelab.open) said = null; });
 }

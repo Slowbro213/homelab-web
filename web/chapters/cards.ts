@@ -6,10 +6,13 @@ import { many } from "../live/words.ts";
 import { all, get, make, say, wide, words } from "./dom.ts";
 import type { Stage } from "./stage.ts";
 
+/** What the focus goes back to when a card closes. */
+export const back: { to: HTMLElement | null } = { to: null };
+
 export function begin(homelab: Homelab, stage: Stage) {
-  const cards = new Map(all(".card").map((c) => [c.dataset.part!, c])), chips = all<HTMLButtonElement>(".chips [data-part]"), drawing = get("stage");
+  const cards = new Map(all(".card[data-part]").map((c) => [c.dataset.part!, c])), chips = all<HTMLButtonElement>(".chips [data-part]"), drawing = get("stage");
   const rules = [...cards].flatMap(([from, { dataset }]) => words(dataset.asks).map((to) => ({ from, to })));
-  let open: HTMLElement | null = null, from: HTMLElement | null = null, handed = false;
+  let open: HTMLElement | null = null, handed = false;
 
   /** On a wide screen, a card lies on the text and not on the names in it, so that one can go from one to the next. */
   const place = (card: HTMLElement) => {
@@ -34,7 +37,8 @@ export function begin(homelab: Homelab, stage: Stage) {
     ].filter(Boolean).join(", ")))));
   };
 
-  for (const [id, card] of cards) {
+  for (const card of all(".card")) {
+    const id = card.dataset.part;
     // They'd close by themselves when somebody turns the drawing, and that's when they're needed.
     card.popover = "manual";
     card.addEventListener("beforetoggle", (e) => {
@@ -43,16 +47,17 @@ export function begin(homelab: Homelab, stage: Stage) {
         const before = open;
         open = card;
         handed = inside;
-        if (!inside) from = focus;
+        if (!inside) back.to = focus;
         before?.hidePopover();
         place(card);
         card.scrollTop = 0;
         tell();
-        stage.choose(id, card.dataset.title, rules.filter((r) => r.from === id || r.to === id));
+        // Whatever isn't about a part says itself what there's to see.
+        stage.choose(id ?? "", card.dataset.title, rules.filter((r) => r.from === id || r.to === id));
       } else if (open === card) {
         open = null;
         // Whoever uses a keyboard goes on where they were before.
-        if (inside) from?.focus({ preventScroll: true });
+        if (inside) back.to?.focus({ preventScroll: true });
         stage.choose("");
       }
       for (const chip of chips) chip.setAttribute("aria-expanded", `${chip.dataset.part === open?.dataset.part}`);

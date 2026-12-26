@@ -11,7 +11,7 @@ passes on what visitors wish. Without it, the page still says what everything is
 
 | | |
 |---|---|
-| `content/` | What the page says about each part, the laptops, what isn't at home, how requests get in, the switches and what went wrong, and `routes.json` |
+| `content/` | What the page says about each part, the laptops, what isn't at home, how requests get in, what the lines from the logs say, the switches and what went wrong, and `routes.json` |
 | `web/pages/` | The page, one file for each chapter |
 | `web/look/` | CSS, one file for each chapter |
 | `web/chapters/` | What a chapter does, in TypeScript, without a framework |
@@ -71,9 +71,13 @@ dev/copy.sh down
 - **A new part in the drawing:** add it to `content/parts.yaml`, give it a place in `web/model/plans.ts`, and a logo as
   [`web/art/logos`](web/art/logos/README.md) says. If its namespace is new, `protocol/parts.txt` and
   `internal/panel/names.go` in keyhole's repo have to know it, or it stays "another project".
+- **What a line from the logs says:** `content/lines.yaml`. Which kinds get out at all, and which parts of them, is up to
+  `internal/journal` in keyhole's repo, and its list is copied to `protocol/lines.json`. A kind without a sentence stops the
+  build.
 - **The stops of a request:** `content/ways.yaml`. A way that the network rules don't allow stops the build.
 - **What the page plays while the homelab is off:** `node dev/record.mjs one all` breaks the three and writes down what
-  happens. At the top of the file is how to do that with the real homelab.
+  happens, and `node dev/record.mjs log` only takes the newest lines from the logs. At the top of the file is how to do that
+  with the real homelab.
 - **The icon, the preview and the picture for whoever doesn't allow JavaScript:** `node web/art/draw.mjs` takes them again.
 
 Some of my projects aren't shown on purpose. They're counted, but their names must not get into this repo.

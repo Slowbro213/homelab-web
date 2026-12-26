@@ -1,0 +1,25 @@
+/* One line from the logs. Every page of it is as high as the others, so the buttons stay under the finger. */
+.card.line { height: 47svh; padding-top: 0; }
+.line .turn { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; align-items: center; margin-inline: calc(var(--side) * -1); padding: 10px 64px 8px var(--side); background: inherit; }
+.turn button:not(.close) { min-height: 44px; padding: 8px 13px; border: 1.5px solid var(--ink); border-radius: var(--cut); background: var(--paper); font-size: 16px; font-weight: 600; line-height: 1.2; }
+.turn button:not(.close):hover { background: #eceef1; }
+.turn button:not(.close):active { translate: 0 1px; }
+.turn button[aria-disabled="true"] { border-color: #6b707b; background: none !important; color: #5a606b; cursor: default; translate: 0 !important; }
+.turn span { margin-left: 4px; font-size: 15.5px; font-weight: 550; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* There's nothing to turn, but the button to close it stays where it is. */
+[data-pages="one"] .turn > :not(.close) { visibility: hidden; }
+.line h2 { display: grid; grid-template-columns: 40px 1fr; gap: 0 12px; margin-top: 6px; padding-right: 0; font-size: 22px; line-height: 1.18; letter-spacing: -.018em; text-wrap: pretty; overflow-wrap: anywhere; }
+.line h2:focus-visible { outline-offset: 5px; }
+.line pre { max-width: 100%; margin-top: 12px; padding: 12px 14px; border: 1.5px solid var(--ink); border-radius: var(--cut); background: var(--paper); font: 14px/1.55 ui-monospace, "Cascadia Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.line mark { padding: 1px 2px; border-radius: 3px; background: color-mix(in srgb, var(--plate) 45%, white); color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.line dt mark { font: 600 14.5px/1.5 ui-monospace, "Cascadia Mono", Menlo, monospace; overflow-wrap: anywhere; }
+.line dt::after { content: none; }
+.line dt { margin-right: 6px; }
+.line dl div { margin-top: 9px; }
+/* Something that keyhole doesn't let out. */
+.blacked { border-radius: 2px; background: var(--ink); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
+  .card.line { height: min(620px, 100vh - 24px, var(--room, 100vh) - 24px); padding-top: 0; }
+  .line .turn { margin-inline: -24px; padding: 14px 64px 10px 24px; }
+}
+@media (max-height: 520px) and (min-width: 640px) { .card.line { height: calc(100svh - 16px); } }

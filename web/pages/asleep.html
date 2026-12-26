@@ -2,7 +2,7 @@
   <h3>Asleep until somebody needs them</h3>
   <p>A little program grabs the first request, starts the app, and forwards the request once the app is ready. Anyone can wake these two.</p>
   <ul class="naps">
-    {{range .Asleep}}{{if .Visit}}<li class="nap" data-space="{{.Space}}" data-name="{{.Name}}" data-visit="{{.Visit}}">
+    {{range .Asleep}}{{if .Visit}}<li class="nap" data-space="{{.Space}}" data-name="{{.Name}}" data-title="{{.Title}}" data-visit="{{.Visit}}">
       <h4>{{.Title}}</h4>
       <p class="state live"></p>
       <p class="rule">{{.Rule}}</p>
@@ -13,7 +13,7 @@
   <details>
     <summary>Those that only wake for me, or for each other</summary>
     <dl>
-      {{range .Asleep}}{{if not .Visit}}<div class="nap" data-space="{{.Space}}" data-name="{{.Name}}"><dt>{{.Title}} <span class="state live"></span></dt><dd>{{.Rule}}</dd></div>
+      {{range .Asleep}}{{if not .Visit}}<div class="nap" data-space="{{.Space}}" data-name="{{.Name}}" data-title="{{.Title}}"><dt>{{.Title}} <span class="state live"></span></dt><dd>{{.Rule}}</dd></div>
       {{end}}{{end}}
     </dl>
   </details>

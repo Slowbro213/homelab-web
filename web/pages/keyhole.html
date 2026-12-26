@@ -3,7 +3,7 @@
   <p>My homelab isn't open to strangers. There are three little programs between my homelab and this page, and if anyone were to breach one of them, they would be locked in the one they attacked.</p>
   <ul class="programs">
     <li><h3>keyhole</h3><p>This is the only program that you can reach. It shows you what the other two have told it, and writes down your wishes. It doesn't hold the key to anything, and it can't connect to anything.</p></li>
-    <li><h3>lookout</h3><p>It looks around the cluster every few seconds and tells keyhole what's there. It can't change anything, and it can't see secrets or logs.</p></li>
+    <li><h3>lookout</h3><p>It looks around the cluster every few seconds and tells keyhole what's there. It can't change anything, and it can't see any secrets. As for the logs, it only gets a few kinds of lines, through a small window that always asks Loki the same questions.</p></li>
     <li><h3>glove</h3><p>It asks keyhole for wishes and carries them out. A wish is just a name from a short list, and glove can't reach anything outside of the glass box.</p></li>
   </ul>
   <details>
@@ -17,7 +17,7 @@
   </details>
   <details>
     <summary>What you don't see</summary>
-    <p>Some of the pods are from projects I don't show here. I include them in the totals, but I don't ever mention their names. Also, none of the three programs passes on an address, a setting, a log or a secret.</p>
+    <p>Some of the pods are from projects I don't show here. I include them in the totals, but I don't ever mention their names. Also, none of the three programs passes on an address, a setting or a secret. From the logs, you only get the kinds of lines that are on a list, and whatever isn't on it is blacked out.</p>
     <p>I also don't log who visits me.</p>
   </details>
   <p class="more"><a href="https://git.thanaspapa.com/thanas-papa/keyhole">The code of all three</a></p>

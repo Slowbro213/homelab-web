@@ -77,7 +77,7 @@ func TestSite(t *testing.T) {
 			size += len(content)
 		}
 	}
-	if size < 10_000 || size > 120_000 {
+	if size < 10_000 || size > 140_000 {
 		t.Errorf("the scripts have %d bytes", size)
 	}
 	for name, script := range folder(t, "chapters") {
@@ -204,8 +204,8 @@ func TestParts(t *testing.T) {
 			}
 		}
 	}
-	if len(texts.Machines) != 2 || len(texts.Outside) == 0 || len(texts.Asleep) == 0 || len(texts.Log.Entries) == 0 || len(texts.Ways.Requests) == 0 || len(texts.Logos) == 0 {
-		t.Errorf("something is missing: %d machines, %d outside, %d asleep, %d entries, %d requests, %d logos", len(texts.Machines), len(texts.Outside), len(texts.Asleep), len(texts.Log.Entries), len(texts.Ways.Requests), len(texts.Logos))
+	if len(texts.Machines) != 2 || len(texts.Outside) == 0 || len(texts.Asleep) == 0 || len(texts.Log.Entries) == 0 || len(texts.Ways.Requests) == 0 || len(texts.Logos) == 0 || len(texts.Lines.Lines) == 0 {
+		t.Errorf("something is missing: %d machines, %d outside, %d asleep, %d entries, %d requests, %d logos, %d lines", len(texts.Machines), len(texts.Outside), len(texts.Asleep), len(texts.Log.Entries), len(texts.Ways.Requests), len(texts.Logos), len(texts.Lines.Lines))
 	}
 }
 
@@ -236,9 +236,13 @@ func TestMistakes(t *testing.T) {
 		"a way that's closed":       {"ways.yaml", "- at: glovebox", "- at: vault", "can't get from traefik to vault"},
 		"a part without its logo":   {"parts.yaml", "    logo: postgres\n", "", "postgres needs a logo"},
 		"a logo that isn't there":   {"parts.yaml", "    logo: traefik", "    logo: treafik", "treafik"},
+		"a line without a text":     {"lines.yaml", "  - kind: zot.pushed", "  - kind: zot.pulled", "zot.pushed should be in place"},
+		"a line from nobody":        {"lines.yaml", "    part: zot", "    part: zoo", `"zoo"`},
+		"a line with a hole":        {"lines.yaml", "version of {image}", "version of {picture}", `zot.pushed has no value "picture"`},
+		"a value without a meaning": {"lines.yaml", "      image: The name of the image\n", "      image: ''\n", `nothing about the value "image"`},
 	} {
 		broken := fstest.MapFS{}
-		for _, file := range []string{"asleep.yaml", "gate.yaml", "log.yaml", "machines.yaml", "outside.yaml", "parts.yaml", "routes.json", "ways.yaml"} {
+		for _, file := range []string{"asleep.yaml", "gate.yaml", "lines.yaml", "log.yaml", "machines.yaml", "outside.yaml", "parts.yaml", "routes.json", "ways.yaml"} {
 			text, err := fs.ReadFile(good.Content, file)
 			if err != nil {
 				t.Fatal(err)

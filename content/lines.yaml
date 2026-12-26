@@ -3,6 +3,7 @@
 #
 # part   who wrote it, if that's one of those in parts.yaml. It gives it a color and a logo.
 # layer  the layer that it belongs to, if it isn't from any of the parts
+# logo   and whose logo it gets then: a file in web/art/logos
 # who    who did something
 # says   and what. {cpu} is a value in the line, and {on} and {pod} are where it's from. Out
 #        of several sentences, it's the first one that has everything it needs.
@@ -29,6 +30,7 @@ lines:
   # NixOS, on each laptop by itself.
   - kind: systemd.booted
     layer: nixos
+    logo: systemd
     who: systemd
     says: got {on} up and running in {total}.
     why: systemd is the first program that Linux starts, and it takes care of all the others. Before that, there's the laptop's own firmware, and then a menu where I could pick an older version of NixOS. The pods only come after all of this.
@@ -42,12 +44,13 @@ lines:
 
   - kind: systemd.ended
     layer: nixos
+    logo: systemd
     who: systemd
     says:
-      - "wrote the bill for {pod}: {cpu} of processor time and {memory} of memory."
-      - "wrote the bill for a container: {cpu} of processor time and {memory} of memory."
-      - "wrote the bill for a container: {cpu} of processor time."
-    why: systemd puts every container into a group of its own and keeps count of what that group uses. This is what it comes to in the end, when the container is gone. The bill only has a number on it, so lookout has to remember whose container that was, and it doesn't always know.
+      - "wrote the bill for {pod}: {cpu} and {memory}."
+      - "wrote the bill for a container: {cpu} and {memory}."
+      - "wrote the bill for a container: {cpu}."
+    why: systemd puts every container into a group of its own and keeps count of how much processor time and memory that group uses. This is what it comes to in the end, when the container is gone. The bill only has a number on it, so lookout has to remember whose container that was, and it doesn't always know.
     means:
       container: The beginning of the container's number
       cpu: How long it kept a processor busy
@@ -61,6 +64,7 @@ lines:
 
   - kind: kernel.plugged
     layer: nixos
+    logo: linux
     who: Linux
     says: plugged in the network cable of a new pod.
     why: It isn't a real cable. One end is inside the pod, and the other end goes into a virtual switch called cni0, which connects the pods on the same laptop. The line doesn't say which pod it is.
@@ -70,6 +74,7 @@ lines:
 
   - kind: kernel.unplugged
     layer: nixos
+    logo: linux
     who: Linux
     says: pulled out the network cable of a pod that's gone.
     why: When a pod goes, its cable goes with it. The promiscuous mode only sounds bad. It means that this end took in everything that came its way, no matter who it was for, and that's what the end of a cable in a switch has to do.
@@ -130,7 +135,7 @@ lines:
   - kind: vault.refused
     part: vault
     who: Vault
-    says: refused {space}, which wanted to {operation} something in {engine}.
+    says: didn't let {space} {operation} anything in its {engine} engine.
     why: Each account in Vault has a list of what it may do, and this wasn't on it. Vault writes that down as well, so I can see who tries something that they shouldn't.
     means:
       space: The namespace that the account belongs to
@@ -309,7 +314,7 @@ lines:
 
   # The rest isn't from Loki. Glove tells keyhole about it during an experiment.
   - kind: glove.wish
-    layer: you
+    part: keyhole
     who: Keyhole
     says: handed glove the wish to {wish}.
     why: Keyhole is the program that you can reach, and it can't touch anything by itself. It writes your wish down, and glove comes to get it. A number and one of five words is all that glove gets to see.
@@ -317,7 +322,7 @@ lines:
       wish: The word for this button
 
   - kind: glove.deleted
-    layer: you
+    part: keyhole
     who: Glove
     says: asked Kubernetes to delete {pod}.
     why: This is what glove sends to Kubernetes, word for word. It may only do this in the glass box. Everything that comes after it is done by Kubernetes.
@@ -326,7 +331,7 @@ lines:
       took: How long it took to get an answer
 
   - kind: glove.released
-    layer: you
+    part: keyhole
     who: Glove
     says: asked Kubernetes for version {version}.
     why: Glove only changes a little note on the Deployment, and that's enough for Kubernetes to replace all three, one after the other. The version called broken never says that it's ready.
@@ -335,7 +340,7 @@ lines:
       took: How long it took to get an answer
 
   - kind: glove.scaled
-    layer: you
+    part: keyhole
     who: Glove
     says: asked Kubernetes for {lamps} pods instead of 3.
     why: This only changes the cluster, and Git still says 3. Argo CD compares the two all day, so it doesn't last.

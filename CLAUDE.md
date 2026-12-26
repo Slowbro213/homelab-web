@@ -44,6 +44,8 @@ The checks and scripts look for keyhole's repo in `../../Gitea/keyhole`, and for
 - **Three of the owner's projects are never named,** in the site, the code, a test or a commit message. They count in the
   totals and appear as "another project". Lookout does that for its answers. If a part is missing in the drawing, don't add
   it without asking.
+- **Lines from the logs are real ones.** Only the made-up homelab has made-up lines, and then the page says so. Read the ones in
+  `web/live/lines.json` before they go online.
 - **Nothing that isn't checked goes on the page.** Every number and claim in `content/` and `web/pages/` comes from the
   homelab's repo, its notes or a measurement. If you can't find where one comes from, ask.
 - **A reading is never shown as current when it isn't.** `null` means that nobody knows, and isn't 0. After five minutes the
@@ -60,8 +62,8 @@ The checks and scripts look for keyhole's repo in `../../Gitea/keyhole`, and for
 Round is cachyos and square is tux. Higher is more memory. That's also true for a block with a logo: the plate under it is round
 or square, and the logo is as high as the memory. Each color belongs to one layer, and so does each shape: a ship, a drawer, an
 eye, gears, a browser window, a ticket, a doormat. Yellow is there for visitors, dark is only in the private network, and red is
-trouble and nothing else. White dots are questions, yellow ones wishes, black ones changes. That's the same in the drawing and in
-the text, so don't use one of them for something else.
+trouble and nothing else. White dots are questions, yellow ones wishes, black ones changes, and a slip of paper
+is a line from the logs. That's the same in the drawing and in the text, so don't use one of them for something else.
 
 ## How it's put together
 
@@ -77,6 +79,9 @@ the text, so don't use one of them for something else.
 - The page is at Cloudflare, and everything it asks is at home: keyhole, and `/lamp` at keyhole's address, where the three in
   the glass box answer. Only `/cdn-cgi/trace` is at the page's own address.
 - `protocol/` is a copy from keyhole's repo. After a change there, copy it again. Both sides have to agree on `v`.
+- `content/lines.yaml` says what the lines from the logs mean, one entry for each kind in `protocol/lines.json`.
+  `web/live/lines.ts` makes sentences out of them, `chapters/kinds.ts` shows one in a list, and `chapters/reader.ts` is the card
+  with the original. A line only has what keyhole's list lets out, and `null` in it is a gap that's shown as one.
 - `content/routes.json` is made by `cmd/routes` from the cluster's network rules. Don't edit it.
 - **`web/live/`** is what keyhole says and what follows from it. `homelab.ts` has all of it for the others. **`web/model/`** is
   the drawing: `scenes.ts` says where everything is in each scene, and the rest draws it. **`web/chapters/`** is what has to do
@@ -91,8 +96,9 @@ the text, so don't use one of them for something else.
   A new address to fetch from has to be added to `connect-src`.
 - What needs JavaScript has the class `live` and is hidden without it.
 - Whoever reads something doesn't want it to jump: what comes in later has its room from the beginning. `rest.mjs` checks that.
-- `web/live/recordings.json` is what the buttons play while the homelab doesn't answer. It's written by `dev/record.mjs` and
-  not by hand.
+- `web/live/recordings.json` is what the buttons play while the homelab doesn't answer, and `web/live/lines.json` is what can be
+  read then: real lines, and those behind the recorded experiments. Both are written by `dev/record.mjs`, not
+  by hand.
 - Only files that are there get the header that lets browsers keep them forever, one rule for each. The build writes those.
 
 ## In the checks

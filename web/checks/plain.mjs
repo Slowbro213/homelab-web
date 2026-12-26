@@ -7,7 +7,7 @@ export default async function ({ open, start, expect, picture }) {
     await picture(tab, `${width}`, "document");
     // Firefox runs no functions in a page whose scripts are off, so it can't say what's visible.
     const said = firefox ? await tab.texts("noscript p") : await tab.run(() => [...document.querySelectorAll("noscript p")].filter((e) => e.checkVisibility()).map((e) => e.textContent));
-    expect(`${width}: places that say what's missing`, said.filter((text) => /JavaScript/.test(text)).length, 3);
+    expect(`${width}: places that say what's missing`, said.filter((text) => /JavaScript/.test(text)).length, 4);
     if (firefox) return expect(`${width}: no script ran`, await tab.texts("#status span"), ["Looking for my homelab"]);
     expect(`${width}: what needs a script, and is there anyway`, await tab.run(() => [...document.querySelectorAll(".live")].filter((e) => e.checkVisibility()).map((e) => e.id || e.className)), []);
     expect(`${width}: what can be pressed`, await tab.run(() => [...document.querySelectorAll("main button")].filter((e) => e.checkVisibility() && !e.popoverTargetElement && !e.closest("#orders")).map((e) => e.textContent.trim())), []);

@@ -1,0 +1,17 @@
+<section class="lines" id="lines" data-scene="lines">
+  <h2><svg class="sheet" data-color="laptops" aria-hidden="true"><use href="#sheet-slip"/></svg><span>What they all write down</span></h2>
+  <p>Everything that runs here writes down what it does, and on a normal day that's more than a million lines. Alloy collects them on both laptops and brings them to Loki, which keeps them for a week.</p>
+  <p>Some of them say things that strangers shouldn't know, so lookout only passes on the kinds that I've put on a list. <span class="live">Those are the slips of paper in the drawing. Tap a line to read the original and find out what it means.</span></p>
+  <noscript><p>Reading them needs JavaScript, because they come straight from my homelab.</p></noscript>
+  <ul class="sorts live" id="sorts">
+    <li><button type="button" data-layer="" aria-pressed="true">All</button></li>
+    <li><button type="button" data-layer="nixos" data-name="NixOS" data-color="nixos" aria-label="Only NixOS" title="NixOS" aria-pressed="false">{{template "sheet" "nixos"}}</button></li>
+    <li><button type="button" data-layer="kubernetes" data-name="Kubernetes" data-color="kubernetes" aria-label="Only Kubernetes" title="Kubernetes" aria-pressed="false">{{template "sheet" "kubernetes"}}</button></li>
+    {{range .Zones}}{{if or (eq .ID "keep") (eq .ID "watch") (eq .ID "run")}}<li><button type="button" data-layer="{{.ID}}" data-name="{{.Title}}" data-color="{{.ID}}" aria-label="Only {{.Title}}" title="{{.Title}}" aria-pressed="false">{{template "sheet" .ID}}</button></li>
+    {{end}}{{end}}
+  </ul>
+  <div class="lately live"><p id="lately">Looking for the logs.</p><button type="button" id="fresh" hidden></button></div>
+  <ol class="slips live" id="slips"></ol>
+  <p class="keys live"><button type="button" class="key plain" id="older" hidden>Show more</button></p>
+  <p class="more"><a href="{{note "kubernetes/monitoring-and-logging"}}">My notes about monitoring and logging</a></p>
+</section>

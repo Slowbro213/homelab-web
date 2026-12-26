@@ -141,7 +141,7 @@ type Name struct{ ID, Title string }
 
 func read(from Sources) (Texts, error) {
 	var texts Texts
-	return texts, errors.Join(texts.readParts(from), texts.readLogos(from), texts.readOutside(from), texts.readWays(from), texts.readLines(from), load(from.Content, "machines.yaml", &texts.Machines), load(from.Content, "asleep.yaml", &texts.Asleep), texts.Gate.read(from), texts.Log.read(from), texts.agree())
+	return texts, errors.Join(texts.readParts(from), texts.readLines(from), texts.readLogos(from), texts.readOutside(from), texts.readWays(from), load(from.Content, "machines.yaml", &texts.Machines), load(from.Content, "asleep.yaml", &texts.Asleep), texts.Gate.read(from), texts.Log.read(from), texts.agree())
 }
 
 // agree checks that whatever the texts say about the drawing is in it.
@@ -323,6 +323,9 @@ func (t *Texts) readLogos(from Sources) error {
 			wanted[name] = true
 		}
 	}
+	for _, l := range t.Lines.Lines {
+		wanted[l.Logo] = true
+	}
 	delete(wanted, "")
 	for _, name := range files {
 		id := strings.TrimSuffix(path.Base(name), ".svg")
@@ -340,7 +343,7 @@ func (t *Texts) readLogos(from Sources) error {
 		delete(wanted, id)
 	}
 	for _, id := range slices.Sorted(maps.Keys(wanted)) {
-		problems = append(problems, fmt.Errorf("content/parts.yaml: there's no logo %q in web/art/logos", id))
+		problems = append(problems, fmt.Errorf("content: there's no logo %q in web/art/logos", id))
 	}
 	return errors.Join(problems...)
 }

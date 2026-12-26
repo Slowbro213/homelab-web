@@ -1,6 +1,6 @@
 // The line to keyhole. It listens as long as somebody looks at the page, and if a
 // stream can't get through it asks every now and then.
-import { read, type Box, type Panel } from "./protocol.ts";
+import { read, type Box, type Log, type Panel, type Words } from "./protocol.ts";
 import type { Recording } from "./replay.ts";
 
 export type News = {
@@ -17,6 +17,9 @@ export type News = {
   here: number | null;
   /** Keyhole answers, but has no line left for this visitor. There's news only now and then, and none about the box. */
   crowded: boolean;
+  /** The newest few lines from the logs, and what has been written down about the last experiment. */
+  log: Log | null;
+  words: Words | null;
   /** What's being played while keyhole doesn't answer. The box is from there, too. */
   recording?: Recording;
 };
@@ -43,7 +46,7 @@ const outside: Outside = {
 };
 
 export class Connection {
-  news: News = { there: null, panel: null, looked: null, ahead: 0, box: null, boxAt: 0, here: null, crowded: false };
+  news: News = { there: null, panel: null, looked: null, ahead: 0, box: null, boxAt: 0, here: null, crowded: false, log: null, words: null };
   #address: string;
   #tell: (news: News) => void;
   #out: Outside;
@@ -93,6 +96,14 @@ export class Connection {
     on("box", (text) => {
       const box = read<Box>(text);
       if (box) this.#update({ there: true, box, boxAt: this.#out.now() });
+    });
+    on("log", (text) => {
+      const log = read<Log>(text);
+      if (log) this.#update({ there: true, log });
+    });
+    on("words", (text) => {
+      const words = read<Words>(text);
+      if (words) this.#update({ there: true, words });
     });
     on("company", (text) => {
       const here = (JSON.parse(text) as { here?: unknown }).here;

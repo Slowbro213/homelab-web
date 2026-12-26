@@ -39,7 +39,7 @@ test("a line that comes often keeps its place, and is new each time", () => {
   assert.equal(journal.add([one, two]).length, 0);
   assert.deepEqual(journal.add([{ ...one, at: 3000, times: 2, since: 1000 }]).map((l) => l.times), [2]);
   assert.deepEqual(journal.lines.map((l) => l.at), [3000, 2000]);
-  assert.equal(when(journal.lines[0]!, 63_000, false), "2 times this hour, last 1 minute ago, on cachyos");
+  assert.equal(when(journal.lines[0]!, 63_000, false), "2 times, last 1 minute ago, on cachyos");
 });
 
 test("every line is behind the step that it's closest to", () => {

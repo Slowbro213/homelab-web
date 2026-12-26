@@ -4,11 +4,11 @@ import { test } from "node:test";
 import type { News } from "./connection.ts";
 import type { Box, Experiment, Panel, Run } from "./protocol.ts";
 import { Tape } from "./tape.ts";
-import { ago, button, plans, report, status, story } from "./words.ts";
+import { ago, button, plans, reading, report, status, story } from "./words.ts";
 
 const live = JSON.parse(readFileSync(new URL("../../protocol/live.json", import.meta.url), "utf8"));
 const quiet: Box = live.box[0].answer, busy: Box = live.box[1].answer, away: Box = live.box[2].answer;
-const news = (change: Partial<News> = {}): News => ({ there: true, panel: null, looked: 0, ahead: 0, box: quiet, boxAt: 0, here: 1, crowded: false, ...change });
+const news = (change: Partial<News> = {}): News => ({ there: true, panel: null, looked: 0, ahead: 0, box: quiet, boxAt: 0, here: 1, crowded: false, log: null, words: null, ...change });
 
 test("says how good the line is", () => {
   const panel: Panel = live.panel[0].answer, real = { ...panel, pretend: undefined } as unknown as Panel;
@@ -27,6 +27,23 @@ test("says how good the line is", () => {
     const it = status(news(change), now);
     assert.deepEqual([it.good ? "good" : it.bad ? "bad" : "", it.text], [state, text]);
   }
+});
+
+test("says how good the logs are", () => {
+  const lines = live.log[0].answer.lines, fine: Parameters<typeof reading>[0] = { recorded: false, kept: null, lost: false, looked: 0, lines, pretend: false };
+  const kept = { log: { at: Date.UTC(2026, 11, 26, 18), lines }, words: {} as never };
+  for (const [change, there, now, text] of [
+    [{ looked: undefined, lines: [] }, null, 0, "Looking for the logs."],
+    [{ lines: [] }, true, 1000, "Looking for the logs."],
+    [{ looked: null, lines: [] }, true, 0, "Lookout hasn't read the logs yet."],
+    [{ lost: true, lines: [] }, true, 0, "I can't get to the logs right now."],
+    [{}, true, 1000, "The newest of 7 lines, read just now."],
+    [{ pretend: true }, true, 31_000, "The newest of 7 made-up lines, read 31 s ago."],
+    [{}, true, 12 * 60_000, "Lookout hasn't got to the logs for 12 minutes, so there may be newer lines."],
+    [{}, false, 1000, "My homelab doesn't answer anymore, so nothing new comes in."],
+    [{ recorded: true, kept, lines: [] }, false, 0, "My homelab doesn't answer. Recorded on December 26, 2026."],
+    [{ recorded: true, lines: [] }, false, 0, "My homelab doesn't answer, and I can't get to the recording either."],
+  ] as [Partial<typeof fine>, boolean | null, number, string][]) assert.equal(reading({ ...fine, ...change }, there, 7, now), text);
 });
 
 test("counts what a visitor missed", () => {

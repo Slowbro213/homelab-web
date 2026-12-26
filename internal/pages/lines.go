@@ -23,7 +23,7 @@ type Line struct {
 	Kind  string            `json:"kind"`
 	Part  string            `json:"part,omitzero"`
 	Layer string            `json:"layer"`
-	Logo  string            `json:"logo,omitzero" yaml:"-"`
+	Logo  string            `json:"logo,omitzero"`
 	Who   string            `json:"who"`
 	Says  Sentences         `json:"says"`
 	Why   string            `json:"why"`
@@ -87,7 +87,7 @@ func (t *Texts) readLines(from Sources) error {
 			problem("%s is from %q in %q, which isn't there", l.Kind, l.Part, l.Layer)
 		}
 		// Some look better with a logo of their own than with the shape of their sheet.
-		if slices.ContainsFunc(t.Logos, func(logo Logo) bool { return logo.ID == l.Layer }) {
+		if l.Logo == "" && slices.ContainsFunc(t.Parts, func(p Part) bool { return p.Logo == l.Layer }) {
 			l.Logo = l.Layer
 		}
 		if l.Who == "" || l.Why == "" {

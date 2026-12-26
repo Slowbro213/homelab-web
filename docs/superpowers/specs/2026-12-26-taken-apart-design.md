@@ -56,12 +56,30 @@ The page may only read the answer of the first one, so that's the only one whose
 they've answered. The stops are written down in `content/ways.yaml`, and the build stops if one of them isn't allowed by the
 cluster's network rules.
 
+## The logs
+
+"id like the logs to be optionally more detailed here like they are on dedup", the owner said, and "i need the logs to be ACTUALLY
+real homelab logs". So there's a chapter with the newest lines out of Loki. In the list, a line is a sentence that everybody
+understands, with the logo of whoever wrote it. A tap opens the original, word for word, with every value in it marked and
+explained, and why the program does that. One can leaf through them like through a book. The same card opens behind each step of
+an experiment, behind the answer of the guards, and next to them, for the last times that something was refused.
+
+Loki has a lot in it that isn't for strangers: addresses, names, and projects that aren't shown. So nothing gets out because
+nobody thought of it. Keyhole's repo has a list of 28 kinds of lines, each with a pattern for the whole line, and a type for each
+value. A line that doesn't fit doesn't exist for visitors, and a part of it that isn't on the list is blacked out, so that one can
+see that something is missing. Lookout can't ask Loki anything else either, because there's a small window between them that only
+knows six questions. What happens in the glass box is told by glove, since Loki is a few seconds late.
+
+A line that comes all the time only has one row per hour, with how often it came. The list never moves by itself: a button says
+how many new ones there are. In the drawing, a line is a slip of paper that goes from its writer to Alloy, Loki, lookout, keyhole
+and the visitor. While the homelab is off, there are lines that were recorded, and they say from when they are.
+
 ## Look
 
 White paper, black ink, sheets of colored acrylic, and Host Grotesk. Lines have three widths. Every color belongs to one layer,
 in the drawing, on buttons and in the list of chapters. Yellow is whatever is there for visitors. Red is only for trouble. Dots
-that move are questions when they're white, wishes when they're yellow, and changes when they're black. There's one light look,
-because it's paper.
+that move are questions when they're white, wishes when they're yellow, and changes when they're black. A slip of paper is a line
+from the logs. There's one light look, because it's paper.
 
 It's drawn on a canvas with an orthographic view of our own, about 40 KB with everything. A library for 3D would be ten times
 that, and couldn't draw ink lines without tricks.
@@ -80,7 +98,8 @@ right side. The chapters:
 6. The PC, and how a change gets from it into the cluster. Whoever likes can send one on its way and follow it.
 7. Keyhole: how this page knows all of this, and why strangers may touch it.
 8. Pull one out: the five experiments. The guards: six switches and three gates.
-9. What went wrong so far, with the parts that it was about. All of it again, to look around, and to put it back together.
+9. What they all write down: real lines from the logs.
+10. What went wrong so far, with the parts that it was about. All of it again, to look around, and to put it back together.
 
 Without JavaScript there's a picture of the drawing and all of the texts, and nothing that couldn't work. With reduced motion,
 nothing flies, no dots travel, and nothing turns by itself. Nothing on the page moves because of somebody else, or while numbers

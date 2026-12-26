@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-keyhole="https://keyhole.thanaspapa.com" data-wake="">
+<html lang="en" data-keyhole="https://keyhole.thanaspapa.com" data-wake="" data-lines="{{asset "live/lines.json"}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -37,6 +37,7 @@
 {{template "keyhole.html" .}}
 {{template "pull.html" .}}
 {{template "guards.html" .}}
+{{template "lines.html" .}}
 {{template "log.html" .}}
 {{template "all.html" .}}
 </div>
@@ -44,5 +45,6 @@
 {{template "cards.html" .}}
 {{template "logos.html" .}}
 {{template "sheets.html" .}}
+<script type="application/json" id="kinds">{{.Lines.Lines}}</script>
 </body>
 </html>

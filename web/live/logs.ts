@@ -2,8 +2,8 @@
 import { Journal, values } from "./lines.ts";
 import { read, type Experiment, type Log, type LogLine, type Run } from "./protocol.ts";
 
-/** What dev/record.mjs has written down: the newest lines at some time, and what was behind each experiment. */
-export type Kept = { log: { at: number; lines: LogLine[] }; words: Record<Experiment, { copy?: true; lines: LogLine[] }> };
+/** What dev/record.mjs has written down: the newest lines at some time, and what was behind the experiments. */
+export type Kept = { log: { at: number; lines: LogLine[] }; words: Partial<Record<Experiment, { copy?: true; lines: LogLine[] }>> };
 
 type Ask = (address: string) => Promise<string>;
 
@@ -15,11 +15,19 @@ const fetched: Ask = async (address) => {
 
 const often = 15_000, soon = 5000, afterwards = 60_000;
 
+/** What some lines say about the glass box from the beginning of an experiment until a while after it. */
+export function around(lines: LogLine[], run: Pick<Run, "ms">, start: number): LogLine[] {
+  const about = (line: LogLine) => line.part === "glovebox" || values(line).get("app")?.[0] === "glovebox";
+  return lines.filter((line) => line.at >= start && line.at < start + run.ms + afterwards && about(line));
+}
+
 export class Logs {
   /** When lookout has read the logs last, in milliseconds of this computer's clock. It's `null` if it never has, and nothing until somebody knows. */
   looked: number | null | undefined;
   /** Whether keyhole has no logs to give away, although it answers. */
   lost = false;
+  /** Whether the homelab is made up, and its lines as well. */
+  pretend = false;
   kept: Kept | null = null;
   #address: string;
   #recording: string;
@@ -63,6 +71,7 @@ export class Logs {
   hear(log: Log, now = Date.now()): void {
     this.looked = log.age === null ? null : now - log.age * 1000;
     this.lost = false;
+    this.pretend = !!log.pretend;
     const first = !this.#journal.lines.length, news = this.#journal.add(log.lines);
     // If this page knows none of them, there may be more.
     if (news.length && news.length === log.lines.length) this.#gap = true;
@@ -78,11 +87,8 @@ export class Logs {
     return this.kept;
   }
 
-  /** What the logs say about the glass box from the beginning of an experiment until a while after it. */
-  around(run: Run, start: number): LogLine[] {
-    const about = (line: LogLine) => line.part === "glovebox" || values(line).get("app")?.[0] === "glovebox";
-    return this.#journal.lines.filter((line) => line.at >= start && line.at < start + run.ms + afterwards && about(line));
-  }
+  /** What the logs say about an experiment, on top of what glove has told about it. */
+  around(run: Run, start: number): LogLine[] { return around(this.#journal.lines, run, start); }
 
   #next(wait: number) {
     clearTimeout(this.#timer);

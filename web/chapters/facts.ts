@@ -19,7 +19,7 @@ export function begin(homelab: Homelab, stage: Stage) {
     if (!news.panel || isOld(news, Date.now())) return say(text, "");
     const { facts: { apps, synced, volumes, rules, backup }, parts, others, now } = news.panel, pods = parts.flatMap((p) => p.pods).filter((p) => p.state !== "stopping").length + others;
     say(text, [
-      `Right now that's ${many(pods, "pod")}, with the hidden ones.`,
+      `That's ${many(pods, "pod")} right now, including the hidden ones.`,
       apps === null ? "" : `Git describes them as ${many(apps, "app")}${synced === null ? "" : synced === apps ? ", and all of them match" : `, and ${synced} of them match`}.`,
       volumes === null || rules === null ? "" : `They have ${many(volumes, "disk")} between them, and ${rules} rules about who may talk to whom.`,
       backup === null ? "" : `The last good backup of the cluster went out ${span(now - backup)} ago.`,

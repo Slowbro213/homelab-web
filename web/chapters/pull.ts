@@ -5,7 +5,7 @@ import { plans, recorded, report, seconds, story } from "../live/words.ts";
 import { all, get, make, say } from "./dom.ts";
 import type { Stage } from "./stage.ts";
 
-const hint = "Everybody who's here right now shares these three, so somebody else may be faster than you.";
+const hint = "These three pods are shared by everybody who's here right now, so somebody else may be faster than you.";
 
 export function begin(homelab: Homelab, stage: Stage) {
   const box = get("pulls"), keys = all<HTMLButtonElement>("button", box), answer = get("answer"), [who, how] = [answer.querySelector("b")!, answer.querySelector("span")!], plan = get("plan"), list = get("story");
@@ -90,7 +90,7 @@ export function begin(homelab: Homelab, stage: Stage) {
     if (!off && !last) return;
     answer.dataset.state = off ? "none" : last!.lamp ? "yes" : "no";
     say(who, off ? "My homelab doesn't answer" : last!.lamp ? `${last!.lamp} on ${last!.on} answered` : "No answer");
-    say(how, off ? "It may be off, or my internet is." : recording ? recorded(recording) : last!.lamp ? `after ${last!.ms} ms` : last!.at - since > 900 ? `for ${seconds(last!.at - since)}` : "");
+    say(how, off ? "It may be off, or my internet is down." : recording ? recorded(recording) : last!.lamp ? `after ${last!.ms} ms` : last!.at - since > 900 ? `for ${seconds(last!.at - since)}` : "");
   };
   homelab.answered((now) => {
     if (now.lamp || !last || last.lamp) since = now.at;

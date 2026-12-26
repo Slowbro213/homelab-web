@@ -65,7 +65,7 @@ export function begin(homelab: Homelab, stage: Stage) {
     const lines = changes.map((c) => ({ app: c.app, ago: ago(news.panel!.now * 1000, c.at * 1000), link: address(c) })), now = JSON.stringify(lines);
     if (now === shown) return;
     shown = now;
-    if (!lines.length) return list.replaceChildren(make("li", "", "Nobody can say right now."));
+    if (!lines.length) return list.replaceChildren(make("li", "", "I can't tell right now."));
     list.replaceChildren(...lines.map(({ app, ago, link }) => {
       const name = link ? make("a", "", app) : make("span", "", app);
       if (link) (name as HTMLAnchorElement).href = link;

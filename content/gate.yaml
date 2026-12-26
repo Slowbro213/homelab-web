@@ -1,19 +1,19 @@
 # What the six switches at the guards say. protocol/gate.json has what they do.
 - id: memory
   title: Ask for 64 GiB of memory
-  why: The bigger laptop has 13.4. Whoever takes all of it takes the others down, too.
+  why: The bigger laptop has 13.4 GiB. A program that uses all of it takes the other programs down with it.
 - id: root
   title: Run as root
-  why: If it ever breaks out of its box, it's root on the laptop as well.
+  why: If the program ever escapes its container, it's root on the laptop, too.
 - id: privileged
   title: Be privileged
-  why: Then there's hardly a box left to break out of.
+  why: With this, there's hardly any container left to escape from.
 - id: disk
   title: Open the laptop's disk
-  why: Everybody's data is on it.
+  why: The data of all apps is stored there.
 - id: network
   title: Use the laptop's own network
-  why: None of the rules about who may talk to whom would count for it.
+  why: None of the rules about which app can talk to which would apply to it.
 - id: latest
   title: Take whatever image is the latest
-  why: Tomorrow that's another one, and nobody could say which one ran today.
+  why: Tomorrow, a different one could be the latest, and I wouldn't be able to tell which one ran today.

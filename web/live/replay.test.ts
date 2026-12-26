@@ -50,5 +50,5 @@ test("a recording is always called one", () => {
   assert.match(recorded(one), /^recorded (on a copy of my homelab )?on [A-Z][a-z]+ \d+, 20\d\d$/);
   assert.equal(recorded({ ...one, copy: true, run: { ...one.run, at: 1798247015 } }), "recorded on a copy of my homelab on December 26, 2026");
   assert.equal(story(one.run, "I")[0]!.who, "I");
-  assert.match(report(one.run, count, true).text, /^I asked 13 times in the meantime, and somebody answered every time\.$/);
+  assert.match(report(one.run, count, true).text, /^I asked 13 times in the meantime, and got an answer every time\.$/);
 });

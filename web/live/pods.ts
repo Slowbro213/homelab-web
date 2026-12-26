@@ -67,8 +67,8 @@ export function summary({ parts, others }: Pick<Panel, "parts" | "others">): str
     : round ? "They're all round, because everything runs on cachyos right now." : square ? "They're all square, because everything runs on tux right now." : "";
   return [
     `${many(pods.length, "block")} right now.`, where,
-    asleep ? `${many(asleep, "app is", "apps are")} asleep until somebody needs ${asleep === 1 ? "it" : "them"}.` : "",
-    others ? `${many(others, "more pod isn't", "more pods aren't")} drawn: ${others === 1 ? "it belongs" : "they belong"} to Falco, or to projects that I don't show here.` : "",
+    asleep ? `${many(asleep, "app is", "apps are")} asleep until ${asleep === 1 ? "it's" : "they're"} needed.` : "",
+    others ? `There ${others === 1 ? "is" : "are"} ${many(others, "more pod that isn't", "more pods that aren't")} drawn, since ${others === 1 ? "it belongs" : "they belong"} to Falco or to projects that I don't show here.` : "",
   ].filter(Boolean).join(" ");
 }
 

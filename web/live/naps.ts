@@ -18,7 +18,7 @@ export type Call = { from: number; took: number | null; failed: boolean };
 export function line({ state, since }: Nap, call: Call | null, now: number): string {
   if (call && !call.failed && call.took === null) return `Waking up, ${((now - call.from) / 1000).toFixed(1)} s`;
   if (call?.took != null) return `Awake. It took ${(call.took / 1000).toFixed(1)} s, and you were the one who waited.`;
-  if (call?.failed && state !== "on") return "It didn't wake up in time. That happens, and then you'd have to reload.";
+  if (call?.failed && state !== "on") return "It didn't wake up in time. That happens sometimes, so you'd have to reload the page.";
   if (state === "asleep") return "Asleep";
   if (state === "starting") return "Waking up";
   if (state === "on") return since === null ? "Awake" : `Awake for ${span(now / 1000 - since)}`;

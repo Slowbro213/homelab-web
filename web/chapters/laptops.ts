@@ -56,7 +56,7 @@ export function begin(homelab: Homelab, stage: Stage) {
     for (const tile of tiles) if (tile.at === null) show(tile);
     for (const text of texts) {
       const name = text.closest<HTMLElement>("[data-machine]")!.dataset.machine!, m = find(name);
-      say(text, m ? describe(m, homelab.news.panel!.now, day !== null) : homelab.news.there === null ? "" : "Nobody can say how it's doing right now.");
+      say(text, m ? describe(m, homelab.news.panel!.now, day !== null) : homelab.news.there === null ? "" : "I can't tell how it's doing right now.");
     }
   };
   homelab.hear(tell);
@@ -67,9 +67,9 @@ export function begin(homelab: Homelab, stage: Stage) {
 }
 
 export function describe(m: Machine, now: number, curves: boolean): string {
-  if (m.up === false) return "It's off, or it can't be reached. Whatever can run on the other laptop has moved there.";
+  if (m.up === false) return "It's off, or it can't be reached. Everything that can run on the other laptop has moved there.";
   return [
-    curves ? "The curves are the last 24 hours." : "",
+    curves ? "The curves show the last 24 hours." : "",
     m.boot === null ? "" : `It's been on for ${span(now - m.boot)}${m.battery === null || m.plugged === null ? "" : m.plugged ? `, plugged in, with its battery at ${m.battery}%` : `. It isn't plugged in, and its battery is at ${m.battery}%`}.`,
     m.in === null || m.out === null ? "" : `${flow(m.in)} come in every second, and ${flow(m.out)} go out.`,
   ].filter(Boolean).join(" ");

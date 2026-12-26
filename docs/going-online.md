@@ -97,7 +97,7 @@ curl -sI https://homelab.thanaspapa.com | grep -i cf-cache-status     # twice; t
 
 | | |
 |---|---|
-| The five buttons and the guards | `replicas: 0` in `deploy/k8s/glove.yaml` in keyhole's repo. The page says that glove isn't there, and the rest goes on. |
+| The five buttons and the guards | `replicas: 0` in `deploy/k8s/glove.yaml` in keyhole's repo. The page says that glove isn't running, and the rest goes on. |
 | The page | Take `homelab` out of `tunnel_hostnames` in `external/cloudflare/locals.tf`, and apply that. |
 
 Do it through Git. Argo CD undoes what's only changed in the cluster, which is the point of the fifth experiment.

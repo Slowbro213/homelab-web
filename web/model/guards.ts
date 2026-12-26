@@ -111,7 +111,7 @@ function load(pen: Pen, { x, high, wishes, passed }: Request, z: number, color: 
     c.fillText(text, 0, 0.1);
   });
   if (passed) {
-    // It got through, and because it's a rehearsal, that's all that's left of it.
+    // It got through, and because it was only a dry run, that's all that's left of it.
     pen.c.setLineDash([4, 3]);
     pen.box(x, 0, z, w, d, high, null);
     pen.c.setLineDash([]);

@@ -1,6 +1,6 @@
 <div class="asleep">
   <h3>Asleep until somebody needs them</h3>
-  <p>A small program takes the first request, starts the app, and lets the request go on once the app is there. These three can be woken by anyone.</p>
+  <p>A little program grabs the first request, starts the app, and forwards the request once the app is ready. Anyone can wake these three.</p>
   <ul class="naps">
     {{range .Asleep}}{{if .Visit}}<li class="nap" data-space="{{.Space}}" data-name="{{.Name}}" data-visit="{{.Visit}}">
       <h4>{{.Title}}</h4>

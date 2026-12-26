@@ -17,7 +17,7 @@ test("says how good the line is", () => {
   for (const [now, change, state, text] of [
     [0, { there: null }, "", "Looking for my homelab"],
     [0, { there: false }, "bad", "My homelab doesn't answer"],
-    [0, { looked: null }, "", "Nobody has looked at my homelab yet"],
+    [0, { looked: null }, "", "There's no reading of my homelab yet"],
     [old, { panel: real }, "", "The last reading is 6 minutes old"],
     [1000, { panel: real }, "good", "Live, just now"],
     [4000, { panel: { ...real, pretend: true } }, "good", "Made up, 4 s ago"],
@@ -41,7 +41,7 @@ test("whoever may not break anything hears why", () => {
   for (const [what, n, now, says] of [
     ["one", news({ there: null, box: null }), 0, /Looking for/],
     ["one", news({ box: null, crowded: true }), 0, /no room/],
-    ["one", news({ box: away }), 0, /isn't there/],
+    ["one", news({ box: away }), 0, /isn't running/],
     ["one", news({ box: busy }), 0, /^Somebody else was faster/],
     ["one", news({ box: { ...quiet, wait: 3 } }), 1500, /2 seconds of rest/],
     ["drift", news({ box: { ...quiet, waits: { drift: 212 } } }), 2000, /in 4 minutes/],
@@ -136,7 +136,7 @@ test("every step of every experiment has a sentence", () => {
 
 test("the report counts honestly", () => {
   const run: Run = { id: 1, what: "one", at: 0, ms: 6123, done: true, steps: [] };
-  assert.deepEqual(report(run, { asked: 14, missed: 0, dark: 0, slowest: 40 }), { title: "There were three again after 6.1 seconds.", text: "Your browser asked 14 times in the meantime, and somebody answered every time." });
+  assert.deepEqual(report(run, { asked: 14, missed: 0, dark: 0, slowest: 40 }), { title: "There were three again after 6.1 seconds.", text: "Your browser asked 14 times in the meantime, and got an answer every time." });
   assert.match(report({ ...run, what: "all" }, { asked: 14, missed: 9, dark: 2210, slowest: 40 }).text, /got no answer 9 times, for 2\.2 seconds\.$/);
   assert.match(report({ ...run, what: "all", ms: 2133 }, { asked: 18, missed: 12, dark: 3190, slowest: 40 }).text, /asked 18 times and got no answer 12 times, for 3\.2 seconds\. Traefik only hears/);
   assert.match(report(run, { asked: 14, missed: 1, dark: 250, slowest: 40 }).text, /got no answer once\.$/);

@@ -14,9 +14,9 @@ test("reads the airport, and nothing else", () => {
 
 test("only says what was measured", () => {
   const trip = { colo: "MXP", near: 18.2, all: 59.4, lamp: "xh2bd", on: "tux" };
-  assert.equal(story(trip), "It's 59 ms to my home and back. 18 ms of it goes to Cloudflare, whose building near you is called MXP, like the airport, and 41 ms from there to one of the laptops. That's the middle of 5 tries.");
-  assert.equal(story({ ...trip, near: null }), "It's 59 ms to my home and back. That's the middle of 5 tries.");
-  assert.equal(story({ ...trip, near: 80 }), "It's 59 ms to my home and back. That's the middle of 5 tries.");
-  assert.equal(story({ ...trip, all: null }), "Cloudflare answered from MXP, but nobody at my home did.");
-  assert.equal(story({ ...trip, near: null, all: null }), "Nobody answered.");
+  assert.equal(story(trip), "It's 59 ms to my home and back. 18 ms of it goes to Cloudflare, whose building near you is called MXP, like the airport, and 41 ms from there to one of the laptops. That's the median of 5 tries.");
+  assert.equal(story({ ...trip, near: null }), "It's 59 ms to my home and back. That's the median of 5 tries.");
+  assert.equal(story({ ...trip, near: 80 }), "It's 59 ms to my home and back. That's the median of 5 tries.");
+  assert.equal(story({ ...trip, all: null }), "Cloudflare answered from MXP, but my home didn't.");
+  assert.equal(story({ ...trip, near: null, all: null }), "There was no answer.");
 });

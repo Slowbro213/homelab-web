@@ -1,6 +1,6 @@
 <section class="log" id="log" data-scene="log">
   <h2>What went wrong so far</h2>
-  <p>{{len .Log.Windows}} alarms can reach me at any time. When something really went wrong, mostly none of them went off, and that's what I learned the most from.</p>
+  <p>I have {{len .Log.Windows}} alarms that can reach me at any time. But when something was really wrong, most of the time none of those alarms went off, and those were the cases that I learned the most from.</p>
   <div class="book" id="book">
     {{range .Log.Entries}}<details data-parts="{{range .Parts}}{{.}} {{end}}">
       <summary><b>{{.Title}}</b> <time datetime="{{.Day.Format "2006-01-02"}}">{{.Day.Format "January 2"}}</time></summary>

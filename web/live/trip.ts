@@ -16,10 +16,10 @@ export function airport(trace: string): string {
 export type Trip = { colo: string; near: number | null; all: number | null; lamp: string; on: string };
 
 export function story({ colo, near, all }: Trip): string {
-  if (all === null) return near === null ? "Nobody answered." : `Cloudflare answered${colo ? ` from ${colo}` : ""}, but nobody at my home did.`;
+  if (all === null) return near === null ? "There was no answer." : `Cloudflare answered${colo ? ` from ${colo}` : ""}, but my home didn't.`;
   const whole = `It's ${ms(all)} to my home and back`;
-  if (near === null || near >= all) return `${whole}. That's the middle of ${times} tries.`;
-  return `${whole}. ${ms(near)} of it goes to Cloudflare${colo ? `, whose building near you is called ${colo}, like the airport` : ""}, and ${ms(all - near)} from there to one of the laptops. That's the middle of ${times} tries.`;
+  if (near === null || near >= all) return `${whole}. That's the median of ${times} tries.`;
+  return `${whole}. ${ms(near)} of it goes to Cloudflare${colo ? `, whose building near you is called ${colo}, like the airport` : ""}, and ${ms(all - near)} from there to one of the laptops. That's the median of ${times} tries.`;
 }
 
 export const ms = (n: number) => `${Math.max(1, Math.round(n))} ms`;

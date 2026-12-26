@@ -1,12 +1,12 @@
 <section id="nixos" data-scene="nixos">
   <h2><i class="sheet" data-color="nixos"></i><span>NixOS</span></h2>
-  <p>Everything about both laptops is written down in files. I change a file, and NixOS makes the laptop match it. If that goes wrong, the version from before is still there.</p>
+  <p>Both laptops run NixOS, which means everything about them is specified in files. When I change a file, NixOS changes the laptop to match it. If a change breaks something, I can go back to the previous version.</p>
   <p class="more"><a href="{{note "nixos"}}">My notes about NixOS</a></p>
 </section>
 <section id="kubernetes" data-scene="kubernetes">
   <h2><i class="sheet" data-color="kubernetes"></i><span>Kubernetes</span></h2>
-  <p>This layer lies on both, and turns two laptops into one computer. I say what should run and how many of it, and Kubernetes picks the laptop. Then it keeps counting.</p>
-  <p>Every block is a pod, which is a program, or a few that belong together. The higher it is, the more memory it takes. Round ones run on cachyos, and square ones on tux.</p>
+  <p>Kubernetes runs on both laptops and turns them into a single computer. I tell it what to run and how many copies I want, and it chooses the laptop. If a copy goes missing, Kubernetes starts a new one.</p>
+  <p>Each block is a pod, which is one program or a few that belong together. The higher the block, the more memory it uses. Round blocks run on cachyos, and square ones on tux.</p>
   <p class="sum live" id="sum"></p>
   <p class="more"><a href="{{note "kubernetes"}}">My notes about Kubernetes</a></p>
 </section>

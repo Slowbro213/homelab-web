@@ -26,118 +26,118 @@ windows:
 # or couldn't see it.
 entries:
   - day: 2026-12-17
-    title: Too early for its own guards
+    title: Vault's backup started too early
     parts: [vault]
     steps:
       - at: December 16, at night
-        text: A program starts that saves a copy of Vault. It calls Vault at once and is refused. For about a second, the guards of the network don't know yet that this one may.
+        text: The program that saves a copy of Vault started and immediately tried to connect to Vault, but was refused. For about the first second, the network rules don't know a new program yet.
       - at: Right after
-        text: It gives up. The next try is a new program with a new address, so it's too early again.
+        text: It gave up after that. Every retry was a new program with a new address, so it was too early again.
       - at: December 17, at night
-        text: The same. There's an alarm for a copy that's too old, but it waits for two days.
+        text: The same thing happened once more. There's an alarm for when the copy is too old, but it only goes off after two days.
         dark: [VaultSnapshotStale]
-    since: It asks up to 30 times now, with two seconds in between. When I tested it, the second time was enough.
+    since: The program tries up to 30 times, with two seconds in between. When I tested it, the second try was enough.
     read: kubernetes/secrets-management
   - day: 2026-12-16
     title: Chess lost its database, and nobody noticed
     parts: [chess, vault-operator, postgres]
     steps:
       - at: December 15, 18:26:40
-        text: Chess gets a new user for its database every day. The program that fetches it asks for one, gets user number one, writes that down, and looks after it from then on.
+        text: Chess Review gets a new user for its database every day. The program that fetches these users asked for one, got user number one, wrote that down, and kept renewing it from that point on.
       - at: A tenth of a second later
-        text: It asks once more, by mistake. Chess gets user number two, and nobody looks after that one.
+        text: It then asked for a user again, by accident. Chess Review got user number two, which was not being renewed.
       - at: December 16, 18:26:41
-        text: User number two is a day old, and Postgres throws it out. Chess can't log in any more, but still says that it's healthy, because it never asks its database.
+        text: User number two was a day old, so Postgres refused to accept it. Chess Review couldn't log in, but it kept reporting that it was healthy, because its health check never talks to the database.
         dark: [PostgresLoginFailures]
       - at: December 17, 09:17
-        text: I find it by chance, 15 hours later.
-    since: A user lasts for a week, and the next one comes after five days. And there's an alarm for apps that can't log in.
+        text: I discovered this by chance, 15 hours later.
+    since: A user lasts for a week, and gets replaced after five days. There is also an alarm for apps that can't log in.
     read: kubernetes/data-services
   - day: 2026-12-15
     title: Everything came back, except for one program
     parts: [velero, vault, postgres, rustfs]
     steps:
       - at: At the start
-        text: I want to know if my backups are any good. A virtual computer that can't reach my laptops gets a copy of them.
+        text: I wanted to see if my backups are actually any good, so I restored them in a virtual machine that couldn't reach my laptops.
       - at: After 95 seconds
-        text: Vault is open again, with every secret in it.
+        text: Vault was back, with all its secrets.
       - at: 53 seconds for the databases
-        text: All 373 tables are back, and every one of them has as many rows as the real one.
+        text: All 373 tables were restored, and each of them had the same number of rows as the real one.
       - at: And then
-        text: MinIO, which kept all files, can't be downloaded any more, because its makers have given it up. The last copies are on my two laptops.
-    since: RustFS has the job now. And the way back is written down, with every command.
+        text: MinIO, which held all of my files, couldn't be downloaded anymore, since its makers had abandoned it. The last copies were on my two laptops.
+    since: RustFS does that job. I've also written down how to restore everything, with every command.
     read: kubernetes/persistent-volumes
   - day: 2026-12-10
     title: Seven months of logs that should have been gone
     parts: [loki]
     steps:
       - at: May
-        text: I tell Loki to keep logs for a week.
+        text: I told Loki to keep the logs for a week.
       - at: December
-        text: It still has all of them. One line was missing, the one that says it may delete something.
+        text: It still had all of them. One line was missing in its settings, the one that allows it to delete anything.
     since: The line is there.
     read: kubernetes/monitoring-and-logging
   - day: 2026-11-26
-    title: I switched tux off, to see who notices
+    title: I switched tux off to see who notices
     parts: [tux, prometheus]
     steps:
       - at: "19:05:02"
-        text: I switch tux off.
+        text: I switched tux off.
       - at: "19:07:53"
-        text: The small Prometheus on the other laptop is sure that it's gone.
+        text: The small Prometheus on the other laptop was sure that tux was gone.
         rang: [NodeDown]
       - at: "19:08"
-        text: The message is there. That worked.
+        text: I received the message, so the alarm works.
         rang: [NodeDown]
-      - at: When tux is back
-        text: Nobody tells me. The list of who had been told what was on tux, so it was gone when the message should have gone out.
-    since: Both copies of the messenger keep that list in memory, and tell each other.
+      - at: When tux was back
+        text: I wasn't told about this. The list of alarms I had already been told about was on tux, and it was gone when this message should have been sent.
+    since: Both copies of the program that sends the messages keep that list in memory, and tell each other about it.
     read: kubernetes/monitoring-and-logging
   - day: 2026-11-26
-    title: Failed 401 times, and not a word
+    title: It failed 401 times, and no alarm went off
     parts: [postgres, prometheus]
     steps:
       - at: For months
-        text: Postgres tries to save its changes in a second place, and can't.
+        text: Postgres tried to save its changes in a second place, and failed each time.
         dark: [PostgresWALArchivingStalled]
       - at: November 26
-        text: I see it for the first time, after 401 tries. Prometheus only watches what has the right label. This one didn't have it, and Prometheus doesn't mention that.
+        text: I noticed it for the first time, after 401 failed tries. Prometheus only watches what has the right label. Postgres didn't have that label, and Prometheus doesn't warn me about a missing one.
         dark: [PostgresWALArchivingStalled, PostgresMetricsMissing]
-    since: It has the label, and two alarms. One of them is for when there's no word from Postgres at all.
+    since: Postgres has the label, and two alarms. One of them fires when there are no numbers from Postgres at all.
     read: kubernetes/monitoring-and-logging
   - day: 2026-09-20
     title: The master key changed itself
     parts: [certificates, vault, postgres, gitea]
     steps:
       - at: September 20
-        text: Many programs here prove who they are with a certificate, and all of those go back to one. That one is 90 days old, so it renews itself, and makes a new key while it's at it.
+        text: Many programs in the cluster use a certificate to identify themselves, and all of those certificates come from the same one. That one was 90 days old, so it was renewed, and it was given a new key in the process.
       - at: From then on
-        text: Some know the new key, and some the old one. Nobody trusts Vault, Postgres and Gitea any more, and no new image can be fetched.
+        text: Some programs knew the new key, while others only knew the old one. Vault, Postgres and Gitea weren't trusted anymore, and no new image could be downloaded.
       - at: September 26
-        text: I pin the key.
-    since: It keeps its key when it's renewed, and it lasts for ten years.
+        text: I made it keep the same key.
+    since: The certificate keeps its key when it's renewed, and it lasts for ten years.
     read: kubernetes/networking-and-access
   - day: 2026-09-03
     title: The alarm was on the laptop that I switched off
     parts: [tux, prometheus]
     steps:
       - at: September 3
-        text: I've just written an alarm for a laptop that's gone. To try it, I switch tux off.
+        text: I had just written an alarm for when a laptop is gone. To test it, I switched tux off.
       - at: Some minutes later
-        text: Nothing. Prometheus ran on tux, and so did its only disk. The one who should have called me went down first.
+        text: Nothing happened. Prometheus was running on tux, and so was its only disk, so the program that was supposed to warn me was the first one to go down.
         dark: [NodeDown]
-    since: There's a second, much smaller Prometheus, and it's never on the same laptop as the first one. This alarm is all it knows.
+    since: There's a second, much smaller Prometheus that never runs on the same laptop as the first. This alarm is all it has to take care of.
     read: kubernetes/monitoring-and-logging
   - day: 2026-08-03
     title: I locked up all 114 secrets, and threw away the key
     parts: [kubernetes, cachyos]
     steps:
       - at: August 3
-        text: I change the key that locks every secret in Kubernetes. It takes one command.
+        text: I changed the key that encrypts all secrets in Kubernetes. All it takes is a single command.
       - at: Right after
-        text: It has locked all 114 with the old key once more, and then deleted that key. None of them can be read.
+        text: The command encrypted all 114 secrets with the old key once more, and then deleted that key, which made them unreadable.
         dark: [K3sDatastoreBackupStale]
       - at: The way out
-        text: Kubernetes still knows them by heart, until somebody restarts it. That was the only copy left.
-    since: I leave that key alone. And a copy of all this leaves my home every week.
+        text: Kubernetes still had all of them in memory, but only until the next restart. That was the only copy left.
+    since: I leave that key alone. A copy of all this also leaves my home every week.
     read: nixos/kubernetes-setup

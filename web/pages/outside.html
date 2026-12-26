@@ -1,6 +1,6 @@
 <section id="cloudflare" data-scene="cloudflare" data-color="cloudflare">
   <h2><i class="sheet" data-color="cloudflare"></i><span>Cloudflare</span></h2>
-  <p>My provider shares one address between many homes, so nobody can call my laptops. They call Cloudflare instead, and keep that line open. Your request came in on it.</p>
+  <p>My internet provider uses the same address for many homes, so nobody can connect to my laptops from outside. Instead, my laptops keep a connection open to Cloudflare, and your request came in through it.</p>
   <ul class="chips">
     {{range .Outside}}{{if eq .Group "cloudflare"}}<li><button type="button" popovertarget="part-{{.ID}}" data-part="{{.ID}}">{{.Title}}</button></li>
     {{end}}{{end}}
@@ -14,8 +14,8 @@
 </section>
 <section id="tailscale" data-scene="tailscale" data-color="mine">
   <h2><i class="sheet" data-color="mine"></i><span>Tailscale</span></h2>
-  <p>This is my own way in. Whatever stands on the dark plate is in a private network with only my devices. When I'm not at home, that's the only way to sign in to a dashboard, or to one of the laptops.</p>
-  <p>It goes up into the cluster, too. Nine of the ten blocks up there are the door to one dashboard each: Alertmanager, Argo CD, Authentik, Gitea, Grafana, Longhorn, pgAdmin, RustFS and Vault.</p>
+  <p>This is my personal way in. Everything on the dark plate is in a private network that only my devices have access to. When I'm not at home, it's the only way for me to sign in to a dashboard or one of the laptops.</p>
+  <p>It also reaches into the cluster. Nine of the ten blocks up there are the door to one dashboard each: Alertmanager, Argo CD, Authentik, Gitea, Grafana, Longhorn, pgAdmin, RustFS and Vault.</p>
   <ul class="chips">
     {{range .Outside}}{{if eq .Group "mine"}}<li><button type="button" popovertarget="part-{{.ID}}" data-part="{{.ID}}">{{.Title}}</button></li>
     {{end}}{{end}}

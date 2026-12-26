@@ -5,59 +5,59 @@
 - id: cloud-names
   title: Names
   group: cloudflare
-  what: Every address of mine leads to Cloudflare. None of them says where my home is.
-  why: The list of names is a file on my PC, and Terraform makes Cloudflare match it.
+  what: All of my addresses lead to Cloudflare, so they don't reveal where my home is.
+  why: The list of names is a file on my PC, and Terraform configures Cloudflare to match it.
   read: kubernetes/networking-and-access
 
 - id: cloud-guard
   title: Guard
   group: cloudflare
-  what: Whoever comes without encryption gets sent to the encrypted address. One page of Chess Review is only for me, and this is where I have to say who I am.
-  why: Whatever ends here never gets to my home.
+  what: Anyone without encryption is redirected to the encrypted address. One page of Chess Review is just for me, and here is where I must prove my identity.
+  why: Anything that is stopped here will never reach my home.
   read: kubernetes/networking-and-access
 
 - id: cloud-cache
   title: Cache
   group: cloudflare
-  what: Keeps a copy of this page. When my home is offline, it goes on handing that out for up to a week.
-  why: The page notices that nobody at home answers, and says so.
+  what: Cloudflare caches a copy of this page. If my home is offline, it will continue to serve that copy for up to a week.
+  why: The page notices when nothing at home is responding, and lets you know.
 
 - id: cloud-line
   title: Tunnel
   group: cloudflare
-  what: The other end of the line that two programs at home keep open. Every request goes through it.
-  why: They made the call, so nothing at home has to listen for one.
+  what: This is the other end of the connection that two programs at home keep open. All requests pass through it.
+  why: Because those two programs opened the connection, nothing at home has to wait for one from outside.
   read: kubernetes/networking-and-access
 
 - id: cloud-copies
   title: Backups
   group: cloudflare
-  what: Copies of what I can't lose. Changes in PostgreSQL go here all the time, Vault every day, and the rest of the cluster every Sunday.
-  why: Both laptops are in the same home. If something happens to it, this is what's left.
+  what: These are copies of things I can't afford to lose. Changes in PostgreSQL are constantly being pushed here, Vault every day, and the rest of the cluster every Sunday.
+  why: The two laptops are in the same home, so if something happens to it, this is what remains.
   read: kubernetes/persistent-volumes
 
 - id: cloud-key
   title: Vault's key
   group: cloudflare
-  what: Vault starts locked. This small program of mine opens it, by pretending to be a service of Amazon's.
-  why: The real one costs a dollar a month.
+  what: Vault is locked when it starts. This little program unlocks it by pretending to be a service of Amazon's.
+  why: The actual service costs a dollar a month.
   read: kubernetes/secrets-management
 
 - id: tailnet
   title: Tailscale
   group: mine
-  what: A private network that only my own devices are in. It reaches into the cluster, where every dashboard has a door of its own. None of those doors is on the internet.
-  why: It's also how I get to the laptops when I'm not at home.
+  what: This is a private network that only my own devices are in. It also reaches into the cluster, where each dashboard has its own door. None of those doors are accessible from the internet.
+  why: It's also how I reach the laptops when I'm not at home.
   read: kubernetes/networking-and-access
 
 - id: pc
   title: My PC
   group: mine
-  what: This is where I decide what the others should be. It builds NixOS for both laptops, writes into Git what should run, and sets up Cloudflare and Tailscale.
-  why: It has more memory than both laptops together, and none of my apps run on it. When it's off, all of this goes on.
+  what: This is where I figure out what everything else should look like. The PC builds NixOS for both laptops, writes to Git what should be running, and sets up Cloudflare and Tailscale.
+  why: It has more memory than both laptops combined, but none of my apps run on it. When it's off, everything else still runs.
   read: nixos
 
 - id: phone
   title: My phone
   group: mine
-  what: It's in the private network, too. So I can look at a dashboard from wherever I am.
+  what: My phone is also in the private network, so I can view a dashboard from wherever I am.

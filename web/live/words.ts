@@ -11,11 +11,11 @@ export const names: Record<Experiment, string> = {
 
 /** What's about to happen. */
 export const plans: Record<Experiment, string> = {
-  one: "One of the three gets deleted. It has five seconds to finish what it's doing.",
-  all: "All three get killed at the same moment, without a warning. Nobody can answer you until new ones are up.",
-  new: "The three get replaced by a new version, one after the other. My real projects are released the same way.",
-  bad: "A new version that never gets ready. After 12 seconds, it's taken back.",
-  drift: "Five instead of three, changed in the cluster and not in Git. Argo CD won't like that.",
+  one: "One of the three pods is deleted. It has five seconds to finish its work.",
+  all: "All three pods are killed simultaneously, without warning. Nothing will respond to you until new ones are ready.",
+  new: "The three pods are replaced by a new version, one after the other. My real projects are released the same way.",
+  bad: "A new version that never gets ready. It's taken back after 12 seconds.",
+  drift: "Five pods instead of three, changed in the cluster but not in Git. Argo CD will not be happy about this.",
 };
 
 const endings: Record<Experiment, (time: string) => string> = {
@@ -63,7 +63,7 @@ export function recorded({ copy, run }: Recording): string {
 export function status(news: News, now: number): { good: boolean; bad?: boolean; text: string } {
   if (news.there === null) return { good: false, text: "Looking for my homelab" };
   if (!news.there) return { good: false, bad: true, text: "My homelab doesn't answer" };
-  if (news.looked === null) return { good: false, text: "Nobody has looked at my homelab yet" };
+  if (news.looked === null) return { good: false, text: "There's no reading of my homelab yet" };
   const ago = Math.max(0, Math.round((now - news.looked) / 1000));
   if (isOld(news, now)) return { good: false, text: `The last reading is ${many(Math.round(ago / 60), "minute")} old` };
   const down = news.panel?.machines.filter((m) => m.up === false).map((m) => m.name) ?? [];
@@ -79,16 +79,16 @@ export function button(news: News, what: Experiment, mine: number | null, now: n
   const { box } = news;
   if (news.there === null) return locked("Looking for the homelab.");
   if (news.recording) return locked(plans[news.recording.run.what]);
-  if (!news.there) return { can: true, text: "My homelab doesn't answer. It may be off, or my internet is. These buttons play what happened another time." };
-  if (!box && news.crowded) return locked("So many people are watching that there's no room for you to break something. I'll look again every minute.");
+  if (!news.there) return { can: true, text: "My homelab doesn't answer. It may be turned off, or my internet may be down. These buttons play a recording of what happened another time." };
+  if (!box && news.crowded) return locked("So many people are watching right now that there's no room for you to break something. I'll check again every minute.");
   if (!box) return locked("Looking at the three.");
-  if (!box.glove) return locked("Glove isn't there right now, and nobody else may break anything.");
+  if (!box.glove) return locked("Glove isn't running right now, and it's the only one that may break anything.");
   if (box.run && !box.run.done) return locked(box.run.id === mine ? plans[box.run.what] : `Somebody else was faster: ${names[box.run.what].toLowerCase()}. You can watch.`);
   const since = (now - news.boxAt) / 1000;
   const rest = Math.ceil(box.wait - since), own = Math.ceil((box.waits[what] ?? 0) - since);
   if (own > rest && own > 0) {
     const time = own > 90 ? `${Math.ceil(own / 60)} minutes` : many(own, "second");
-    return locked(`Argo CD gets slower at this one if it's done too often. It can be done again in ${time}.`);
+    return locked(`It takes Argo CD longer to undo this if it's done too many times in a row. You can do it again in ${time}.`);
   }
   if (rest > 0) return locked(`They get ${many(rest, "second")} of rest.`);
   return { can: true, text: plans[what] };
@@ -100,7 +100,7 @@ export function report(run: Run, count: Count, recording = false): { title: stri
   const title = endings[run.what](seconds(run.ms));
   if (count.asked < 2) return { title, text: "" };
   const asked = `${recording ? "I" : "Your browser"} asked ${many(count.asked, "time")}`;
-  if (count.missed === 0) return { title, text: `${asked} in the meantime, and somebody answered every time.` };
+  if (count.missed === 0) return { title, text: `${asked} in the meantime, and got an answer every time.` };
   const dark = count.dark > 300 ? `, for ${seconds(count.dark)}` : "", why = count.dark > run.ms ? ". Traefik only hears of new ones every two seconds" : "";
   return { title, text: `${asked} and got no answer ${count.missed === 1 ? "once" : many(count.missed, "time")}${dark}${why}.` };
 }
@@ -144,7 +144,7 @@ function tell(run: Experiment, what: StepName, lamps: string, n: number, machine
     case "deleted": switch (run) {
       case "one": return ["Glove", `deletes ${lamps}. It gets five seconds to finish.`];
       case "all": return ["Glove", `kills ${lamps}.`];
-      case "bad": return ["Deployment", `doesn't need ${lamps} any more.`];
+      case "bad": return ["Deployment", `doesn't need ${lamps} anymore.`];
       case "drift": return ["ReplicaSet", `counts five, wants three, and sends ${lamps} away.`];
       default: return ["Deployment", seen.deleted++ ? `lets ${lamps} go, too.` : `sees that the new one works, and lets ${lamps} go.`];
     }

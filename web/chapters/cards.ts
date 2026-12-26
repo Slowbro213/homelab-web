@@ -25,7 +25,7 @@ export function begin(homelab: Homelab, stage: Stage) {
     const now = Date.now(), { news } = homelab, share = open && stage.shares.get(open.dataset.part!);
     if (!open || !open.dataset.zone) return;
     const known = share && news.panel && !isOld(news, now), list = known ? rows(share.pods.filter((p) => p.state !== "stopping")) : [];
-    say(open.querySelector(".where")!, known ? where(share) : "Nobody can say where it is right now.");
+    say(open.querySelector(".where")!, known ? where(share) : "I can't tell where it is right now.");
     const pods = open.querySelector<HTMLElement>(".pods")!;
     pods.hidden = !list.length;
     say(pods.querySelector("summary")!, many(list.reduce((n, r) => n + r.pods.length, 0), "pod"));

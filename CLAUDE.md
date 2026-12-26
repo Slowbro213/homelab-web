@@ -47,8 +47,10 @@ KEYHOLE=../keyhole dev/preview.sh        # what's committed, on localhost:8080, 
   blocks are only empty outlines (`tooOld` in `connection.ts`). A recording is always called one.
 - About the owner's PC, phone and private network, the page only says what it says now: no names of devices, no addresses and
   no specs, because the owner hasn't published them. Keyhole can't see any of it, and the page says so.
-- Copy and comments: plain words, short sentences, American spelling, in the owner's voice, honest about limits. No dashes
-  between parts of a sentence.
+- Copy sounds like the owner's own notes: whole sentences that also say why, plain words, American spelling, and honest about
+  limits. After rewriting a text, compare every fact in it with the original. No dashes between parts of a sentence, and no
+  favorite word on every line.
+- Comments: plain words, short sentences.
 
 ## What means what
 

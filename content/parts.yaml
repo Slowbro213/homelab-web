@@ -14,22 +14,22 @@
 zones:
   - id: keep
     title: Where things are kept
-    about: Databases, files, images and passwords. Most of these blocks belong to Longhorn, which turns the free space on both SSDs into disks for the others.
+    about: This layer contains the databases, files, images and passwords of the cluster. Most of the blocks in it belong to Longhorn, which takes the free space on both SSDs and turns it into usable disks for the other apps.
   - id: watch
     title: Who keeps watch
-    about: They measure, keep the logs, and refuse what shouldn't run. One of them isn't drawn, because strangers don't need to know whether that guard is awake.
+    about: These apps monitor everything, keep the logs, and block what's not allowed. One of them isn't drawn, since strangers don't need to know whether that guard is awake.
   - id: run
     title: Who runs the place
-    about: These look after all the others. They start them, put them to bed, build them, and bring them their passwords. Argo CD is the only one that I installed by hand, and it brought the rest.
+    about: These are the apps responsible for managing everything else. They launch the other apps, put them to sleep, build them, bring them their passwords, etc. The only one that I had to install myself was Argo CD, which then installed everything else.
   - id: visit
     title: What people visit
-    about: This is what all the rest is for. Memory is the first thing I run out of, so most apps are switched off until somebody wants something from them.
+    about: This is the part that people actually use, and the rest of the cluster is there for its benefit. Memory is always the first thing I run out of, so many of these apps are turned off while nobody is using them.
   - id: you
     title: Only here for you
     about: Keyhole's three programs, this page, and three programs in a glass box that you may break.
   - id: in
     title: The way in
-    about: Nobody can knock at my home from outside. The tunnel keeps a line open to Cloudflare, from the inside out, and Traefik hands every request to the right app.
+    about: This is how visitors get in. There's a tunnel that goes from the inside out to Cloudflare and always stays open, and Traefik takes every request that comes in through it and passes it on to the right app.
 
 parts:
   - id: postgres
@@ -37,8 +37,8 @@ parts:
     space: databases
     zone: keep
     usual: 3
-    what: The database of Gitea, Authentik, Chess Review and the Programming Club. One copy writes, and two follow it.
-    why: If the laptop with the writing copy is lost, another copy could take over, but only if the laptop with the control plane is still there. With two laptops, that's as good as it gets. Every change also goes to a storage outside my home.
+    what: This is the database that Gitea, Authentik, Chess Review and the Programming Club all use. There are three copies of it. One of them receives all the writes, and the other two just follow.
+    why: Should I lose the laptop with the writing copy, another one can take over as long as I still have the laptop with the control plane. This is as good as it gets with two laptops. All the changes are also stored outside my home.
     read: kubernetes/data-services
 
   - id: redis
@@ -46,7 +46,7 @@ parts:
     space: redis
     zone: keep
     usual: 1
-    what: Keeps things in memory that only matter for a while, like who's logged in to the Programming Club.
+    what: Redis stores data in memory that's only important for a short period of time, such as who's currently logged in to the Programming Club.
     read: kubernetes/data-services
 
   - id: nats
@@ -54,7 +54,7 @@ parts:
     space: nats
     zone: keep
     usual: 1
-    what: Passes messages between apps. At the moment, none of mine has anything to say, so its rules don't let any of them in.
+    what: A service for passing messages between apps. Since none of my apps use this one at the moment, its network rules don't let any of them through.
     read: kubernetes/data-services
 
   - id: rustfs
@@ -62,8 +62,8 @@ parts:
     space: rustfs
     zone: keep
     usual: 1
-    what: Stores whole files. Every log and every image that I've built ends up here.
-    why: I used MinIO before, until its images disappeared from the internet. Both speak the same language, so I only had to copy the files.
+    what: RustFS stores entire files. All the logs and all the images I've built go in here.
+    why: I used to use MinIO, until its container images disappeared from the internet. Since they both use the S3 API, all I had to do was copy everything over.
     read: kubernetes/data-services
 
   - id: zot
@@ -71,7 +71,7 @@ parts:
     space: registry
     zone: keep
     usual: 1
-    what: My own registry for images. When one of my apps starts, this is where it's downloaded from.
+    what: Zot is my own registry for container images. Whenever one of my apps boots up, its image is downloaded from here.
     read: kubernetes/building-and-releasing-applications
 
   - id: longhorn
@@ -79,8 +79,8 @@ parts:
     space: longhorn-system
     zone: keep
     usual: 22
-    what: Turns the free space on both SSDs into disks for whatever needs one. That takes more programs than anything else in here.
-    why: Only the disks of Vault and RustFS exist twice. When all of them did, every hiccup of the Wi-Fi made tux copy everything again, and that wears out an old SSD.
+    what: Longhorn creates disks out of the free space on both SSDs for any app that needs one. That takes more programs than anything else in this cluster.
+    why: Only the disks of Vault and RustFS have a second copy on the other laptop. The other disks used to have one too, but every little hiccup in the Wi-Fi would cause tux to copy everything over again, which wears out an old SSD.
     read: kubernetes/persistent-volumes
 
   - id: vault
@@ -88,8 +88,8 @@ parts:
     space: vault
     zone: keep
     usual: 1
-    what: Keeps passwords and keys, and only hands them out to those who may have them. It also changes some of them by itself, like Gitea's database password every Monday.
-    why: It starts locked. The key comes from a small program at Cloudflare that pretends to be a service of Amazon's, and that saves me a dollar a month.
+    what: Vault stores the passwords and keys, and only gives them to apps that should have them. It also changes some of them by itself, like the database password of Gitea, which is replaced every Monday.
+    why: Vault is locked when it starts, and its key comes from a little program on Cloudflare that pretends to be a service of Amazon's. This saves me a dollar a month.
     read: kubernetes/secrets-management
 
   - id: velero
@@ -97,8 +97,8 @@ parts:
     space: velero
     zone: keep
     usual: 1
-    what: Sends a backup of the cluster to a storage outside my home every Sunday. Databases and Vault have their own, and theirs go out more often.
-    why: I've tried the way back, in a virtual machine that was cut off from everything. Vault was there again after 95 seconds, and all 373 tables of the databases after 53.
+    what: Every Sunday, Velero sends a backup of the cluster to a storage outside of my home. The databases and Vault have their own backups that are taken more frequently.
+    why: I tested restoring everything in a VM that was isolated from the rest. Vault was back after 95 seconds, and all 373 tables of the databases after 53.
     read: kubernetes/persistent-volumes
 
   - id: prometheus
@@ -106,8 +106,8 @@ parts:
     space: monitoring
     zone: watch
     usual: 10
-    what: Asks everything in here for its numbers once a minute, and writes to me when something's wrong.
-    why: A second, tiny one runs on the other laptop. When I switched off tux for the first time, nobody told me, because the one who should have was on tux.
+    what: Prometheus scrapes data from everything in the cluster every minute, and if something is wrong, it sends me a message.
+    why: There's also a second, much smaller Prometheus on the other laptop. The first time I switched tux off, I did not receive any message, because the only Prometheus I had was on tux.
     read: kubernetes/monitoring-and-logging
 
   - id: falco
@@ -115,8 +115,8 @@ parts:
     space: falco
     zone: watch
     usual: 2
-    what: Watches what programs ask of the kernel, and raises an alarm when one does something that it shouldn't.
-    why: I won't say whether it's awake, because strangers don't need to know that.
+    what: Falco watches what programs want the kernel to do, and raises the alarm if one of them tries something it shouldn't.
+    why: I won't tell you if it's currently awake, for obvious reasons.
     read: kubernetes/security
 
   - id: disks
@@ -124,7 +124,7 @@ parts:
     space: smartctl-exporter
     zone: watch
     usual: 2
-    what: Asks both SSDs how they feel, meaning how old, how worn and how warm they are.
+    what: smartctl tells me how both SSDs are doing, e.g. their age, wear and temperature.
     read: nixos/hosts
 
   - id: loki
@@ -132,8 +132,8 @@ parts:
     space: logging
     zone: watch
     usual: 6
-    what: Keeps for a week what every program writes into its log, so I can also ask those that aren't there any more.
-    why: For seven months, I had forgotten one line in its settings, and it never deleted anything.
+    what: Loki stores the logs of every program for a week, so I can also look at programs which don't exist anymore.
+    why: I had forgotten one line in its settings, so nothing was deleted for seven months.
     read: kubernetes/monitoring-and-logging
 
   - id: kyverno
@@ -141,7 +141,7 @@ parts:
     space: kyverno
     zone: watch
     usual: 3
-    what: Reads everything that's about to run in here, and refuses what breaks the rules.
+    what: Kyverno reads everything that is about to run in the cluster, and blocks whatever does not comply with the rules.
     here: {chapter: guards, says: Try to get past it}
     read: kubernetes/security
 
@@ -150,8 +150,8 @@ parts:
     space: argocd
     zone: run
     usual: 9
-    what: Compares the cluster with my Git repository, and makes the cluster match. Apart from Argo CD itself, I install nothing by hand.
-    why: Its dashboard sleeps most of the time. The part that watches Git never does.
+    what: Argo CD compares my Git repository with the cluster, and updates the cluster to match it. I don't manually install anything apart from Argo CD itself.
+    why: The dashboard sleeps most of the time, but the part that monitors Git is always running.
     read: kubernetes/gitops
 
   - id: alarm-clock
@@ -160,7 +160,7 @@ parts:
     pods: [pgadmin-wake]
     zone: run
     usual: 1
-    what: The alarm clock. It wakes apps when somebody visits them, and puts them to bed when nobody has for a while.
+    what: Sablier is the alarm clock of the cluster. It wakes up an app if somebody visits it, and puts it back to sleep if it hasn't been visited for a while.
     read: kubernetes/scaling-to-zero
 
   - id: keda
@@ -168,7 +168,7 @@ parts:
     space: keda
     zone: run
     usual: 2
-    what: Looks into Dedup's queue every five seconds, and starts the program that compares photos when there's one waiting.
+    what: KEDA checks Dedup's queue every five seconds. If there's a photo in it, it launches the program responsible for comparing photos.
     read: kubernetes/scaling-to-zero
 
   - id: cloudnativepg
@@ -176,7 +176,7 @@ parts:
     space: cnpg-system
     zone: run
     usual: 2
-    what: Looks after PostgreSQL. It starts the copies, decides which one writes, and sends the backups away.
+    what: CloudNativePG manages PostgreSQL. It's responsible for starting the copies, choosing which of them gets the writes, and sending away the backups.
     read: kubernetes/data-services
 
   - id: kubernetes
@@ -184,8 +184,8 @@ parts:
     space: kube-system
     zone: run
     usual: 5
-    what: What k3s brings along. One of these knows everybody's name, and another one measures how much memory they all need.
-    why: Everybody in here may ask it for names, so those lines aren't drawn. They'd be all over the place.
+    what: These are programs that k3s ships with. One is a DNS server that knows the name of everything in the cluster, and another one measures the amount of memory that every pod uses.
+    why: Everything in the cluster is allowed to use the DNS server, so I didn't draw those lines. They would be all over the place.
     read: nixos/kubernetes-setup
 
   - id: vault-operator
@@ -193,8 +193,8 @@ parts:
     space: vault-secrets-operator
     zone: run
     usual: 1
-    what: Carries secrets from Vault to the apps that need them, and restarts an app when its password has changed.
-    why: It once logged in twice within a tenth of a second and kept the wrong one of the two.
+    what: The Vault operator forwards secrets from Vault to the apps which need them, and restarts apps whose password has changed.
+    why: It once asked for two database users within a tenth of a second, and then looked after the wrong one.
     here: {chapter: log, says: What came of it}
     read: kubernetes/secrets-management
 
@@ -203,8 +203,8 @@ parts:
     space: gitea-runners
     zone: run
     usual: 1
-    what: Builds my apps whenever I push code, and refuses to release one that has a serious hole in it.
-    why: It doesn't have a key to the cluster. All it can do is write into Git which version should run.
+    what: The runner builds my apps whenever I push code, and won't release an app that has a serious security hole in it.
+    why: It does not have a key to the cluster. All it can do is write to Git which version should run.
     read: kubernetes/building-and-releasing-applications
 
   - id: pgadmin
@@ -212,7 +212,7 @@ parts:
     space: pgadmin
     zone: run
     usual: 1
-    what: A dashboard for looking into the databases. It was the first app that I taught to sleep.
+    what: pgAdmin is a dashboard that lets me look into the databases. It was the first app I taught to sleep.
     read: kubernetes/scaling-to-zero
 
   - id: website
@@ -220,8 +220,8 @@ parts:
     space: website
     zone: visit
     usual: 3
-    what: My website, with my notes about this homelab, and a lobby in which all visitors are ghosts.
-    why: After an hour without visitors, it goes to sleep. The next one waits a moment for the first page.
+    what: This is my website. It contains my notes on this homelab, as well as a lobby where every visitor is a ghost.
+    why: It goes to sleep after an hour without visitors, so the next visitor has to wait a moment for the first page.
     read: kubernetes/scaling-to-zero
     visit: https://thanaspapa.com
 
@@ -230,7 +230,7 @@ parts:
     space: ghosts
     zone: visit
     usual: 1
-    what: Lets the visitors in the lobby of my website see each other. It knows where they float, and nothing else about them.
+    what: This server lets the people in my website's lobby see each other. It keeps the positions of all the ghosts in memory, and doesn't write anything down.
     visit: https://thanaspapa.com
 
   - id: dedup
@@ -238,8 +238,8 @@ parts:
     space: dedup
     zone: visit
     usual: 11
-    what: Finds the picture that a cropped, flipped or watermarked copy was made from. It's a big project of its own, and brings its own databases.
-    why: The three that sleep need a lot of memory, and only start when there's a photo to compare.
+    what: Dedup finds the original image of a cropped, flipped or watermarked copy. It's a huge project on its own and comes with its own databases.
+    why: Three of its programs require a lot of RAM, so they sleep until someone uses Dedup.
     read: kubernetes/scaling-to-zero
     visit: https://dedup.thanaspapa.com
 
@@ -248,8 +248,8 @@ parts:
     space: chess
     zone: visit
     usual: 3
-    what: Goes through my chess games with Stockfish and explains, in plain words, where it all went wrong.
-    why: It sleeps when nobody's looking. A small proxy stays awake for it and holds the first visitor for a moment.
+    what: Chess Review analyzes my chess games with Stockfish, and tells me in plain English what went wrong.
+    why: It sleeps when nobody is using it. A small proxy stays awake, holding the first request until the app is up and running.
     read: kubernetes/building-and-releasing-applications
     visit: https://chess.thanaspapa.com
 
@@ -258,7 +258,7 @@ parts:
     space: programmingclub
     zone: visit
     usual: 7
-    what: The website of my university's programming club, with events, and with challenges that run the code you submit.
+    what: This is the website of my university's programming club. It has events, and challenges that will run the code you submit.
     visit: https://pclub.thanaspapa.com
 
   - id: gitea
@@ -266,8 +266,8 @@ parts:
     space: gitea
     zone: visit
     usual: 3
-    what: Holds the code of my projects. Anyone can read what's public.
-    why: Two of its programs are a small proxy in front of it. It lets visitors read, and nobody log in or push.
+    what: Gitea stores the code of my projects. Anyone can view the public ones.
+    why: Two of its three programs are a small proxy that sits in front of it. People can read the code from the internet, but they can't log in or push anything.
     read: kubernetes/building-and-releasing-applications
     visit: https://git.thanaspapa.com
 
@@ -276,7 +276,7 @@ parts:
     space: apps
     zone: visit
     usual: 1
-    what: Answers every request with what was in it. It was the first thing that ever ran here, to see whether anything works at all.
+    what: whoami replies to any request with what was in that request. It was the first thing I ever ran here, to test if anything works at all.
     read: kubernetes/networking-and-access
 
   - id: this-page
@@ -284,8 +284,8 @@ parts:
     space: homelab-web
     zone: you
     usual: 2
-    what: Hands out the page you're looking at. There's one copy on each laptop.
-    why: The page itself is only files. Everything on it that moves comes from Keyhole.
+    what: This hands out the page you're looking at right now. Each laptop runs one copy of it.
+    why: The page itself is nothing but files, and everything live on it comes from Keyhole.
     code: https://git.thanaspapa.com/thanas-papa/homelab-web
 
   - id: keyhole
@@ -293,8 +293,8 @@ parts:
     space: keyhole
     zone: you
     usual: 3
-    what: Tells this page what you see here. It's three programs. One talks to you, one looks at the cluster, and one breaks what you want to see broken.
-    why: The one that you can reach has no key to anything.
+    what: "Keyhole tells this page how the cluster is doing. It consists of three programs: one talks to you, one looks at the cluster, and one breaks what you want to break."
+    why: The one you can reach doesn't even have a key to anything.
     here: {chapter: keyhole, says: How it works}
     code: https://git.thanaspapa.com/thanas-papa/keyhole
 
@@ -303,8 +303,8 @@ parts:
     space: glovebox
     zone: you
     usual: 3
-    what: Three small programs in a glass box. All they can do is say their names, and that's enough to see whether they're there. It's the only place in here where a visitor can break something.
-    why: A glovebox in a laboratory has gloves in its side, for touching what you'd rather not touch.
+    what: These are three small programs in a glass box. All they know is how to say their names, but that's enough to tell whether they're there. This is the only place in the cluster where a visitor can break something.
+    why: A glovebox in a lab has gloves in its side, so that you can handle things you'd rather not touch.
     here: {chapter: pull, says: Break one}
 
   - id: tunnel
@@ -312,8 +312,8 @@ parts:
     space: cloudflare
     zone: in
     usual: 2
-    what: Keeps a line open to Cloudflare, from the inside out. Everyone who visits one of my websites comes in through it, and so did you.
-    why: My provider puts many homes behind one address, so a port that I open here can't be reached from outside. With the tunnel, none has to be open.
+    what: The tunnel maintains a connection to Cloudflare, from the inside out. Everyone who visits one of my websites comes in through it, and so did you.
+    why: My internet provider assigns many homes to the same address, so ports I open here cannot be reached from outside. With the tunnel, I don't have to open any.
     read: kubernetes/networking-and-access
 
   - id: traefik
@@ -322,8 +322,8 @@ parts:
     pods: [traefik, svclb-traefik]
     zone: in
     usual: 3
-    what: Reads which address a request is for, and hands it to the right app. Nearly everything passes through here.
-    why: One gate means one place with rules. An app that isn't behind it can't be reached from the internet.
+    what: Traefik checks the address of every request and forwards it to the app that handles it. Almost all requests go through here.
+    why: Having just one gate means that there's only one place with rules. An app that is not behind Traefik cannot be accessed from the internet.
     read: kubernetes/networking-and-access
 
   - id: tailscale
@@ -331,8 +331,8 @@ parts:
     space: tailscale
     zone: in
     usual: 10
-    what: The way in for me. My own devices reach my dashboards through a private network, from wherever I am.
-    why: One of these programs looks after the other nine, and each of those is the door to one dashboard.
+    what: Tailscale is what lets me into the cluster. My devices can access the dashboards over a private network, no matter where I am.
+    why: One of these programs manages the other nine, and each of those nine is the gateway to one dashboard.
     read: kubernetes/networking-and-access
 
   - id: authentik
@@ -340,8 +340,8 @@ parts:
     space: authentik
     zone: in
     usual: 2
-    what: Asks who you are. I sign in once, and that's good for most of my dashboards.
-    why: A few dashboards don't have a login at all, so this one puts its own in front of them.
+    what: Authentik verifies who you are. I only have to sign in once, and that works for most of my dashboards.
+    why: Some dashboards don't have their own login, so Authentik places its login in front of them.
     read: kubernetes/networking-and-access
 
   - id: certificates
@@ -349,6 +349,6 @@ parts:
     space: cert-manager
     zone: in
     usual: 4
-    what: Issues the certificates that programs in here show each other, and renews them in time.
-    why: It once renewed my own authority as well, with a new key, and no laptop could download an image any more. Now that key stays the same for ten years.
+    what: cert-manager issues the certificates that the programs in the cluster use to identify themselves to each other, and renews them in time.
+    why: At one point it also renewed the certificate of my own certificate authority, with a new key. After that, neither laptop could pull an image anymore. That key now stays the same for ten years.
     read: kubernetes/networking-and-access

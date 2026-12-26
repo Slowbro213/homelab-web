@@ -34,7 +34,7 @@ export default async function ({ visitor, start, expect, picture }) {
     const { address } = await start(), button = `#pulls [data-do="${what}"]`;
     await settle(tab, address);
     await chapter(tab, "pull");
-    expect(`${what}: who answers`, await tab.until(() => /answered/.test(document.querySelector("#answer b").textContent) && document.querySelector("#answer").textContent), /^[a-z0-9]{5} on (cachyos|tux) answeredafter \d+ ms$/);
+    expect(`${what}: who answers`, await tab.until(() => / answered$/.test(document.querySelector("#answer b").textContent) && document.querySelector("#answer").textContent), /^[a-z0-9]{5} on (cachyos|tux) answeredafter \d+ ms$/);
     await tab.until(ready);
     await tab.run(() => {
       window.answers = new Set();
@@ -58,7 +58,7 @@ export default async function ({ visitor, start, expect, picture }) {
 
     const report = await patiently(tab, () => document.querySelector("#plan b") && document.querySelector("#plan").textContent);
     expect(`${what}: how it went`, report, endings[what]);
-    expect(`${what}: how many questions`, report, what === "all" ? /Your browser asked \d+ times and got no answer/ : /Your browser asked \d+ times (in the meantime, and somebody answered every time|and got no answer)/);
+    expect(`${what}: how many questions`, report, what === "all" ? /Your browser asked \d+ times and got no answer/ : /Your browser asked \d+ times (in the meantime, and got an answer every time|and got no answer)/);
     expect(`${what}: whether there was no answer`, await tab.run(() => window.answers.has("no")), /got no answer/.test(report));
     const who = await tab.run(() => [...document.querySelectorAll("#story li b")].map((b) => b.textContent.replace(/s? on .*$/, "")));
     let at = -1;

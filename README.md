@@ -16,12 +16,12 @@ wish. Without it, the page still says what everything is, and that the homelab i
 | `web/panel/` | TypeScript, without a framework. What can be tested without a browser is in files of its own. |
 | `web/checks/` | Uses the page in a browser, like a visitor would |
 | `protocol/` | What keyhole says, copied from its repo |
-| `dev/copy.sh` | A copy of the homelab in Docker |
+| `dev/` | A copy of the homelab in Docker, and what to try on it |
 | `docs/` | The design, the plan, and how to put it online |
 
 ## See it locally
 
-You need Go, Node 24 and the `keyhole` repo next to this one.
+You need Go 1.27, Node 22.18 or newer, and the `keyhole` repo next to this one.
 
 ```bash
 npm ci --ignore-scripts                      # TypeScript, to check the scripts
@@ -46,7 +46,14 @@ They start their own homelabs and browsers. `KEYHOLE` is the folder of keyhole's
 
 `dev/copy.sh up` goes further. It sets up two k3s machines in Docker with the names that the laptops have, and lets Argo CD
 install the glovebox, the rights and the guards from the homelab repo. What visitors do there happens on a real
-Kubernetes.
+Kubernetes. `KEYHOLE` and `HOMELAB` are the folders of the two repos, and it uses what's committed in them.
+
+```bash
+dev/copy.sh up                               # http://homelab.localhost:8088, after about three minutes
+dev/fence.sh                                 # tries everything that the button's program must not be able to do
+node dev/guards.mjs                          # shows the guards all 64 manifests that visitors can make
+dev/copy.sh down
+```
 
 ## Change something
 
@@ -56,6 +63,8 @@ Kubernetes.
   its `main.go`.
 - **A new part on the map:** add it to `content/parts.yaml`. If its namespace is new, `protocol/parts.txt` and
   `internal/panel/names.go` in keyhole's repo have to know it, or it stays "another project".
+- **What the button plays while the homelab is off:** `node dev/record.mjs one all` presses the button and writes down what
+  happens. At the top of the file is how to do that with the real homelab.
 - **The icon and the preview picture:** `node web/art/draw.mjs` draws them again.
 
 Some of my projects aren't shown on purpose. They're counted, but their names must not get into this repo.

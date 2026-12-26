@@ -55,7 +55,7 @@ type Change = { app: string; at: number; commit?: string; repo?: string };      
 type Day = { v: 2; start: number; step: number; machines: { name: string; cpu: (number | null)[]; memory: (number | null)[]; temperature: (number | null)[] }[] };
 type Box = { v: 2; glove: boolean; wanted: number; version: string; lamps: Lamp[]; run: Run | null; wait: number; waits: Record<string, number> };
 type Lamp = { id: string; on: string; state: "waiting" | "starting" | "on" | "stopping"; version: string };
-type Run = { id: number; what: string; ms: number; done: boolean; steps: Step[] };   // the running one, or else the last one
+type Run = { id: number; what: string; at: number; ms: number; done: boolean; steps: Step[] };   // the running one, or else the last one
 type Step = { ms: number; what: StepName; lamp?: string; on?: string };
 type StepName = "asked" | "changed" | "deleted" | "made" | "placed" | "started" | "ready" | "gone" | "reverted" | "helped" | "failed";
 type Verdict = { v: 2; ms: number; result: "passed" | "stopped" | "unclear"; by: "limits" | "pod-security" | "kyverno" | ""; reasons: { rule: string; text: string }[] };
@@ -100,7 +100,7 @@ Times are Unix seconds. CPU of a pod is in thousandths of a core, memory in MiB.
 - [x] **A2: The box and the gate.** `box.Parse`, `box.Experiments`, `gate.Parse("root,latest") (Choice, error)`, `Choice.YAML() string`.
   Tests: 64 choices give 64 different manifests that all parse; wrong order, doubles and unknown names are refused.
 - [x] **A3: Keyhole answers.** Panel, day, stream, wishes, verdicts, limits.
-  Tests: old tests unchanged; a second run gets 409 while one is on; the stream sends the state at once and on every change; more than 6 streams of one address get 429; a wish that glove never fetches ends in 503; nothing but known names gets through.
+  Tests: old tests unchanged; a second run gets 409 while one is on; the stream sends the state at once and on every change; more than 20 streams of one address get 429; a wish that glove never fetches ends in 503; nothing but known names gets through.
 - [x] **A4: Lookout sees more.** `survey.Metrics(r, wanted, func(name, labels, value))`, `survey.Look`, `survey.Day`.
   Tests on recorded answers: pods land on the right machine and in the right part; hidden ones are only counted; finished jobs are left out; missing sources leave `null`.
 - [x] **A5: Glove.** `kube.Client`, `glove.Run(ctx)`.
@@ -119,37 +119,37 @@ Check: `go vet ./... && go test -race ./...`
 | `cmd/host`, `internal/hosting` | What runs online, taken over from the CV site |
 | `internal/pages` | Templates and content → files, assets with a hash in their name, checks |
 | `content/parts.yaml` | What each part is, why it's there, where to read on |
-| `content/routes.json` | Who may talk to whom, made by `tools/routes.mjs` from the cluster's network rules |
+| `content/routes.json` | Who may talk to whom, made by `cmd/routes` from the cluster's network rules |
 | `content/log.yaml` | The incidents with their steps |
 | `web/look/*.css` | The look, one file for each instrument |
 | `web/panel/*.ts` | One file for each instrument, with everything that needs no browser in files of its own |
 | `web/checks/*.mjs` | Firefox |
 
-- [ ] **B1: Skeleton and look.** Fonts, colors in both lights, tiles, plates, lamps. Judge by screenshots before going on.
-- [ ] **B2: Content.** Parts, routes, log. Test: every public part of keyhole's list has a text and the other way round; every link into the notes exists.
-- [ ] **B3: The line to keyhole.** `connection.ts`: stream, falling back to asking every 15 s, and what counts as old. Tests with a fake clock.
-- [ ] **B4: The red button.** Lamps, selector, cover, recorder, list of steps.
-- [ ] **B5: Everything that's on.** Map, both orders, plate, lit routes. Tests for the router: it never crosses a part, and finds a way whenever there is one.
-- [ ] **B6: Two laptops.** Meters, day, clock.
-- [ ] **B7: How you got here.**
-- [ ] **B8: The guards.**
-- [ ] **B9: Asleep.**
-- [ ] **B10: Log book with annunciator.**
-- [ ] **B11: How a change gets in, and why strangers may press the button.**
-- [ ] **B12: Checks.** Three widths, both lights, no JavaScript, no homelab, keyboard only, reduced motion, contrast, size.
+- [x] **B1: Skeleton and look.** Fonts, colors in both lights, tiles, plates, lamps. Judge by screenshots before going on.
+- [x] **B2: Content.** Parts, routes, log. Test: every public part of keyhole's list has a text and the other way round; every link into the notes exists.
+- [x] **B3: The line to keyhole.** `connection.ts`: stream, falling back to asking every 15 s, and what counts as old. Tests with a fake clock.
+- [x] **B4: The red button.** Lamps, selector, cover, recorder, list of steps.
+- [x] **B5: Everything that's on.** Map, both orders, plate, lit routes. Tests for the router: it never crosses a part, and finds a way whenever there is one.
+- [x] **B6: Two laptops.** Meters, day, clock.
+- [x] **B7: How you got here.**
+- [x] **B8: The guards.**
+- [x] **B9: Asleep.**
+- [x] **B10: Log book with annunciator.**
+- [x] **B11: How a change gets in, and why strangers may press the button.**
+- [x] **B12: Checks.** Three widths, both lights, no JavaScript, no homelab, keyboard only, reduced motion, contrast, size.
 
 ## Part C: homelab
 
 `git worktree add ../homelab-control-panel -b control-panel` in `~/Github/homelab`.
 
-- [ ] **C1:** Namespaces `glovebox`, `glovebox-gate`, `homelab-web`; quotas, limits, network rules; glove's account and rights; the Kyverno rule; lookout's right to read applications and its way to the metrics; projects and Applications; `homelab` in `tunnel_hostnames`.
+- [x] **C1:** Namespaces `glovebox`, `glovebox-gate`, `homelab-web`; quotas, limits, network rules; glove's account and rights; the policy on the lamps' Deployment; lookout's right to read applications and its way to the metrics; projects and Applications; `homelab` in `tunnel_hostnames`.
 
 ## Part D: a real copy
 
-- [ ] **D1:** `dev/cluster.sh up` in this repo: two k3s containers named like the laptops, Kyverno with the homelab's values and rules, kube-state-metrics, Prometheus, Argo CD, and the manifests of parts A and C.
-- [ ] **D2:** All five experiments and the 64 manifests against it, with the page in Firefox.
-- [ ] **D3:** What glove must not be able to do: read secrets, delete elsewhere, really create in the gate, change the lamp's image, want 100 lamps.
-- [ ] **D4:** Record a run for visitors who come while the homelab is off.
+- [x] **D1:** `dev/copy.sh up` in this repo: two k3s containers named like the laptops, Kyverno with the homelab's values and rules, kube-state-metrics, Prometheus, Argo CD, and the manifests of parts A and C.
+- [x] **D2:** All five experiments and the 64 manifests against it, with the page in Firefox.
+- [x] **D3:** What glove must not be able to do: read secrets, delete elsewhere, really create in the gate, change the lamp's image, want 100 lamps.
+- [x] **D4:** Record a run for visitors who come while the homelab is off.
 
 ## Part E: hand over
 

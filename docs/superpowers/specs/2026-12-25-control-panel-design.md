@@ -89,8 +89,9 @@ One page, from top to bottom:
 10. **Why strangers may press the button.** The three programs, what each can't do, and the limits.
 
 **Without JavaScript** the texts, the map with its parts, the log book and the explanations are there, and the live
-parts say what they need. **Without the homelab** the page says so, turns the lamps off, and offers a recorded run
-that is labeled as one. A reading is never shown as current when it isn't.
+parts say what they need. **Without the homelab** the page says so, turns the lamps off, and the button plays a
+recording of the chosen experiment that is labeled as one. The recordings are part of the page's script, because
+Cloudflare keeps the page for a week when nothing else can be loaded. A reading is never shown as current when it isn't.
 
 ## 5. The five experiments
 
@@ -130,12 +131,14 @@ same list.
 | Where | What | Why it's enough |
 |---|---|---|
 | `glovebox` | see and delete pods | |
-| `glovebox` | change the Deployment `lamp` | A Kyverno rule allows it to change a single note on the pods, the version, and nothing else. |
-| `glovebox` | change how many lamps are wanted | A quota keeps it at 8 pods. |
+| `glovebox` | change the Deployment `lamp` | A policy in the API server lets it change a single note on the pods, the version, and how many lamps are wanted, from 3 to 5. A quota stops at 8 pods in any case. |
 | `glovebox-gate` | create pods | They're always dry runs. Should one ever not be, a quota of 0 pods stops it. |
 
-The rights, the Kyverno rule, the quotas and the network rules are in the homelab repo, so nothing in keyhole's repo can
-widen them. That's how lookout's rights work already.
+The rights, the policy, the quotas and the network rules are in the homelab repo, so nothing in keyhole's repo can widen
+them. That's how lookout's rights work already.
+
+The policy is a `ValidatingAdmissionPolicy` and not one for Kyverno, as first planned. Kyverno would have had to look at
+every change to any Deployment, and whenever it doesn't answer, nothing in the whole cluster could have been released.
 
 ### 6.2 What can't get out
 
@@ -154,13 +157,16 @@ widen them. That's how lookout's rights work already.
 
 | | An address | Everyone together |
 |---|---|---|
-| The live stream | 6 at once | 200 at once |
+| The live stream | 20 at once | 200 at once |
 | Experiments | 2 at once, then 1 every 20 seconds | 1 at a time, then 3 seconds of rest; 30 at once, then 120 an hour |
 | Adding lamps behind Git's back | | once in 6 minutes, because Argo CD gets slower when it's done often |
 | Asking the guards | 6 at once, then 1 every 3 seconds | 10 at once, then 2 a second |
-| A lamp | 20 at once, then 6 a second | 100 a second |
+| A lamp | 40 at once, then 10 a second | 400 at once, then 200 a second |
 
 Nothing about visitors is logged or stored.
+
+The limits are also there for what a button press leaves behind. Each new lamp would have added about 150 series to
+Prometheus, and one stranger could have filled its memory within hours. Prometheus ignores the lamps now.
 
 ### 6.4 What keyhole answers
 

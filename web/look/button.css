@@ -103,3 +103,4 @@
   .hero { grid-template-columns: 1fr 1fr; }
   .hero > :is(h1, .lede, .recorder) { grid-column: 1 / -1; }
 }
+@media (prefers-reduced-motion: reduce) { .knob, .red, .cover { transition: none; } }

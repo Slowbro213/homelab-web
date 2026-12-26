@@ -2,15 +2,31 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { News } from "./connection.ts";
-import type { Box, Experiment, Lamp, Run } from "./protocol.ts";
+import type { Box, Experiment, Lamp, Panel, Run } from "./protocol.ts";
 import { Sockets } from "./sockets.ts";
 import { Tape } from "./tape.ts";
-import { ago, button, report, story } from "./words.ts";
+import { ago, button, report, status, story } from "./words.ts";
 
 const live = JSON.parse(readFileSync(new URL("../../protocol/live.json", import.meta.url), "utf8"));
 const quiet: Box = live.box[0].answer, busy: Box = live.box[1].answer, away: Box = live.box[2].answer;
 const lamp = (id: string, state: Lamp["state"] = "on"): Lamp => ({ id, state, on: "tux", version: "1" });
 const news = (change: Partial<News> = {}): News => ({ there: true, panel: null, looked: 0, ahead: 0, box: quiet, boxAt: 0, here: 1, crowded: false, ...change });
+
+test("the strip says how good the line is", () => {
+  const panel: Panel = live.panel[0].answer, real = { ...panel, pretend: undefined } as unknown as Panel;
+  const down = { ...real, machines: real.machines.map((m) => ({ ...m, up: m.name !== "tux" })) };
+  const old = 6 * 60_000;
+  for (const [now, change, good, text] of [
+    [0, { there: null }, false, "Looking for the homelab"],
+    [0, { there: false }, false, "My homelab doesn't answer"],
+    [0, { looked: null }, false, "Nobody has looked at the homelab yet"],
+    [old, { panel: real }, false, "The last reading is 6 minutes old"],
+    [1000, { panel: real }, true, "Live, just now"],
+    [4000, { panel: { ...real, pretend: true } }, true, "Made up, 4 s ago"],
+    [4000, { panel: real, here: 6 }, true, "Live, 4 s ago, and 6 of you are watching"],
+    [4000, { panel: down, here: 6 }, true, "Live, 4 s ago, but tux is down"],
+  ] as [number, Partial<News>, boolean, string][]) assert.deepEqual(status(news(change), now), { good, text });
+});
 
 test("lamps stay in their socket", () => {
   const sockets = new Sockets(4);

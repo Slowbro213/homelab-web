@@ -106,3 +106,9 @@ code, .mono { font-family: var(--mono); font-variant-ligatures: none; }
   position: absolute; top: -12px; left: 22px; padding: 0 10px; background: var(--wall);
   font: 400 15px/24px var(--engraved); letter-spacing: .08em; text-transform: uppercase;
 }
+
+/* Without JavaScript, what needs it isn't there. */
+@media (scripting: none) {
+  .live { display: none !important; }
+  .map > * { grid-column: 1 / -1; }
+}

@@ -23,7 +23,15 @@
 
 /* How long it took, to scale. */
 .took { display: grid; gap: 14px; justify-items: start; }
+/* There's room for the whole answer from the start, so nothing moves when it comes. */
+.on .took p { min-height: calc(var(--lines) * 24px); }
+.took { --lines: 6; }
+@media (min-width: 360px) { .took { --lines: 5; } }
+@media (min-width: 480px) { .took { --lines: 4; } }
+@media (min-width: 768px) { .took { --lines: 3; } }
 .took p { max-width: calc(27 * var(--t)); }
+.ruler.empty { border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line); }
+.ruler.empty span { visibility: hidden; }
 .ruler { display: flex; gap: 2px; width: 100%; height: 28px; font: 400 14px/28px var(--engraved); color: #17150f; }
 .ruler span { min-width: 6px; padding-inline: 10px; white-space: nowrap; overflow: hidden; border-radius: 4px; background: #f4efdf; box-shadow: inset 0 0 0 1px #0007; }
 .ruler span + span { background: #ffb52e; }

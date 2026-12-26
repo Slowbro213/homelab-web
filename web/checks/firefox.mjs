@@ -15,10 +15,11 @@ const keys = {
 };
 
 /**
- * Starts a Firefox with its own empty profile and the given preferences. Only
- * one of its windows gets key presses, so checks that type need one each.
+ * Starts a Firefox with its own empty profile. With `calm`, its owner has asked for
+ * less motion, and with `plain`, for no scripts. Only one of its windows gets key presses, so checks that type need one each.
  */
-export async function openFirefox(prefs = {}) {
+export async function openFirefox({ calm = false, plain = false } = {}) {
+  const prefs = { ...(calm && { "ui.prefersReducedMotion": 1 }), ...(plain && { "javascript.enabled": false }) };
   const profile = await mkdtemp(join(tmpdir(), "firefox-"));
   const lines = Object.entries(prefs).map(([name, value]) => `user_pref(${JSON.stringify(name)}, ${JSON.stringify(value)});\n`);
   await writeFile(join(profile, "user.js"), lines.join(""));
@@ -80,7 +81,7 @@ async function connect(address) {
   });
 }
 
-class Tab {
+export class Tab {
   constructor(send, context) {
     this.send = (method, params) => send(method, { context, ...params });
     this.context = context;
@@ -159,6 +160,10 @@ class Tab {
 
   async act(type, extra, ...actions) {
     await this.send("input.performActions", { actions: [{ type, id: `${type}-${extra.parameters?.pointerType ?? "1"}`, ...extra, actions }] });
+  }
+
+  async close() {
+    await this.send("browsingContext.close");
   }
 
   async picture(path, origin = "viewport") {

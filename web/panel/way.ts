@@ -51,7 +51,7 @@ export function begin() {
     for (const [i, lamp] of lamps.entries()) lamp.className = i === 0 ? "lamp round on" : i === 4 ? lampClass(trip.on || "cachyos", "") : "lamp round";
     const light = (i: number) => lamps[i]!.classList.add("on");
     const split = trip.near !== null && trip.all !== null && trip.near < trip.all;
-    ruler.hidden = !split;
+    ruler.classList.toggle("empty", !split);
     if (split) {
       get("ruler-near").style.setProperty("flex", `${trip.near} 1 0`);
       get("ruler-far").style.setProperty("flex", `${trip.all! - trip.near!} 1 0`);

@@ -11,6 +11,7 @@ const quietly = 1000, closely = 250, seldom = 5000;
 const canvas = get<HTMLCanvasElement>("paper"), pen = canvas.getContext("2d")!;
 const rows = [...get("sockets").children] as HTMLElement[];
 const wanted = get("wanted"), lit = get("lit"), differs = get("differs"), text = get("report");
+const usual = text.textContent!;
 const sockets = new Sockets(rows.length), tape = new Tape();
 
 let news: News | null = null;
@@ -73,10 +74,11 @@ function ask() {
   fetch("/lamp", { cache: "no-store", signal: AbortSignal.timeout(3000) }).then(async (answer) => {
     const { lamp } = await answer.json() as { lamp: string };
     if (!answer.ok || typeof lamp !== "string") throw new Error("that wasn't a lamp");
+    if (missed >= 3 && running === told) say(text, usual);
     missed = 0;
     tape.answer(Date.now(), lamp, performance.now() - asked);
   }).catch(() => {
-    missed++;
+    if (++missed === 3 && running === told) say(text, "Your browser goes on asking for a lamp, but nobody answers.");
     if (seen) tape.answer(Date.now(), null, performance.now() - asked);
   }).finally(() => { asking = false; });
 }

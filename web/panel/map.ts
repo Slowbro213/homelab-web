@@ -3,7 +3,7 @@
 import { isOld, type News } from "./connection.ts";
 import { roll } from "./drums.ts";
 import { get, lampClass, make, say } from "./dom.ts";
-import { rows, share, size, span, type Share, type Spot } from "./pods.ts";
+import { rows, share, size, span, summary, type Share, type Spot } from "./pods.ts";
 import { draw, Wall, type Block, type Way } from "./router.ts";
 import { many } from "./words.ts";
 
@@ -21,6 +21,7 @@ const places: Place[] = [...wall.querySelectorAll<HTMLElement>(".part")].map((e)
 });
 const byID = new Map(places.map((p) => [p.id, p]));
 
+const tallies = ["pods", "apps", "synced", "rules", "volumes", "backup"] as const;
 let chosen: Place | null = null, only = "";
 
 export function show(news: News) {
@@ -33,18 +34,16 @@ export function show(news: News) {
   if (chosen) tell(chosen);
   if (!good) {
     say(count, news.there === null ? "Looking for the homelab." : "Nobody can say what's on right now, so all lamps are dark.");
+    for (const name of tallies) roll(get(`tally-${name}`), null);
     return;
   }
-  const pods = news.panel!.parts.flatMap((p) => p.pods).filter((p) => p.state !== "stopping");
-  const on = (name: string) => pods.filter((p) => p.on === name).length;
-  const asleep = news.panel!.parts.reduce((n, p) => n + p.asleep.length, 0), { others, facts, now: time } = news.panel!;
-  say(count, `${pods.length} lamps are on. Each one is a pod, which is a program, or a few that belong together. The ${on("cachyos")} round ones run on cachyos, and the ${on("tux")} square ones on tux. ` +
-    `${many(asleep, "app is", "apps are")} asleep until somebody needs ${asleep === 1 ? "it" : "them"}.${others ? ` ${many(others, "more pod belongs", "more pods belong")} to projects that I don't show here.` : ""}`);
-  const tally: Record<string, number | null> = {
+  const pods = news.panel!.parts.flatMap((p) => p.pods).filter((p) => p.state !== "stopping"), { others, facts, now: time } = news.panel!;
+  say(count, summary(news.panel!));
+  const tally: Record<(typeof tallies)[number], number | null> = {
     pods: pods.length + others, apps: facts.apps, synced: facts.synced, rules: facts.rules, volumes: facts.volumes,
     backup: facts.backup === null ? null : Math.max(0, (time - facts.backup) / 3600),
   };
-  for (const [name, number] of Object.entries(tally)) roll(get(`tally-${name}`), number);
+  for (const name of tallies) roll(get(`tally-${name}`), tally[name]);
 }
 
 function light({ now, lamps, link, title }: Place) {
@@ -151,7 +150,7 @@ document.addEventListener("click", (e) => {
   if (!wall.contains(e.target as Node)) {
     place.plate.focus({ preventScroll: true });
     if (!plates.contains(e.target as Node)) wall.scrollIntoView();
-  } else if (e.detail === 0) {
+  } else if (place.link.matches(":focus-visible")) {
     place.plate.focus({ preventScroll: true }); // it came from the keyboard, so go where the link leads
   }
 });

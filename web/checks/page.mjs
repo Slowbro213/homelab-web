@@ -1,13 +1,8 @@
-// Opens the page in Firefox at many widths, in both lights, and reports what a visitor
-// would run into: sideways scrolling, blocked or missing files, text that's cut off or
-// hard to read, targets that are too small, and errors.
-//
-//   go run ./cmd/pretend                 (in keyhole's repo)
-//   go run ./cmd/site serve
-//   node web/checks/page.mjs [http://localhost:8080] [folder for pictures]
-import { openFirefox, sleep } from "./firefox.mjs";
+// Opens the page at many widths, in both lights, and reports what a visitor would run
+// into: sideways scrolling, blocked or missing files, text that's cut off, on top of other
+// text or hard to read, targets that are too small, and errors.
+import { sleep } from "./firefox.mjs";
 
-const site = process.argv[2] ?? "http://localhost:8080", pictures = process.argv[3];
 const sizes = [[320, 640], [360, 740], [375, 667], [390, 844], [430, 932], [600, 900], [768, 1024], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]];
 
 // Runs in the page before anything else.
@@ -100,28 +95,22 @@ function inspect() {
   return [...new Set(problems)];
 }
 
-const browser = await openFirefox({});
-let bad = 0;
-try {
+export default async function ({ open, start, expect, picture }) {
+  const [browser, { address }] = await Promise.all([open(), start()]);
   await Promise.all([0, 1, 2, 3, 4].map(async (worker) => {
     for (const [i, [width, height]] of sizes.entries()) {
       if (i % 5 !== worker) continue;
       const tab = await browser.open(width, height);
       await tab.before(watch);
-      await tab.go(site);
+      await tab.go(address);
       await sleep(900);
       for (const light of ["on", "off"]) {
         await tab.run((light) => { document.documentElement.dataset.light = light; }, light);
         await sleep(300);
-        const problems = await tab.run(inspect);
-        bad += problems.length;
-        console.log(`${width}×${height}, light ${light}: ${problems.length ? "" : "fine"}`);
-        for (const p of problems) console.log(`  ${p}`);
-        if (pictures) await tab.picture(`${pictures}/${width}-${light}.png`, "document");
+        expect(`problems at ${width}×${height} with the light ${light}`, await tab.run(inspect), []);
+        await picture(tab, `${width}-${light}`, "document");
       }
+      await tab.close(); // A browser has only so many lines to one server.
     }
   }));
-} finally {
-  await browser.close();
 }
-process.exitCode = bad ? 1 : 0;

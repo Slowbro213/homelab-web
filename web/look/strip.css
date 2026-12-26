@@ -42,4 +42,10 @@
   .link { order: 3; margin: 0; }
   .wallclock { display: none; }
 }
-@media (max-width: 1055px) { .link { flex-basis: 100%; order: 3; } }
+/* Here it has a line of its own, which it never leaves. Otherwise the whole page would
+   jump with every new reading. */
+@media (max-width: 359px) { .link { gap: 8px; font-size: 12px; } }
+@media (max-width: 1055px) {
+  .link { flex-basis: 100%; min-width: 0; order: 3; }
+  .on .link span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

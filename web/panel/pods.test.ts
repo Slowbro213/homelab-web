@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rows, share, size, span, workload } from "./pods.ts";
+import { rows, share, size, span, summary, workload } from "./pods.ts";
 import type { Pod } from "./protocol.ts";
 
 const pod = (name: string, more: Partial<Pod> = {}): Pod => ({ name, on: "tux", state: "on", restarts: 0, since: 100, cpu: 1, memory: 10, ...more });
@@ -37,4 +37,12 @@ test("copies are one row", () => {
 test("sizes and times as people say them", () => {
   assert.deepEqual([size(0), size(999), size(1536), size(null)], ["0 MiB", "999 MiB", "1.5 GiB", ""]);
   assert.deepEqual([span(5), span(3 * 3600), span(72 * 3600), span(156 * 86400)], ["1 minute", "3 hours", "3 days", "5 months"]);
+});
+
+test("the wall in words", () => {
+  const part = (pods: Pod[], asleep: string[] = []) => ({ name: "x", pods, asleep });
+  assert.equal(summary({ parts: [part([pod("a-0"), pod("b-0", { on: "cachyos" }), pod("c-0", { state: "stopping" })], ["d"])], others: 11 }),
+    "2 lamps are on. Each one is a pod, which is a program, or a few that belong together. The 1 round one runs on cachyos, and the 1 square one on tux. 1 app is asleep until somebody needs it. 11 more pods belong to projects that I don't show here.");
+  assert.match(summary({ parts: [part([pod("b-0", { on: "cachyos" })])], others: 0 }), /^1 lamp is on\..* everything runs on cachyos right now\.$/);
+  assert.match(summary({ parts: [part([pod("b-0")])], others: 0 }), /everything runs on tux/);
 });

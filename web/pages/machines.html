@@ -28,9 +28,9 @@
         <div><dt>Disk</dt><dd>{{.Disk}}</dd></div>
         <div><dt>Duty</dt><dd>{{.Duty}}</dd></div>
       </dl>
-      <div class="hours"><span class="drums" id="{{.Name}}-hours" data-drums="5" role="img"></span><span>hours on its disk</span></div>
+      <div class="hours live"><span class="drums" id="{{.Name}}-hours" data-drums="5" role="img"></span><span>hours on its disk</span></div>
     </div>
-    <div class="meters">
+    <div class="meters live">
       <div class="meter" id="{{.Name}}-cpu" role="meter" aria-label="Processor of {{.Name}}" aria-valuemin="0" aria-valuemax="100" data-unit="%"><svg aria-hidden="true"><use href="#scale-percent"/></svg><i></i><b></b><span>CPU</span></div>
       <div class="meter" id="{{.Name}}-memory" role="meter" aria-label="Memory of {{.Name}}" aria-valuemin="0" aria-valuemax="100" data-unit="%"><svg aria-hidden="true"><use href="#scale-percent"/></svg><i></i><b></b><span>Memory</span></div>
       <div class="meter" id="{{.Name}}-disk" role="meter" aria-label="Disk of {{.Name}}" aria-valuemin="0" aria-valuemax="100" data-unit="%"><svg aria-hidden="true"><use href="#scale-percent"/></svg><i></i><b></b><span>Disk</span></div>
@@ -40,7 +40,7 @@
   </article>
   {{end}}
 
-  <div class="day" id="day">
+  <div class="day live" id="day">
     <fieldset class="keys" id="day-keys">
       <legend>The last 24 hours</legend>
       <label><input type="radio" name="day" value="cpu" checked><span>CPU</span></label>

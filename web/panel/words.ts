@@ -1,5 +1,5 @@
 // The sentences on the first instrument.
-import type { News } from "./connection.ts";
+import { isOld, type News } from "./connection.ts";
 import type { Experiment, Run, StepName } from "./protocol.ts";
 import type { Count } from "./tape.ts";
 
@@ -41,6 +41,18 @@ export function ago(now: number, then: number): string {
   return days < 14 ? `${many(days, "day")} ago` : `on ${date.format(then)}`;
 }
 
+/** What the strip along the top says about the line. */
+export function status(news: News, now: number): { good: boolean; text: string } {
+  if (news.there === null) return { good: false, text: "Looking for the homelab" };
+  if (!news.there) return { good: false, text: "My homelab doesn't answer" };
+  if (news.looked === null) return { good: false, text: "Nobody has looked at the homelab yet" };
+  const ago = Math.max(0, Math.round((now - news.looked) / 1000));
+  if (isOld(news, now)) return { good: false, text: `The last reading is ${many(Math.round(ago / 60), "minute")} old` };
+  const down = news.panel?.machines.filter((m) => m.up === false).map((m) => m.name) ?? [];
+  const more = down.length ? `, but ${list(down)} ${down.length > 1 ? "are" : "is"} down` : news.here && news.here > 1 ? `, and ${news.here} of you are watching` : "";
+  return { good: true, text: `${news.panel?.pretend ? "Made up" : "Live"}, ${ago < 2 ? "just now" : `${ago} s ago`}${more}` };
+}
+
 export type Button = { can: boolean; title: string; text: string };
 
 /** What the button says for an experiment. `mine` is the visitor's own run. */
@@ -51,7 +63,7 @@ export function button(news: News, what: Experiment, mine: number | null, now: n
   if (!news.there) return locked("Out of order", "My homelab doesn't answer. It may be off, or my internet is.");
   if (!box && news.crowded) return locked("Too crowded", "So many people are watching that there's no room for you at the button. I'll look again every minute.");
   if (!box) return locked("One moment", "Looking at the lamps.");
-  if (!box.glove) return locked("Locked", "The program that does what this button says isn't there. Everything else works.");
+  if (!box.glove) return locked("Locked", "The program that does what this button says isn't there right now.");
   if (box.run && !box.run.done) {
     return box.run.id === mine ? locked("Working", plans[box.run.what]) : locked("Not your turn", `Somebody else has just pressed it: ${names[box.run.what].toLowerCase()}. You can watch.`);
   }

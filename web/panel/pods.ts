@@ -1,5 +1,5 @@
 // Which pods belong to which part of the map, and what there's to say about them.
-import type { Part, Pod } from "./protocol.ts";
+import type { Panel, Part, Pod } from "./protocol.ts";
 import { many } from "./words.ts";
 
 /** A part of the map. With `pods`, it only has those whose names begin like that. */
@@ -57,6 +57,19 @@ export function rows(pods: Pod[]): Row[] {
 export function size(mib: number | null): string {
   if (mib === null) return "";
   return mib < 1000 ? `${mib} MiB` : `${(mib / 1024).toFixed(1)} GiB`;
+}
+
+/** Says what the wall shows. */
+export function summary({ parts, others }: Pick<Panel, "parts" | "others">): string {
+  const pods = parts.flatMap((p) => p.pods).filter((p) => p.state !== "stopping"), asleep = parts.reduce((n, p) => n + p.asleep.length, 0);
+  const on = (name: string) => pods.filter((p) => p.on === name).length, round = on("cachyos"), square = on("tux");
+  const where = round && square ? `The ${round} round ${round === 1 ? "one runs" : "ones run"} on cachyos, and the ${square} square ${square === 1 ? "one" : "ones"} on tux.`
+    : round ? "They're all round, because everything runs on cachyos right now." : square ? "They're all square, because everything runs on tux right now." : "";
+  return [
+    `${many(pods.length, "lamp is", "lamps are")} on. Each one is a pod, which is a program, or a few that belong together.`, where,
+    asleep ? `${many(asleep, "app is", "apps are")} asleep until somebody needs ${asleep === 1 ? "it" : "them"}.` : "",
+    others ? `${many(others, "more pod belongs", "more pods belong")} to projects that I don't show here.` : "",
+  ].filter(Boolean).join(" ");
 }
 
 /** How long something has been going on. */

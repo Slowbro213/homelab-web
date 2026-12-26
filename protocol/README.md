@@ -2,7 +2,7 @@
 
 Two websites use it. [thanaspapa.com](https://thanaspapa.com) has this folder as `web/homelab/protocol/` and only needs
 `/status` and `/run`. [homelab.thanaspapa.com](https://homelab.thanaspapa.com) has it as `protocol/` and shows the rest.
-Tests on both sides read `examples.json` and `live.json`.
+Tests on both sides read `examples.json`, `live.json` and `lines.json`.
 
 Only requests with an `Origin` that keyhole knows get an answer. It never answers with more than what is below, and a
 request never has a body.
@@ -48,15 +48,37 @@ git.thanaspapa.com.
 
 How busy both machines were in the last 24 hours: one number every `step` seconds from `start` on, or `null`.
 
+## `GET /log`
+
+Lines from the logs, the newest first. They're real ones, as the programs wrote them, but only of the kinds in
+`lines.json`. That file has the names of all values in each kind, with their types, and an example. If a kind comes often,
+there's only one row for each hour, with the last line of it.
+
+| | |
+|---|---|
+| `now`, `age` | As above. |
+| `lines` | At least the newest 90, and at least four of each kind if there are that many. Loki keeps them for a week. |
+
+| a line | |
+|---|---|
+| `id` | Always the same for the same line, and for the same row. |
+| `at` | When it was written, in Unix milliseconds. |
+| `kind` | One of `lines.json`. |
+| `on`, `part`, `pod` | The machine, and the pod that it's about or that has written it. Whatever nobody knows is missing. |
+| `times`, `since` | How many lines like it there were in that hour, if there's more than this one, and when the first was written. |
+| `text` | The line itself, in pieces. A text is there word for word, `["name", "text"]` is a value, and `null` is a gap, where something was that isn't for visitors. |
+
 ## `GET /live`
 
-Server-sent events, each with JSON. All three come at the beginning, and then again whenever they change.
+Server-sent events, each with JSON. All of them come at the beginning, and then again whenever they change.
 
 | | |
 |---|---|
 | `panel` | As above. |
 | `box` | The glovebox, which is the part that visitors may break. |
 | `company` | `here` is how many are watching. |
+| `log` | The same as `/log`, but only the newest 12 lines. |
+| `words` | What's behind the last experiment, as `lines` of the same form, in the order in which glove heard them: the wish, its own requests, and what Kubernetes says about the lamps. `run` is the experiment's `id`. |
 
 | `box` | |
 |---|---|
@@ -79,7 +101,7 @@ Shows a manifest to the guards of the cluster, as a rehearsal. `gate.json` in th
 that change them. The path has the ones that are on, in that order and with commas, or `none`.
 
 `result` is `passed`, `stopped` or `unclear`. If it was stopped, `by` is `limits`, `pod-security` or `kyverno`, and
-`reasons` are in that guard's own words.
+`reasons` are in that guard's own words. `line` is the whole answer of Kubernetes, in the form of a line as above, or `null`.
 
 ## `GET /lamp`
 
@@ -93,7 +115,7 @@ That's not keyhole but one of the lamps, on the same address. It says its own ID
 | `403` | Not from the website. |
 | `404` | There's no such command, experiment or choice. |
 | `409` | Not now, see above. |
-| `429` | Too fast. An address may ask 8 times at once, and then once a second. Everything counts separately, `/status` and `/panel` every 2 seconds. Experiments are limited to 2 at once and one every 20 seconds, the guards to 6 and one every 3 seconds, and `/live` to 20 at the same time. |
+| `429` | Too fast. An address may ask 8 times at once, and then once a second. Everything counts separately, `/status`, `/panel` and `/log` every 2 seconds. Experiments are limited to 2 at once and one every 20 seconds, the guards to 6 and one every 3 seconds, and `/live` to 20 at the same time. |
 | `503` | Too crowded, or the one who could answer isn't there. |
 
 Each comes with a sentence as text, also for people. `Retry-After` says when to try again.

@@ -6,19 +6,21 @@ import { many } from "./words.ts";
 export type Spot = { id: string; space: string; pods: string[] };
 export type Share = { pods: Pod[]; asleep: string[]; sealed: boolean };
 
+/** The part that something in the cluster belongs to. */
+export function owner<S extends Spot>(spots: S[], space: string, name: string): S | undefined {
+  const here = spots.filter((s) => s.space === space);
+  return here.find((s) => s.pods.some((p) => name.startsWith(p))) ?? here.find((s) => s.pods.length === 0);
+}
+
 export function share(spots: Spot[], parts: Part[]): Map<string, Share> {
   const all = new Map<string, Share>(spots.map((s) => [s.id, { pods: [], asleep: [], sealed: false }]));
-  const owner = (space: string, name: string) => {
-    const here = spots.filter((s) => s.space === space);
-    return here.find((s) => s.pods.some((p) => name.startsWith(p))) ?? here.find((s) => s.pods.length === 0);
-  };
   for (const part of parts) {
     for (const pod of part.pods) {
-      const spot = owner(part.name, pod.name);
+      const spot = owner(spots, part.name, pod.name);
       if (spot) all.get(spot.id)!.pods.push(pod);
     }
     for (const name of part.asleep) {
-      const spot = owner(part.name, name);
+      const spot = owner(spots, part.name, name);
       if (spot) all.get(spot.id)!.asleep.push(name);
     }
     if (part.sealed) for (const spot of spots) if (spot.space === part.name) all.get(spot.id)!.sealed = true;

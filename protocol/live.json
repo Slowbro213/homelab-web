@@ -73,14 +73,34 @@
     }
   ],
   "gate": [
-    {"what": "nobody had anything against it", "answer": {"v": 2, "ms": 31, "result": "passed", "by": "", "reasons": []}},
+    {"what": "nobody had anything against it", "answer": {"v": 2, "ms": 31, "result": "passed", "by": "", "reasons": [], "line": null}},
     {
       "what": "stopped",
       "answer": {"v": 2, "ms": 38, "result": "stopped", "by": "pod-security", "reasons": [
         {"rule": "runAsNonRoot != true", "text": "pod or container \"app\" must set securityContext.runAsNonRoot=true"},
         {"rule": "runAsUser=0", "text": "pod must not set runAsUser=0"}
+      ], "line": {"id": "ecdded9a5d02", "at": 1798240100000, "kind": "api.answered", "part": "glovebox", "text": ["{\"kind\":\"Status\",\"apiVersion\":\"v1\",", null, ",\"status\":\"Failure\",\"message\":\"", ["said", "pods \\\"visitor\\\" is forbidden: violates PodSecurity \\\"restricted:latest\\\": runAsNonRoot != true (pod or container \\\"app\\\" must set securityContext.runAsNonRoot=true), runAsUser=0 (pod must not set runAsUser=0)"], "\",\"reason\":\"", ["reason", "Forbidden"], "\",", null, ",\"code\":", ["code", "403"], "}"]}}
+    },
+    {"what": "something else went wrong", "answer": {"v": 2, "ms": 5000, "result": "unclear", "by": "", "reasons": [], "line": null}}
+  ],
+  "log": [
+    {
+      "what": "a program that has ended, and a line that comes every five minutes",
+      "answer": {"v": 2, "now": 1798240100, "age": 4, "lines": [
+        {"id": "d9ec0c6635df", "at": 1798240098120, "kind": "systemd.ended", "on": "tux", "part": "ghosts", "pod": "ghosts-7d9c4-x7k2p", "text": ["cri-containerd-", ["container", "bad6f58b"], null, ".scope: Consumed ", ["cpu", "1.370s"], " CPU time over ", ["wall", "1h 2.972s"], " wall clock time, ", ["memory", "37.8M"], " memory peak, ", ["read", "4K"], " read from disk, ", ["in", "348.2K"], " incoming IP traffic, ", ["out", "3.7M"], " outgoing IP traffic."]},
+        {"id": "7dbe00f9eef9", "at": 1798239953558, "kind": "postgres.checkpoint", "on": "cachyos", "part": "databases", "pod": "postgres-ha-4", "times": 9, "since": 1798237553558, "text": ["{\"level\":\"info\",\"ts\":\"", ["time", "2026-12-26T18:05:50.360088529Z"], "\",\"logger\":\"postgres\",\"msg\":\"record\",\"logging_pod\":\"", ["copy", "postgres-ha-4"], "\",\"record\":{", null, ",\"error_severity\":\"LOG\",", null, ",\"message\":\"checkpoint complete: wrote ", ["buffers", "115"], " buffers (", ["share", "0.2%"], "); ", ["added", "0"], " WAL file(s) added, ", ["removed", "0"], " removed, ", ["recycled", "1"], " recycled; write=", ["write", "11.342"], " s, sync=", ["sync", "0.003"], " s, total=", ["total", "11.355"], " s; sync files=", ["files", "43"], ", longest=", ["longest", "0.002"], " s, average=", ["average", "0.001"], " s; distance=", ["distance", "16377"], " kB, estimate=", ["estimate", "16541"], " kB; lsn=", ["end", "C1/4B06EF90"], ", redo lsn=", ["redo", "C1/4B05EBB0"], "\",\"backend_type\":\"checkpointer\",", null, "}}"]}
       ]}
     },
-    {"what": "something else went wrong", "answer": {"v": 2, "ms": 5000, "result": "unclear", "by": "", "reasons": []}}
+    {"what": "nobody has read them yet", "answer": {"v": 2, "now": 1798240100, "age": null, "lines": []}}
+  ],
+  "words": [
+    {
+      "what": "the first two behind an experiment",
+      "answer": {"v": 2, "run": 1798240082, "lines": [
+        {"id": "0adc6a4a9450", "at": 1798240082004, "kind": "glove.wish", "part": "glovebox", "text": ["{\"id\":", null, ",\"do\":\"", ["wish", "one"], "\"}"]},
+        {"id": "9594940be585", "at": 1798240082019, "kind": "glove.deleted", "on": "tux", "part": "glovebox", "text": ["DELETE /api/v1/namespaces/glovebox/pods/", ["pod", "lamp-885dbcd64-xxzlq"], " {\"kind\":\"DeleteOptions\",\"apiVersion\":\"v1\",\"gracePeriodSeconds\":", ["grace", "0"], "} ", ["status", "200"], " ", ["took", "14ms"]]}
+      ]}
+    },
+    {"what": "nobody has tried anything", "answer": {"v": 2, "run": 0, "lines": []}}
   ]
 }

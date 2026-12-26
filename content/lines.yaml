@@ -1,0 +1,438 @@
+# What the lines in the logs say. Keyhole only lets out lines of these kinds, and
+# protocol/lines.json has all of them in the same order, with an example of each.
+#
+# part   who wrote it, if that's one of those in parts.yaml. It gives it a color and a logo.
+# layer  the layer that it belongs to, if it isn't from any of the parts
+# who    who did something
+# says   and what. {cpu} is a value in the line, and {on} and {pod} are where it's from. Out
+#        of several sentences, it's the first one that has everything it needs.
+# why    what's behind it
+# means  what the values in the line are
+
+# Values that mean the same in most of the lines.
+means:
+  time: When this was written
+  space: The namespace, which is like a folder for things that belong together
+  pod: The whole name of the pod
+  name: What it's called
+  what: What kind of thing it's about
+  by: Who wrote this
+  times: How often it has happened so far
+  type: Normal, or a warning
+  account: The account that asked
+  policy: The lists of what this account may do
+  status: What Kubernetes answered, and 200 means yes
+  copy: The copy of the database that this is from
+  volume: The beginning of the disk's name
+
+lines:
+  # NixOS, on each laptop by itself.
+  - kind: systemd.booted
+    layer: nixos
+    who: systemd
+    says: got {on} up and running in {total}.
+    why: systemd is the first program that Linux starts, and it takes care of all the others. Before that, there's the laptop's own firmware, and then a menu where I could pick an older version of NixOS. The pods only come after all of this.
+    means:
+      firmware: The laptop itself, before it looks at the disk
+      loader: The menu with the older versions of NixOS
+      kernel: Linux itself
+      initrd: A small system in memory that finds the disk
+      userspace: The programs that start together with the laptop
+      total: All of that together
+
+  - kind: systemd.ended
+    layer: nixos
+    who: systemd
+    says:
+      - "wrote the bill for {pod}: {cpu} of processor time and {memory} of memory."
+      - "wrote the bill for a container: {cpu} of processor time and {memory} of memory."
+      - "wrote the bill for a container: {cpu} of processor time."
+    why: systemd puts every container into a group of its own and keeps count of what that group uses. This is what it comes to in the end, when the container is gone. The bill only has a number on it, so lookout has to remember whose container that was, and it doesn't always know.
+    means:
+      container: The beginning of the container's number
+      cpu: How long it kept a processor busy
+      wall: How long it was there
+      memory: The most memory that it had at one time
+      swap: The most of it that had to be compressed
+      read: Read from the disk
+      written: Written to the disk
+      in: Received over the network
+      out: Sent over the network
+
+  - kind: kernel.plugged
+    layer: nixos
+    who: Linux
+    says: plugged in the network cable of a new pod.
+    why: It isn't a real cable. One end is inside the pod, and the other end goes into a virtual switch called cni0, which connects the pods on the same laptop. The line doesn't say which pod it is.
+    means:
+      port: The socket in the virtual switch
+      cable: The name of this end of the cable
+
+  - kind: kernel.unplugged
+    layer: nixos
+    who: Linux
+    says: pulled out the network cable of a pod that's gone.
+    why: When a pod goes, its cable goes with it. The promiscuous mode only sounds bad. It means that this end took in everything that came its way, no matter who it was for, and that's what the end of a cable in a switch has to do.
+    means:
+      cable: The name of that end of the cable
+
+  # Kubernetes itself.
+  - kind: k3s.up
+    layer: kubernetes
+    who: Kubelet
+    says: got {pod} running in {took}.
+    why: Each laptop has a Kubelet, which looks after the pods there. The time begins when the pod was ordered, and it ends when Kubelet saw it running. If the laptop doesn't have the image yet, the download counts as well.
+    means:
+      took: From the order until it was running
+      pulling: How much of that was spent on downloading the image
+      before: How much of it other programs needed that have to run first
+      created: When it was ordered
+
+  - kind: k3s.forgot
+    layer: kubernetes
+    who: Kubernetes
+    says: forgot {rows} old versions of what it knows.
+    why: Every change in the cluster gets a number, and what was there before is kept for a while. All of that is in one SQLite file on cachyos, so every five minutes, Kubernetes deletes what nobody needs anymore.
+    means:
+      rows: How many old versions were deleted
+      revisions: How many changes it went through for that
+      took: How long that took
+      until: The number of the change that it got to
+      newest: The number of the newest change
+
+  - kind: k3s.refused
+    layer: kubernetes
+    who: Kubelet
+    says: asked about {pod}, and wasn't told anything.
+    why: A laptop may only ask about the pods that run on it. If a pod has just been deleted, Kubernetes doesn't see what the two have to do with each other, and says no. The rule is meant for somebody who breaks into one laptop and wants to know everything about the rest.
+    means:
+      machine: The laptop that asked
+
+  # Who keeps watch.
+  - kind: kyverno.blocked
+    part: kyverno
+    who: Kyverno
+    says: didn't let {name} in, because of its rule {policy}.
+    why: Kyverno reads everything that's about to run in the cluster. If this one is called visitor, it came from somebody on this page who tried to get past the guards. Nothing was started, and this line is all that's left of it.
+    means:
+      operation: Whether it was new, or only changed
+      policy: The rule that it broke
+
+  # Where things are kept.
+  - kind: vault.read
+    part: vault
+    who: Vault
+    says: handed out a secret from the folder {folder}.
+    why: Vault writes down who asks for something, whether they get it or not. Most apps don't ask for themselves. There's an operator that does it for them, and it always uses the account of the app that needs the secret. The secret itself isn't in the log, only a fingerprint of it.
+    means:
+      folder: The folder that the secret is in
+
+  - kind: vault.refused
+    part: vault
+    who: Vault
+    says: refused {space}, which wanted to {operation} something in {engine}.
+    why: Each account in Vault has a list of what it may do, and this wasn't on it. Vault writes that down as well, so I can see who tries something that they shouldn't.
+    means:
+      space: The namespace that the account belongs to
+      operation: What it wanted to do
+      engine: The part of Vault where it wanted to do that
+
+  - kind: sablier.refused
+    part: alarm-clock
+    who: Kubernetes
+    says: wouldn't tell Sablier anything about {name}.
+    why: Sablier puts apps to sleep, and it may only look at the ones that it's responsible for. It heard that this one was switched on or off and wanted to know more, but KEDA takes care of this one.
+    means:
+      way: To 0 is off, and from 0 is on
+      name: The app that it asked about
+      home: The namespace that Sablier is in
+
+  # Who runs the place, and what they build and bring.
+  - kind: runner.task
+    part: runner
+    who: The runner
+    says: started on task {task}, for {repo}.
+    why: Whenever I push code to Gitea, the runner builds the app and looks for security holes in it. If it doesn't find a serious one, it writes the new version into Git, and that's where Argo CD sees it.
+    means:
+      task: The number of the task
+      repo: The repository that it's for
+
+  - kind: zot.pushed
+    part: zot
+    who: Zot
+    says: took in a new version of {image}.
+    why: Zot is my own registry for images, and a new one gets here at the end of a build. The laptops download it from here as soon as it's supposed to run.
+    means:
+      image: The name of the image
+
+  - kind: argocd.sync
+    part: argocd
+    who: Argo CD
+    says: began to make {app} match Git again.
+    why: Argo CD compares the cluster with Git all day. It found something that was different, and now it changes the cluster to what's written in Git.
+    means:
+      app: What Argo CD calls the app
+      project: The group that the app belongs to
+      commit: The version in Git that it should match
+
+  - kind: argocd.differs
+    part: argocd
+    who: Argo CD
+    says: noticed that {app} isn't what Git says anymore.
+    why: Either I've pushed something new, or something in the cluster has changed. If a visitor adds two pods behind Git's back, this is the line that gives them away.
+    means:
+      app: What Argo CD calls the app
+      reason: What Argo CD calls this
+
+  - kind: argocd.synced
+    part: argocd
+    who: Argo CD
+    says: made {app} match Git again.
+    why: Whatever was different is now the way it's written in Git.
+    means:
+      app: What Argo CD calls the app
+      commit: The version in Git that it matches now
+      reason: What Argo CD calls this
+
+  - kind: sablier.woke
+    part: alarm-clock
+    who: Sablier
+    says: woke {name} up, because somebody wanted to use it.
+    why: It was switched off to save memory. Whoever comes first has to wait until it's up, and those who come after that don't notice anything.
+    means:
+      keep: How long it stays on after somebody has used it
+
+  - kind: sablier.slept
+    part: alarm-clock
+    who: Sablier
+    says: put {name} back to sleep.
+    why: Nobody has used it for a while, so others can have its memory. Whoever needs it next wakes it up again.
+
+  - kind: keda.woke
+    part: keda
+    who: KEDA
+    says: started {name}, because there was work in its queue.
+    why: KEDA looks into Dedup's queue every five seconds. There was a photo in it, so the program that compares photos has something to do.
+    means:
+      from: How many there were
+      to: How many there should be
+
+  - kind: keda.slept
+    part: keda
+    who: KEDA
+    says: switched {name} off again.
+    why: Its queue has been empty for five minutes, and it doesn't get to keep its memory for longer than that.
+    means:
+      from: How many there were
+      to: How many there should be
+
+  - kind: postgres.checkpoint
+    part: postgres
+    who: PostgreSQL
+    says: wrote {buffers} changed pages to its disk.
+    why: Every change goes into a journal first, so nothing gets lost, and the real files follow later. That's what this line is about, and it happens about every five minutes. It takes its time on purpose, so that the others can use the disk, too.
+    means:
+      copy: The copy of the database that this is from. It's the one that receives the writes
+      buffers: How many pages it wrote, with 8 kB each
+      share: How much that is of all the pages that fit in its memory
+      added: New files for the journal
+      removed: Files of the journal that it deleted
+      recycled: Files of the journal that it will use again
+      write: How many seconds the writing took
+      sync: How many seconds the disk needed to confirm it
+      total: How many seconds all of it took
+      files: How many files it had to change
+      longest: How many seconds the slowest of them needed
+      average: How many seconds one of them needed on average
+      distance: How much was added to the journal since the last time
+      estimate: How much it expects for the next time
+      end: Where the journal ends right now
+      redo: Where it would start to read the journal after a crash
+
+  - kind: postgres.archived
+    part: postgres
+    who: PostgreSQL
+    says: sent its latest changes out of my home in {took}.
+    why: Every change goes into a journal first. Whenever a piece of it is full, and after five minutes at the latest, that piece is sent to Cloudflare. Even if I lost both laptops, only the last few minutes would be gone.
+    means:
+      wal: The name of that piece of the journal
+      took: How many seconds that took
+
+  - kind: postgres.backup
+    part: postgres
+    who: PostgreSQL
+    says: finished a full backup of its databases.
+    why: It does this every other night, and the backup goes to Cloudflare. Together with the journal, which is there as well, I can bring back any moment of the last 30 days.
+    means:
+      backup: The name of the backup, which is the time when it began
+
+  - kind: longhorn.healthy
+    part: longhorn
+    who: Longhorn
+    says: has all copies of a disk again.
+    why: Only the disks of Vault and RustFS have a second copy, and it's on the other laptop. If that laptop has been away, its copy is behind. Longhorn brings it up to date, and this line says that it's done.
+
+  - kind: longhorn.trimmed
+    part: longhorn
+    who: Longhorn
+    says: gave back the space of deleted files on a disk.
+    why: If an app deletes a file, the disk underneath doesn't hear of it and stays as full as it was. That's why Longhorn goes through the disks every night and tidies up.
+    means:
+      times: How often this job has run so far
+
+  - kind: rustfs.scanned
+    part: rustfs
+    who: RustFS
+    says: went through everything that it keeps, in {took}.
+    why: It counts what's there, throws out what's too old, and looks for files that were damaged on the disk. Once it's through, it soon starts over.
+    means:
+      took: How long that took
+
+  - kind: velero.saved
+    part: velero
+    who: Velero
+    says: backed up {things} things that Kubernetes knows about.
+    why: This happens every Sunday, and whenever I ask for it. The databases aren't in it, because they have backups of their own.
+    means:
+      things: How many things are in the backup
+      backup: The name of the backup
+
+  - kind: prometheus.block
+    part: prometheus
+    who: Prometheus
+    says: packed two hours of measurements into one block.
+    why: The newest measurements are in memory, where Prometheus gets to them quickly. Every two hours, it packs up the older half and puts it on the disk.
+    means:
+      from: When the first measurement in it was taken
+      to: Where it ends
+      took: How long the packing took
+
+  # The rest isn't from Loki. Glove tells keyhole about it during an experiment.
+  - kind: glove.wish
+    layer: you
+    who: Keyhole
+    says: handed glove the wish to {wish}.
+    why: Keyhole is the program that you can reach, and it can't touch anything by itself. It writes your wish down, and glove comes to get it. A number and one of five words is all that glove gets to see.
+    means:
+      wish: The word for this button
+
+  - kind: glove.deleted
+    layer: you
+    who: Glove
+    says: asked Kubernetes to delete {pod}.
+    why: This is what glove sends to Kubernetes, word for word. It may only do this in the glass box. Everything that comes after it is done by Kubernetes.
+    means:
+      grace: How many seconds it gets to finish its work
+      took: How long it took to get an answer
+
+  - kind: glove.released
+    layer: you
+    who: Glove
+    says: asked Kubernetes for version {version}.
+    why: Glove only changes a little note on the Deployment, and that's enough for Kubernetes to replace all three, one after the other. The version called broken never says that it's ready.
+    means:
+      version: The version that the three should have
+      took: How long it took to get an answer
+
+  - kind: glove.scaled
+    layer: you
+    who: Glove
+    says: asked Kubernetes for {lamps} pods instead of 3.
+    why: This only changes the cluster, and Git still says 3. Argo CD compares the two all day, so it doesn't last.
+    means:
+      lamps: How many there should be
+      took: How long it took to get an answer
+
+  - kind: event.scaled
+    layer: kubernetes
+    who: Deployment
+    says: scaled one version {way} from {from} to {to}.
+    why: A Deployment doesn't touch the pods itself. It has a ReplicaSet for each version and tells it how many there should be. In a release, the new version goes up before the old one goes down, so there are always three that work.
+    means:
+      way: More of them, or fewer
+      set: The ReplicaSet for this version
+      from: How many there were
+      to: How many there should be
+
+  - kind: event.made
+    layer: kubernetes
+    who: ReplicaSet
+    says: ordered {pod}.
+    why: A ReplicaSet counts its pods over and over. If one is missing, it orders another one. It doesn't care who took it, or where the new one will run.
+    means:
+      name: The ReplicaSet for this version
+
+  - kind: event.placed
+    layer: kubernetes
+    who: Scheduler
+    says: picked {machine} for {pod}.
+    why: Scheduler looks for a laptop with enough room. It also tries to put the three on both of them, so that they aren't all gone when one of the laptops is.
+    means:
+      machine: The laptop that it's going to run on
+
+  - kind: event.pulled
+    layer: kubernetes
+    who: Kubelet
+    says:
+      - downloaded the image for {name} in {took}.
+      - already had the image for {name}.
+    why: The laptops keep the images that they've used, so there's only something to download if it's a new one.
+    means:
+      took: How long the download took
+      bytes: How many bytes it has
+
+  - kind: event.created
+    layer: kubernetes
+    who: Kubelet
+    says: created the container of {name}.
+    why: The container has files of its own now and a limit on its memory, but the program in it isn't running yet.
+
+  - kind: event.started
+    layer: kubernetes
+    who: Kubelet
+    says: started the program in {name}.
+    why: It's running, but that doesn't mean that it can answer already. From now on, Kubelet asks it every second whether it's ready.
+
+  - kind: event.unready
+    layer: kubernetes
+    who: Kubelet
+    says: asked {name} whether it's ready, and got a {code}.
+    why: Nobody is sent to a pod that isn't ready. The broken version always gives this answer, so no visitor ever gets to see it.
+    means:
+      code: The program's answer, and 503 means that it's not ready
+
+  - kind: event.stopped
+    layer: kubernetes
+    who: Kubelet
+    says: told {name} to stop.
+    why: It gets five seconds to finish what it's doing. If somebody pulls out all three, they don't even get that.
+    means:
+      container: The container in the pod
+
+  - kind: event.deleted
+    layer: kubernetes
+    who: ReplicaSet
+    says: sent {pod} away.
+    why: There was one more than there should be, so one of them had to go.
+    means:
+      name: The ReplicaSet for this version
+
+  - kind: pod.ready
+    layer: kubernetes
+    who: Kubelet
+    says:
+      - heard that {pod} is ready.
+      - heard that one of the three is ready.
+    why: Traefik hears of it, too, and from then on, it sends visitors there as well.
+    means:
+      time: Since when it has been ready
+
+  - kind: api.answered
+    layer: kubernetes
+    who: Kubernetes
+    says: said no, with the code {code}.
+    why: This is what Kubernetes answered. The guard who had something against the request has a sentence in it, word for word.
+    means:
+      said: What the guard has to say
+      reason: What Kubernetes calls this
+      code: The same as a number

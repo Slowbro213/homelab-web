@@ -24,7 +24,15 @@ export type Step = { ms: number; what: StepName; lamp?: string; on?: string };
 export type Run = { id: number; what: Experiment; at: number; ms: number; done: boolean; steps: Step[] };
 export type Box = { v: 2; glove: boolean; wanted: number; version: string; lamps: Lamp[]; run: Run | null; wait: number; waits: Record<string, number> };
 export type Reason = { rule: string; text: string };
-export type Verdict = { v: 2; ms: number; result: "passed" | "stopped" | "unclear"; by: "limits" | "pod-security" | "kyverno" | ""; reasons: Reason[] };
+export type Verdict = { v: 2; ms: number; result: "passed" | "stopped" | "unclear"; by: "limits" | "pod-security" | "kyverno" | ""; reasons: Reason[]; line?: LogLine | null };
+
+/** A piece of a line: a text, a value with its name, or `null` for something that visitors don't get to see. */
+export type Piece = string | [name: string, text: string] | null;
+/** A line from the logs. If there were several like it in an hour, it's the last of them. */
+export type LogLine = { id: string; at: number; kind: string; on?: string; part?: string; pod?: string; times?: number; since?: number; text: Piece[] };
+export type Log = { v: 2; pretend?: true; now: number; age: number | null; lines: LogLine[] };
+/** What's behind an experiment. */
+export type Words = { v: 2; pretend?: true; run: number; lines: LogLine[] };
 
 /** Reads an answer. One in a version that this page doesn't know is as good as none. */
 export function read<T extends { v: 2 }>(text: string): T | null {

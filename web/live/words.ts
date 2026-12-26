@@ -35,6 +35,11 @@ export function many(n: number, one: string, more = `${one}s`): string {
   return `${n} ${n === 1 ? one : more}`;
 }
 
+/** For the middle of a sentence. Whoever has a name keeps it as it is. */
+export function small(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
 export function list(all: string[]): string {
   return all.length < 2 ? all.join("") : `${all.slice(0, -1).join(", ")} and ${all.at(-1)}`;
 }
@@ -83,7 +88,7 @@ export function button(news: News, what: Experiment, mine: number | null, now: n
   if (!box && news.crowded) return locked("So many people are watching right now that there's no room for you to break something. I'll check again every minute.");
   if (!box) return locked("Looking at the three.");
   if (!box.glove) return locked("Glove isn't running right now, and it's the only one that may break anything.");
-  if (box.run && !box.run.done) return locked(box.run.id === mine ? plans[box.run.what] : `Somebody else was faster: ${names[box.run.what].toLowerCase()}. You can watch.`);
+  if (box.run && !box.run.done) return locked(box.run.id === mine ? plans[box.run.what] : `Somebody else was faster: ${small(names[box.run.what])}. You can watch.`);
   const since = (now - news.boxAt) / 1000;
   const rest = Math.ceil(box.wait - since), own = Math.ceil((box.waits[what] ?? 0) - since);
   if (own > rest && own > 0) {
@@ -105,13 +110,14 @@ export function report(run: Run, count: Count, recording = false): { title: stri
   return { title, text: `${asked} and got no answer ${count.missed === 1 ? "once" : many(count.missed, "time")}${dark}${why}.` };
 }
 
-export type Line = { ms: number; who: string; text: string };
+/** A line about some steps that belong together: which ones, and whom they're about. */
+export type Told = { ms: number; what: StepName; lamps: string[]; who: string; text: string };
 
 // Steps of the same kind within this many milliseconds are one line.
 const together = 700;
 
 /** The run as a list: who did what, and when. `presser` is who pressed the button. */
-export function story(run: Run, presser: string): Line[] {
+export function story(run: Run, presser: string): Told[] {
   const groups: { ms: number; what: StepName; lamps: string[]; on: string[] }[] = [], leaving = new Set<string>();
   for (const step of run.steps) {
     if (step.what === "deleted") leaving.add(step.lamp!);
@@ -127,7 +133,7 @@ export function story(run: Run, presser: string): Line[] {
     // Some are sent away before they were even there.
     const late = what === "started" && lamps.every((l) => groups.slice(0, i).some((g) => g.what === "deleted" && g.lamps.includes(l)));
     const [who, text] = tell(run.what, what, list(lamps), lamps.length, on.sort(), presser, seen, late);
-    return { ms, who, text };
+    return { ms, what, lamps, who, text };
   });
 }
 

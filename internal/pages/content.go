@@ -27,6 +27,7 @@ type Texts struct {
 	Gate     Gate
 	Asleep   []Sleeper
 	Ways     Ways
+	Lines    Lines
 	Log      Log
 }
 
@@ -140,7 +141,7 @@ type Name struct{ ID, Title string }
 
 func read(from Sources) (Texts, error) {
 	var texts Texts
-	return texts, errors.Join(texts.readParts(from), texts.readLogos(from), texts.readOutside(from), texts.readWays(from), load(from.Content, "machines.yaml", &texts.Machines), load(from.Content, "asleep.yaml", &texts.Asleep), texts.Gate.read(from), texts.Log.read(from), texts.agree())
+	return texts, errors.Join(texts.readParts(from), texts.readLogos(from), texts.readOutside(from), texts.readWays(from), texts.readLines(from), load(from.Content, "machines.yaml", &texts.Machines), load(from.Content, "asleep.yaml", &texts.Asleep), texts.Gate.read(from), texts.Log.read(from), texts.agree())
 }
 
 // agree checks that whatever the texts say about the drawing is in it.

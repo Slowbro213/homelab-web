@@ -31,7 +31,7 @@ CHROMIUM=/path node web/checks/run.mjs
 - After a change to the page, run the browser checks. They aren't part of `build.sh`.
 - After a change that has to do with the cluster, use `dev/copy.sh` (Docker, about 4 GB of memory). It installs what's
   **committed** in this repo, in `$KEYHOLE` and in `$HOMELAB`. Then `dev/fence.sh` tries everything that glove must not be
-  able to do, and `dev/guards.mjs` shows the guards all 64 manifests.
+  able to do, `dev/guards.mjs` shows the guards all 64 manifests, and `dev/visit.mjs` presses the button in a browser.
 - Never develop or run checks against the real keyhole. `dev/record.mjs` is made for it, but it presses the real button.
 
 ## Rules

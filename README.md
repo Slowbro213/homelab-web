@@ -46,12 +46,14 @@ They start their own homelabs and browsers. `KEYHOLE` is the folder of keyhole's
 
 `dev/copy.sh up` goes further. It sets up two k3s machines in Docker with the names that the laptops have, and lets Argo CD
 install the glovebox, the rights and the guards from the homelab repo. What visitors do there happens on a real
-Kubernetes. `KEYHOLE` and `HOMELAB` are the folders of the two repos, and it uses what's committed in them.
+Kubernetes. `KEYHOLE` and `HOMELAB` are the folders of the two repos, and it uses what's committed in them. The first time
+takes longer, because Docker has to fetch the images.
 
 ```bash
 dev/copy.sh up                               # http://homelab.localhost:8088, after about three minutes
 dev/fence.sh                                 # tries everything that the button's program must not be able to do
 node dev/guards.mjs                          # shows the guards all 64 manifests that visitors can make
+node dev/visit.mjs one all new bad drift     # presses the button in a browser, and prints what the page told
 dev/copy.sh down
 ```
 

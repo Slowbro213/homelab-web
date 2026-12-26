@@ -20,12 +20,22 @@ export KUBECONFIG="$WORK/kubeconfig"
 
 SUBNET=10.77.0.0/24
 GIT=10.77.0.3 # Pods can't ask Docker for a name.
+LAN=10.78.0 # What the network rules call the machines.
 K3S=rancher/k3s:v1.35.6-k3s1
 ARGOCD=v3.1.0
 GO=golang:1.27.5-trixie
 CRANE=gcr.io/go-containerregistry/crane:v0.22.1
 
 say() { printf '\n— %s\n' "$*"; }
+
+# cable <own number> <the other machine's> is what a machine does before k3s starts.
+# At home, the laptops send each other the packets of their pods just as they are. Docker's
+# network goes through this computer's firewall, which may drop packets from senders that it
+# doesn't expect there. NixOS does. So the two get a cable of their own.
+cable() {
+  echo "ip link add lan0 type vxlan id 1 dstport 4789 local 10.77.0.$1 remote 10.77.0.$2 &&
+    ip address add $LAN.$1/24 dev lan0 && ip link set lan0 up && exec k3s"
+}
 
 machines() {
   say "Two machines, a registry and a Git server"
@@ -38,11 +48,13 @@ machines() {
   # The backend is the real one's. With another, calls from one machine to the other come from
   # an address that the network rules don't know.
   local common=(--privileged --network copy --tmpfs /run --tmpfs /var/run -e K3S_TOKEN=copy
-    -v "$WORK/registries.yaml:/etc/rancher/k3s/registries.yaml:ro")
-  docker run -d --name copy-cachyos --hostname cachyos "${common[@]}" -p 127.0.0.1:16443:6443 -p "127.0.0.1:$PORT:80" \
-    "$K3S" server --node-name cachyos --tls-san 127.0.0.1 --flannel-backend=host-gw >/dev/null
-  docker run -d --name copy-tux --hostname tux "${common[@]}" -e K3S_URL=https://copy-cachyos:6443 \
-    "$K3S" agent --node-name registry.gentoo.lan >/dev/null
+    -v "$WORK/registries.yaml:/etc/rancher/k3s/registries.yaml:ro" --entrypoint sh)
+  docker run -d --name copy-cachyos --hostname cachyos --ip 10.77.0.11 "${common[@]}" \
+    -p 127.0.0.1:16443:6443 -p "127.0.0.1:$PORT:80" "$K3S" -c "$(cable 11 12) server --node-name cachyos \
+      --node-ip $LAN.11 --flannel-iface lan0 --flannel-backend host-gw --tls-san 127.0.0.1" >/dev/null
+  docker run -d --name copy-tux --hostname tux --ip 10.77.0.12 "${common[@]}" "$K3S" \
+    -c "$(cable 12 11) agent --server https://$LAN.11:6443 --node-name registry.gentoo.lan \
+      --node-ip $LAN.12 --flannel-iface lan0" >/dev/null
   for name in copy-cachyos copy-tux; do docker exec $name mount --make-rshared /; done # for the node exporter
   until docker exec copy-cachyos cat /etc/rancher/k3s/k3s.yaml 2>/dev/null | sed 's/:6443/:16443/' > "$KUBECONFIG" \
     && [ "$(kubectl get nodes --no-headers 2>/dev/null | grep -c ' Ready')" = 2 ]; do sleep 2; done
@@ -74,7 +86,7 @@ publish() {
 
 repos() {
   say "The repos, with what's different in the copy"
-  local all=(-e "s#192.168.1.0/24#$SUBNET#g" -e "s#https://github.com/Slowbro213/#git://$GIT/#g"
+  local all=(-e "s#192.168.1.0/24#$LAN.0/24#g" -e "s#https://github.com/Slowbro213/#git://$GIT/#g"
     -e "s#https://git.thanaspapa.com/thanas-papa/#git://$GIT/#g" -e "s#homelab.thanaspapa.com#homelab.localhost#g"
     -e "s#- host: keyhole.thanaspapa.com#- host: keyhole.localhost#g")
   for name in homelab keyhole; do

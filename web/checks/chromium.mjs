@@ -85,6 +85,10 @@ class Tab extends Same {
     this.once = once;
   }
 
+  async resize(width, height) {
+    await this.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+  }
+
   async go(url) {
     const loaded = this.once("Page.loadEventFired");
     const { errorText } = await this.send("Page.navigate", { url });

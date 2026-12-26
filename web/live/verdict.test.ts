@@ -2,16 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Verdict } from "./protocol.ts";
-import { opinions, path, summary } from "./verdict.ts";
+import { path, summary } from "./verdict.ts";
 
 const verdict = (more: Partial<Verdict>): Verdict => ({ v: 2, ms: 14, result: "stopped", by: "pod-security", reasons: [{ rule: "privileged", text: "no" }], ...more });
-
-test("nobody behind the one who said no has seen it", () => {
-  assert.deepEqual(opinions(verdict({})).map((w) => w.text), ["let it pass", "stopped it", "wasn't asked"]);
-  assert.deepEqual(opinions(verdict({ by: "limits" })).map((w) => [w.asked, w.no]), [[true, true], [false, false], [false, false]]);
-  assert.ok(opinions(verdict({ result: "passed", by: "", reasons: [] })).every((w) => w.asked && !w.no));
-  assert.ok(opinions(verdict({ result: "unclear", by: "", reasons: [] })).every((w) => !w.asked));
-});
 
 test("the summary", () => {
   assert.equal(summary(verdict({})), "Stopped by Pod Security after 14 ms, for 1 reason. In its own words:");

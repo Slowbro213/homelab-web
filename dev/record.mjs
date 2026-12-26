@@ -1,15 +1,15 @@
-// Presses the button and writes down what happens, for visitors who come while the homelab
+// Breaks the three and writes down what happens, for visitors who come while the homelab
 // is off. Whoever looks at the page in the meantime sees it, too.
 //
 //   node dev/record.mjs one all        on the copy that copy.sh made
 //   SITE=https://homelab.thanaspapa.com KEYHOLE=https://keyhole.thanaspapa.com node dev/record.mjs one all new bad drift
 //
-// The runs go into web/panel/recordings.json, and the others in there stay as they are.
+// The runs go into web/live/recordings.json, and the others in there stay as they are.
 import { readFile, writeFile } from "node:fs/promises";
-import { after } from "../web/panel/replay.ts";
+import { after } from "../web/live/replay.ts";
 
 const site = process.env.SITE ?? "http://homelab.localhost:8088", keyhole = process.env.KEYHOLE ?? "http://keyhole.localhost:8088";
-const file = new URL("../web/panel/recordings.json", import.meta.url);
+const file = new URL("../web/live/recordings.json", import.meta.url);
 const order = ["one", "all", "new", "bad", "drift"], chosen = process.argv.slice(2);
 if (!chosen.length || chosen.some((what) => !order.includes(what))) throw new Error(`Say which ones: ${order.join(", ")}`);
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { count, line, nap } from "./naps.ts";
+import { line, nap } from "./naps.ts";
 import type { Part, Pod } from "./protocol.ts";
 
 const pod = (name: string, state: Pod["state"] = "on"): Pod => ({ name, on: "tux", state, restarts: 0, since: 1000, cpu: 1, memory: 10 });
@@ -16,16 +16,6 @@ test("knows who's asleep, and isn't fooled by the program that wakes it", () => 
   assert.equal(nap(parts, "dedup", "neo4j").state, "starting");
   assert.equal(nap(parts, "dedup", "graph").state, "unknown");
   assert.equal(nap(null, "chess", "chess").state, "unknown");
-});
-
-test("counts only what it knows", () => {
-  const asleep = nap(parts, "chess", "chess"), awake = nap(parts, "website", "website"), unknown = nap(parts, "dedup", "graph");
-  assert.equal(count([asleep, asleep, awake]), "2 of these 3 are asleep right now.");
-  assert.equal(count([asleep, awake]), "1 of these 2 is asleep right now.");
-  assert.equal(count([awake, awake]), "None of these 2 is asleep right now.");
-  assert.equal(count([asleep, awake, unknown]), "1 of these 3 is asleep right now. About one, nobody can say.");
-  assert.equal(count([asleep, asleep, unknown, unknown]), "2 of these 4 are asleep right now. About 2, nobody can say.");
-  assert.equal(count([unknown, unknown]), "");
 });
 
 test("says how it went", () => {

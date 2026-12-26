@@ -12,6 +12,7 @@ export default async function ({ open, start, expect, picture }) {
     expect(`${width}: what needs a script, and is there anyway`, await tab.run(() => [...document.querySelectorAll(".live")].filter((e) => e.checkVisibility()).map((e) => e.id || e.className)), []);
     expect(`${width}: what can be pressed`, await tab.run(() => [...document.querySelectorAll("main button")].filter((e) => e.checkVisibility() && !e.popoverTargetElement && !e.closest("#orders")).map((e) => e.textContent.trim())), []);
     expect(`${width}: numbers that nobody knows`, await tab.run(() => [...document.querySelectorAll("b")].filter((e) => e.checkVisibility() && e.textContent === "?").length), 0);
+    expect(`${width}: the size of the still picture`, await tab.run(() => { const e = document.querySelector(".still"); return e.naturalWidth > 0 && ["width", "height"].map((side) => Number(e.getAttribute(side))).join() === [e.naturalWidth, e.naturalHeight].join(); }), true);
     expect(`${width}: sideways scrolling`, await tab.run(() => document.documentElement.scrollWidth <= innerWidth), true);
   }));
 }

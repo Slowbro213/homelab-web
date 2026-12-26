@@ -15,7 +15,7 @@
   <h2><i class="sheet" data-color="{{.ID}}"></i><span>{{.Title}}</span></h2>
   <p>{{.About}}</p>
   <ul class="chips">
-    {{range .Parts}}<li><button type="button" popovertarget="part-{{.ID}}" data-part="{{.ID}}">{{.Title}}<span></span></button></li>
+    {{range .Parts}}<li><button type="button" popovertarget="part-{{.ID}}" data-part="{{.ID}}">{{.Title}} <span></span></button></li>
     {{end}}
   </ul>
   {{if eq .ID "visit"}}{{template "asleep.html" $}}{{end}}

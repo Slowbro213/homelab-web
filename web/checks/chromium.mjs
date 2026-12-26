@@ -9,7 +9,8 @@ const codes = { Tab: 9, Enter: 13, Escape: 27, Space: 32, ArrowLeft: 37, ArrowUp
 
 export async function openChromium(program, { calm = false, plain = false } = {}) {
   const profile = await mkdtemp(join(tmpdir(), "chromium-"));
-  const chromium = spawn(program, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--disable-background-networking", "--password-store=basic", ...(calm ? ["--force-prefers-reduced-motion"] : []), "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  // It leaves some files behind each time, so they go where they're removed with the rest.
+  const chromium = spawn(program, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--disable-background-networking", "--password-store=basic", ...(calm ? ["--force-prefers-reduced-motion"] : []), "about:blank"], { stdio: ["ignore", "ignore", "pipe"], env: { ...process.env, TMPDIR: profile } });
   const exited = new Promise((resolve) => chromium.once("exit", resolve));
   const close = async () => {
     chromium.kill();

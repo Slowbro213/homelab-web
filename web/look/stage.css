@@ -13,7 +13,8 @@
 #model[data-over] { cursor: pointer; }
 #model:focus-visible { outline-offset: -6px; }
 
-.status { position: absolute; bottom: 8px; left: 14px; display: flex; gap: 8px; align-items: center; max-width: calc(100% - 28px); padding: 3px 8px 3px 6px; border-radius: 6px; background: rgb(255 255 255 / .86); font-size: 14px; font-weight: 550; line-height: 1.35; font-variant-numeric: tabular-nums; pointer-events: none; }
+.status { position: absolute; bottom: 8px; left: 14px; display: flex; gap: 8px; align-items: center; max-width: calc(100% - 74px); padding: 3px 8px 3px 6px; border-radius: 6px; background: rgb(255 255 255 / .86); font-size: 14px; font-weight: 550; line-height: 1.35; font-variant-numeric: tabular-nums; pointer-events: none; }
+@media (max-width: 379px) { .status { font-size: 13.4px; } }
 .status i { flex: none; width: 10px; height: 10px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); }
 .status[data-state="good"] i { background: #35d073; }
 .status[data-state="bad"] i { background: var(--trouble); }
@@ -40,12 +41,12 @@
 .contents a:hover, .contents a[aria-current] { background: #eceef1; }
 .contents::backdrop { background: rgb(12 13 16 / .18); }
 
-@media (min-width: 900px) {
-  .stage { --high: 100vh; top: 0; grid-area: 1 / 2 / 3 / 3; height: 100vh; }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
+  .stage { --high: 100svh; top: 0; grid-area: 1 / 2 / 3 / 3; }
   .stage::after { content: none; }
-  /* A sheet that's bigger than the drawing doesn't end like cut off next to the text. */
-  #model { mask-image: linear-gradient(90deg, transparent, #000 44px); }
-  .status { bottom: 26px; left: 0; font-size: 15px; }
-  .contents-key { right: 24px; bottom: 16px; }
-  .contents { inset: auto 24px 24px auto; }
+  /* A sheet that's bigger than the drawing fades out next to the text, in the text's own margin. */
+  #model { --soft: calc(var(--side) * .7); width: calc(100% + var(--soft)); margin-left: calc(var(--soft) * -1); mask-image: linear-gradient(90deg, transparent, #000 var(--soft)); }
+  .status { bottom: clamp(6px, 2.9vh, 26px); left: 0; font-size: 15px; }
+  .contents-key { right: 24px; bottom: clamp(2px, 1.8vh, 16px); }
+  .contents { inset: auto 24px clamp(8px, 2.7vh, 24px) auto; max-height: calc(100dvh - 2 * clamp(8px, 2.7vh, 24px)); }
 }

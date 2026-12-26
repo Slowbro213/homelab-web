@@ -3,7 +3,7 @@ import { isOld } from "../live/connection.ts";
 import type { Homelab } from "../live/homelab.ts";
 import { rows, size, span, where } from "../live/pods.ts";
 import { many } from "../live/words.ts";
-import { all, get, make, say, words } from "./dom.ts";
+import { all, get, make, say, wide, words } from "./dom.ts";
 import type { Stage } from "./stage.ts";
 
 export function begin(homelab: Homelab, stage: Stage) {
@@ -11,6 +11,16 @@ export function begin(homelab: Homelab, stage: Stage) {
   const rules = [...cards].flatMap(([from, { dataset }]) => words(dataset.asks).map((to) => ({ from, to })));
   let open: HTMLElement | null = null;
 
+  /** On a wide screen, a card lies on the text and not on the names in it, so that one can go from one to the next. */
+  const place = (card: HTMLElement) => {
+    // At the top of the page on a phone the drawing is in the lower half, so the card has to be above it.
+    card.toggleAttribute("data-above", drawing.getBoundingClientRect().top > innerHeight * 0.2);
+    const names = all(`[data-scene="${stage.here}"] > .chips`)[0]?.getBoundingClientRect(), above = names?.top ?? 0, below = innerHeight - (names?.bottom ?? innerHeight), room = Math.max(above, below);
+    const beside = wide.matches && room > 260 && room < innerHeight;
+    card.toggleAttribute("data-below", beside && below > above);
+    card.style.setProperty("--from", beside ? `${below > above ? names!.bottom : innerHeight - names!.top}px` : "");
+    card.style.setProperty("--room", beside ? `${room}px` : "");
+  };
   const tell = () => {
     const now = Date.now(), { news } = homelab, share = open && stage.shares.get(open.dataset.part!);
     if (!open || !open.dataset.zone) return;
@@ -32,8 +42,7 @@ export function begin(homelab: Homelab, stage: Stage) {
       const before = open;
       open = card;
       before?.hidePopover();
-      // At the top of the page the drawing is in the lower half, so the card has to be above it.
-      card.toggleAttribute("data-above", drawing.getBoundingClientRect().top > innerHeight * 0.2);
+      place(card);
       card.scrollTop = 0;
       tell();
       stage.choose(id, card.dataset.title, rules.filter((r) => r.from === id || r.to === id));

@@ -3,10 +3,10 @@
   <p>It decides what all the others should be, and tells each of them in its own way.</p>
   <ul class="orders" id="orders">
     <li data-order="nixos" data-color="nixos"><h3><button type="button">NixOS, for the laptops</button></h3><p>The PC builds the whole system, because tux is too weak for that, and sends the finished result over SSH.</p></li>
-    <li data-order="git" data-color="run"><h3><button type="button">Git, for Kubernetes</button></h3><p>I push what should run, and Argo CD fetches it a few minutes later. I never tell Kubernetes directly.</p></li>
+    <li data-order="git" data-color="run"><h3><button type="button">Git, for Kubernetes</button></h3><p>I push what should run, and Argo CD fetches it a few minutes later. Nothing goes to Kubernetes directly.</p></li>
     <li data-order="terraform" data-color="cloudflare"><h3><button type="button">Terraform, for what isn't at home</button></h3><p>Cloudflare and Tailscale are files as well, and so is who may read what in Vault.</p></li>
   </ul>
-  <p>It's a brain, but not a heart. When the PC is off, everything goes on without it, and only nothing new gets decided. Keyhole can't see it either, so this part of the drawing isn't live.</p>
+  <p>It's a brain, not a heart. When the PC is off, everything goes on without it. Only new decisions have to wait. Keyhole can't see the PC, so this part of the drawing isn't live.</p>
 </section>
 <section class="change" id="change" data-scene="change">
   <h2>How a change gets in</h2>
@@ -19,7 +19,7 @@
     <li data-at="kyverno" data-pod="kyverno-admission"><b>The guards look at it.</b> They don't care that it comes from me.</li>
     <li data-at="this-page"><b>Kubernetes swaps the pods.</b> A new one has to answer before an old one may go.</li>
   </ol>
-  <p class="keys live"><button type="button" class="key" id="send-change">Send a change through</button></p>
+  <p class="keys live"><button type="button" class="key" id="send-change">Follow one through</button></p>
   <div class="changes live">
     <h3>What Argo CD changed last</h3>
     <ol id="changes"><li>Nobody can say right now.</li></ol>

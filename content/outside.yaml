@@ -46,7 +46,7 @@
 - id: tailnet
   title: Tailscale
   group: mine
-  what: A private network that only my own devices are in. Each of the nine dots is the door to one dashboard. From outside of this network, there's nothing to see.
+  what: A private network that only my own devices are in. It reaches into the cluster, where every dashboard has a door of its own. From outside of this network, there's nothing to see.
   why: It's also how I get to the laptops when I'm not at home.
   read: kubernetes/networking-and-access
 

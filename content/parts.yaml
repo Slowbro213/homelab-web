@@ -18,7 +18,7 @@ zones:
     about: They measure, keep the logs, and refuse what shouldn't run. One of them isn't drawn, because strangers don't need to know whether that guard is awake.
   - id: run
     title: Who runs the place
-    about: Argo CD compares all of this with my Git repository, and makes it match. Apart from Argo CD itself, I install nothing by hand.
+    about: These look after all the others. They start them, put them to bed, build them, and bring them their passwords. Argo CD is the only one that I installed by hand, and it brought the rest.
   - id: visit
     title: What people visit
     about: This is what all the rest is for. Memory is the first thing I run out of, so most apps are switched off until somebody wants something from them.
@@ -181,7 +181,7 @@ parts:
     space: kube-system
     zone: run
     usual: 5
-    what: What k3s brings along. One of these knows the name of everything in here, and another one counts how much memory it needs.
+    what: What k3s brings along. One of these knows everybody's name, and another one measures how much memory they all need.
     why: Everybody in here may ask it for names, so those lines aren't drawn. They'd be all over the place.
     read: nixos/kubernetes-setup
 

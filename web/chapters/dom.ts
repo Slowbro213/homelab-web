@@ -24,3 +24,5 @@ export function say(element: Element, text: string) {
 export const words = (text = "") => text.split(" ").filter(Boolean);
 
 export const calm = matchMedia("(prefers-reduced-motion: reduce)");
+/** Whether the drawing is next to the text and not above it, also on a phone that's held sideways. The styles ask the same. */
+export const wide = matchMedia("(min-width: 900px), (min-width: 640px) and (max-height: 520px)");

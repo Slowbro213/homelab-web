@@ -39,9 +39,21 @@
 .card[data-above] { inset: 0 0 auto; max-height: 40svh; border-top: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0 0 calc(var(--cut) + 6px) calc(var(--cut) + 6px); }
 @media (scripting: none) { .card { max-height: 80svh; } }
 
-@media (min-width: 900px) {
-  .card { inset: auto 24px 24px auto; width: 410px; max-height: min(560px, 62vh); padding: 20px 24px 24px; border: 1.5px solid var(--ink); border-radius: calc(var(--cut) + 4px); font-size: 17px; }
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
+  /* It lies on the text, so that the drawing can be seen, but not on the names in it. cards.ts says where they are. */
+  .card, .card[data-above] {
+    inset: auto auto calc(var(--from, 12px) + 12px) calc(var(--side) - 24px);
+    width: min(560px, max(min(400px, 50vw), 41vw) - 2 * var(--side) + 48px);
+    max-height: calc(var(--room, 100vh) - 24px);
+    padding: 20px 24px 24px;
+    border: 1.5px solid var(--ink);
+    border-radius: calc(var(--cut) + 4px);
+    font-size: 17px;
+  }
+  .card[data-below] { inset-block: calc(var(--from) + 12px) auto; }
 }
+/* On a phone that's held sideways, it needs all the room there is. */
+@media (max-height: 520px) and (min-width: 640px) { .card, .card[data-above], .card[data-below] { inset-block: 8px auto; max-height: calc(100svh - 16px); } }
 @media (prefers-reduced-motion: no-preference) {
   .card:popover-open { animation: rise .24s cubic-bezier(.2, .9, .25, 1); }
 }

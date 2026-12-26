@@ -25,6 +25,8 @@ export class Model {
   pen: Pen;
   width = 0;
   height = 0;
+  /** How many pixels at the left are only there for what's too big, see stage.css. */
+  soft = 0;
   /** How many pixels at the top of the canvas are out of sight. */
   cut = 0;
   /** How far the visitor has turned it. */
@@ -58,6 +60,7 @@ export class Model {
     const { pen } = this;
     this.width = this.#canvas.clientWidth;
     this.height = this.#canvas.clientHeight;
+    this.soft = Math.max(0, -parseFloat(getComputedStyle(this.#canvas).marginLeft) || 0);
     pen.density = Math.min(devicePixelRatio || 1, 2.5);
     this.#canvas.width = Math.round(this.width * pen.density);
     this.#canvas.height = Math.round(this.height * pen.density);
@@ -78,7 +81,7 @@ export class Model {
   draw(time: number) {
     const { pen, now, cut } = this, { eye } = pen;
     pen.begin(this.width, this.height);
-    eye.point({ ...now.view, yaw: now.view.yaw + this.turned }, 10, cut + 6, this.width - 20, this.height - cut - 6 - foot);
+    eye.point({ ...now.view, yaw: now.view.yaw + this.turned }, this.soft + 10, cut + 6, this.width - this.soft - 20, this.height - cut - 6 - foot);
     this.spots = [];
     this.#places.clear();
 
@@ -303,7 +306,7 @@ export class Model {
   tag([x, y]: Point, text: string, strong = false, up = 30) {
     const { c } = this.pen;
     c.font = "600 14px Host, sans-serif";
-    const w = Math.round(c.measureText(text).width) + 16, h = 25, left = limit(x - w / 2, 6, this.width - w - 6), top = Math.max(this.cut + 6, y - up - h);
+    const w = Math.round(c.measureText(text).width) + 16, h = 25, left = limit(x - w / 2, this.soft + 6, this.width - w - 6), top = Math.max(this.cut + 6, y - up - h);
     if (up) this.pen.line([[x, y], [x, top + h - 1]], 1.4);
     c.beginPath();
     c.roundRect(left, top, w, h, 6);

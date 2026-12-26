@@ -67,7 +67,7 @@ export function status(news: News, now: number): { good: boolean; bad?: boolean;
   const ago = Math.max(0, Math.round((now - news.looked) / 1000));
   if (isOld(news, now)) return { good: false, text: `The last reading is ${many(Math.round(ago / 60), "minute")} old` };
   const down = news.panel?.machines.filter((m) => m.up === false).map((m) => m.name) ?? [];
-  const more = down.length ? `, but ${list(down)} ${down.length > 1 ? "are" : "is"} down` : news.here && news.here > 1 ? `, and ${news.here} of you are watching` : "";
+  const more = down.length ? `, but ${list(down)} ${down.length > 1 ? "are" : "is"} down` : news.here && news.here > 1 ? `, and ${news.here} of you are here` : "";
   return { good: !down.length, bad: down.length > 0, text: `${news.panel?.pretend ? "Made up" : "Live"}, ${ago < 2 ? "just now" : `${ago} s ago`}${more}` };
 }
 

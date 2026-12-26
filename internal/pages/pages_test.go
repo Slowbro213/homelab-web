@@ -111,6 +111,26 @@ func TestSite(t *testing.T) {
 	}
 }
 
+// The styles put the drawing next to the text, and the script has to know when.
+func TestWide(t *testing.T) {
+	wide := find(folder(t, "chapters")["dom.ts"], `wide = matchMedia\("([^"]*)"\)`)
+	if len(wide) != 1 {
+		t.Fatalf("dom.ts says %q", wide)
+	}
+	seen := 0
+	for name, style := range folder(t, "look") {
+		for _, asked := range find(style, `@media (\(min-width[^{]*\)) *\{`) {
+			seen++
+			if asked != wide[0] {
+				t.Errorf("%s asks for %q, and the script for %q", name, asked, wide[0])
+			}
+		}
+	}
+	if seen < 5 {
+		t.Errorf("only %d styles ask", seen)
+	}
+}
+
 // folder returns the files in a folder of web/.
 func folder(t *testing.T, name string) map[string]string {
 	t.Helper()

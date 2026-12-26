@@ -11,11 +11,11 @@ import { services } from "../model/outside.ts";
 import { apart, blend, isLayer, layers, packed, scenes, type Scene } from "../model/scenes.ts";
 import type { Growth, Spot } from "../model/sheets.ts";
 import { limit, smooth } from "../model/space.ts";
-import { calm } from "./dom.ts";
+import { calm, wide } from "./dom.ts";
 
 export type Part = { id: string; title: string; zone: string; space: string; pods: string[]; usual: number };
 
-const wide = matchMedia("(min-width: 900px)"), round = Math.PI * 2;
+const round = Math.PI * 2;
 
 /** What matters in a chapter. Everything else in the drawing is faint. */
 const matters: Record<string, string[]> = {

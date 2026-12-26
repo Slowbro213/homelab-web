@@ -21,7 +21,7 @@ test("says how good the line is", () => {
     [old, { panel: real }, "", "The last reading is 6 minutes old"],
     [1000, { panel: real }, "good", "Live, just now"],
     [4000, { panel: { ...real, pretend: true } }, "good", "Made up, 4 s ago"],
-    [4000, { panel: real, here: 6 }, "good", "Live, 4 s ago, and 6 of you are watching"],
+    [4000, { panel: real, here: 6 }, "good", "Live, 4 s ago, and 6 of you are here"],
     [4000, { panel: down, here: 6 }, "bad", "Live, 4 s ago, but tux is down"],
   ] as [number, Partial<News>, string, string][]) {
     const it = status(news(change), now);

@@ -104,12 +104,13 @@ type Outside struct{ ID, Title, Group, What, Why, Read string }
 // Part is something that runs in the cluster. content/parts.yaml says what its
 // fields mean.
 type Part struct {
-	ID, Title, Space string
-	Pods             []string
-	Zone             string
-	Usual            int // how many pods it has on a normal day
-	What, Why        string
-	Read, Visit      string
+	ID, Title, Space  string
+	Pods              []string
+	Zone              string
+	Usual             int // how many pods it has on a normal day
+	What, Why         string
+	Read, Visit, Code string
+	Here              struct{ Chapter, Says string }
 
 	Online        string `yaml:"-"` // how far it gets outside
 	Asks, AskedBy []Name `yaml:"-"` // the parts it may connect to, and those that may connect to it

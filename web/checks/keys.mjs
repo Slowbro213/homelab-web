@@ -45,6 +45,19 @@ export default async function ({ visitor, start, expect, picture }) {
       await tab.press("Escape");
       expect(`${width}: Escape closes it`, [await open(), await at()], ["", "vault"]);
 
+      // From a card into its chapter. That's where the next stop is, too.
+      const link = async (part, press) => {
+        await tab.run((part) => document.getElementById(`part-${part}`).showPopover(), part);
+        await tab.run((part) => document.querySelector(`#part-${part} a[href^="#"]`).focus(), part);
+        await press(`#part-${part} a[href^="#"]`);
+        // The next card would close again if the page were still on its way.
+        return tab.until(() => !document.querySelector(".card:popover-open") && document.querySelector('.contents [aria-current]')?.hash === location.hash && location.hash);
+      };
+      expect(`${width}: from a card into its chapter`, await link("kyverno", () => tab.press("Enter")), "#guards");
+      await tab.press("Tab");
+      expect(`${width}: the next stop is there`, await tab.run(() => document.activeElement.closest("section")?.id), "guards");
+      expect(`${width}: from a card into the chapter that's there already`, [await link("glovebox", (a) => tab.clickOn(a)), await link("glovebox", (a) => tab.clickOn(a))], ["#pull", "#pull"]);
+
       // The drawing turns with the arrows. There are no pods in this one, so nothing else changes.
       await chapter(tab, "nixos");
       await tab.run(() => document.querySelector("#model").focus({ preventScroll: true }));

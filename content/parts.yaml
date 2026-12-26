@@ -7,6 +7,8 @@
 #        knows.
 # read   a page about it on thanaspapa.com/homelab
 # visit  where anyone can use it
+# code   where anyone can read what it's made of
+# here   the chapter of this page that has more about it, and what the link there says
 
 # The layers above Kubernetes, from the lowest to the highest.
 zones:
@@ -114,7 +116,7 @@ parts:
     zone: watch
     usual: 2
     what: Watches what programs ask of the kernel, and raises an alarm when one does something that it shouldn't.
-    why: I won't say whether it's awake. That's the one thing in here that strangers don't need to know.
+    why: I won't say whether it's awake, because strangers don't need to know that.
     read: kubernetes/security
 
   - id: disks
@@ -139,7 +141,8 @@ parts:
     space: kyverno
     zone: watch
     usual: 3
-    what: Reads everything that's about to run in here, and refuses what breaks the rules. You can try to get past it further down.
+    what: Reads everything that's about to run in here, and refuses what breaks the rules.
+    here: {chapter: guards, says: Try to get past it}
     read: kubernetes/security
 
   - id: argocd
@@ -191,7 +194,8 @@ parts:
     zone: run
     usual: 1
     what: Carries secrets from Vault to the apps that need them, and restarts an app when its password has changed.
-    why: It once logged in twice within a tenth of a second and kept the wrong one of the two. More about that further down.
+    why: It once logged in twice within a tenth of a second and kept the wrong one of the two.
+    here: {chapter: log, says: What came of it}
     read: kubernetes/secrets-management
 
   - id: runner
@@ -199,7 +203,7 @@ parts:
     space: gitea-runners
     zone: run
     usual: 1
-    what: Builds my apps whenever I push code, and refuses to release one with a known hole in it.
+    what: Builds my apps whenever I push code, and refuses to release one that has a serious hole in it.
     why: It doesn't have a key to the cluster. All it can do is write into Git which version should run.
     read: kubernetes/building-and-releasing-applications
 
@@ -282,7 +286,7 @@ parts:
     usual: 2
     what: Hands out the page you're looking at. There's one copy on each laptop.
     why: The page itself is only files. Everything on it that moves comes from Keyhole.
-    visit: https://git.thanaspapa.com/thanas-papa/homelab-web
+    code: https://git.thanaspapa.com/thanas-papa/homelab-web
 
   - id: keyhole
     title: Keyhole
@@ -291,7 +295,8 @@ parts:
     usual: 3
     what: Tells this page what you see here. It's three programs. One talks to you, one looks at the cluster, and one breaks what you want to see broken.
     why: The one that you can reach has no key to anything.
-    visit: https://git.thanaspapa.com/thanas-papa/keyhole
+    here: {chapter: keyhole, says: How it works}
+    code: https://git.thanaspapa.com/thanas-papa/keyhole
 
   - id: glovebox
     title: Glovebox
@@ -300,6 +305,7 @@ parts:
     usual: 3
     what: Three small programs in a glass box. All they can do is say their names, and that's enough to see whether they're there. It's the only place in here where a visitor can break something.
     why: A glovebox in a laboratory has gloves in its side, for touching what you'd rather not touch.
+    here: {chapter: pull, says: Break one}
 
   - id: tunnel
     title: Tunnel
@@ -317,7 +323,7 @@ parts:
     zone: in
     usual: 3
     what: Reads which address a request is for, and hands it to the right app. Nearly everything passes through here.
-    why: One gate means one place with rules. An app that isn't behind it can't be reached at all.
+    why: One gate means one place with rules. An app that isn't behind it can't be reached from the internet.
     read: kubernetes/networking-and-access
 
   - id: tailscale
@@ -325,7 +331,7 @@ parts:
     space: tailscale
     zone: in
     usual: 10
-    what: The way in for me. My dashboards can only be reached from my own devices, through a private network.
+    what: The way in for me. My own devices reach my dashboards through a private network, from wherever I am.
     why: One of these programs looks after the other nine, and each of those is the door to one dashboard.
     read: kubernetes/networking-and-access
 

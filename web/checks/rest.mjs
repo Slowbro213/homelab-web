@@ -112,12 +112,12 @@ export default async function ({ visitor, start, expect, picture }) {
     ...[[320, 640], [360, 740], [390, 844], [820, 1100], [1440, 900], [2560, 1440]].map(([width, height]) => visit("start", async (tab) => {
       // Whoever reads or taps something doesn't want the page to jump away.
       expect(`what moves at ${width}px without anyone doing anything`, await tab.run(async () => {
-        const all = [...document.querySelectorAll("[data-scene]")], where = () => all.map((e) => Math.round(e.getBoundingClientRect().top + scrollY));
+        const all = [...document.querySelectorAll("[data-scene]")], where = () => all.map((e) => e.getBoundingClientRect().top + scrollY);
         const before = where(), moved = {};
         for (const chapter of all) {
           chapter.scrollIntoView();
           for (const until = performance.now() + (chapter.id === "pull" ? 2500 : 450); performance.now() < until; await new Promise((next) => setTimeout(next, 40))) {
-            for (const [i, y] of where().entries()) if (y !== before[i]) { moved[`${all[i].id}, at ${chapter.id}`] = y - before[i]; before[i] = y; }
+            for (const [i, y] of where().entries()) if (Math.abs(y - before[i]) > 0.5) { moved[`${all[i].id}, at ${chapter.id}`] = Math.round((y - before[i]) * 10) / 10; before[i] = y; }
           }
         }
         return moved;

@@ -13,7 +13,7 @@
     {{with .AskedBy}}<div><dt>May be asked by</dt><dd>{{template "names" .}}</dd></div>{{end}}
     <div><dt>Gets outside</dt><dd>{{if eq .Online "internet"}}To the internet{{else if eq .Online "cloudflare"}}Only to Cloudflare{{else}}No{{end}}</dd></div>
   </dl>
-  {{if or .Read .Visit}}<p class="more">{{with .Visit}}<a href="{{.}}">Go there</a>{{end}} {{with .Read}}<a href="{{note .}}">My notes</a>{{end}}</p>{{end}}
+  {{if or .Here.Chapter .Visit .Code .Read}}<p class="more">{{with .Here}}{{if .Chapter}}<a href="#{{.Chapter}}">{{.Says}}</a>{{end}}{{end}} {{with .Visit}}<a href="{{.}}">Go there</a>{{end}} {{with .Code}}<a href="{{.}}">The code</a>{{end}} {{with .Read}}<a href="{{note .}}">My notes</a>{{end}}</p>{{end}}
 </article>
 {{end}}
 {{range .Outside}}

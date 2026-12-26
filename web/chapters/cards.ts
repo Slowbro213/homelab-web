@@ -62,6 +62,8 @@ export function begin(homelab: Homelab, stage: Stage) {
   }
   const close = () => open?.hidePopover();
   addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  // A card also has to go when its link leads to the chapter that's on the screen already.
+  get("cards").addEventListener("click", (e) => { if ((e.target as Element).closest('a[href^="#"]')) close(); });
 
   stage.tapped = (part) => {
     const card = cards.get(part);

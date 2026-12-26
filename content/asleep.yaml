@@ -37,7 +37,7 @@
   space: monitoring
   name: monitoring-grafana
   copies: 1
-  rule: Only I can wake it. Prometheus goes on measuring without it.
+  rule: Nobody can wake it from the internet. Prometheus goes on measuring without it.
 - title: Argo CD's dashboard
   space: argocd
   name: argocd-server

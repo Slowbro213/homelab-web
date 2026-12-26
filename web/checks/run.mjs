@@ -57,6 +57,7 @@ async function check(name) {
   } catch (error) {
     problems.push(error.stack ?? `${error}`);
   }
+  if (!count) problems.push("nothing was looked at");
   await Promise.all(browsers.map((b) => b.close()));
   failed += problems.length;
   console.log(`${problems.length ? "FAILED" : "ok    "} ${name}: ${count} things in ${Math.round((Date.now() - from) / 1000)} s`);

@@ -91,6 +91,13 @@ export class Tab {
     await this.send("browsingContext.navigate", { url, wait });
   }
 
+  /** The texts of all elements that match. This works without JavaScript, too. */
+  async texts(selector) {
+    const { nodes } = await this.send("browsingContext.locateNodes", { locator: { type: "css", value: selector }, serializationOptions: { maxDomDepth: 9 } });
+    const text = ({ value }) => value.nodeValue ?? (value.children ?? []).map(text).join("");
+    return nodes.map(text);
+  }
+
   /** Runs a function in every page from now on, before the page's own scripts. */
   async before(code, ...values) {
     const functionDeclaration = `() => (${code})(...${JSON.stringify(values)})`;

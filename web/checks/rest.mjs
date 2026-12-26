@@ -53,7 +53,7 @@ export default async function ({ visitor, start, expect, picture }) {
       expect("heat has another unit", (await tab.run(read))[1], /°C/);
       expect("curves", await tab.run(() => document.querySelectorAll("#curves path").length >= 2), true);
       await tab.clickOn(".numbers summary");
-      expect("rows in the table", await tab.run(() => document.querySelectorAll("#day-table tr").length > 20), true);
+      expect("rows in the table", await tab.until(() => document.querySelectorAll("#day-table tr").length > 20), true);
       await picture(tab, "day");
     }),
     visit(async (tab) => {

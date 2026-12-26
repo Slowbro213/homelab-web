@@ -1,7 +1,7 @@
 # Going online for the first time
 
 Everything is ready on branches in three repos, and nothing has been pushed. The order below keeps every step harmless
-until the next one: strangers can reach the button from step 3 on, and find the page from step 4 on.
+until the next one: strangers can break the three from step 3 on, and find the page from step 4 on.
 
 Nothing in here has been tried on the real homelab. All of it has run on a copy, see `dev/copy.sh`.
 
@@ -34,7 +34,7 @@ lets lookout list Argo CD's applications and read the metrics, and keeps the lam
 
 The app `glovebox` shows an error until step 3, because its folder isn't there yet.
 
-## 3. Keyhole: the button
+## 3. Keyhole: glove and the three
 
 ```bash
 cd ~/Gitea/keyhole
@@ -45,7 +45,7 @@ git push origin main
 `glove` can't start until the workflow has built the new image and written it down, which takes a few minutes. Keyhole
 itself goes on with the old one until then.
 
-**From here on, the button is public,** also without the page: `keyhole.thanaspapa.com` answers everyone.
+**From here on, strangers can act,** also without the page: `keyhole.thanaspapa.com` answers everyone.
 
 ## 4. The address
 
@@ -70,10 +70,11 @@ curl -sI https://homelab.thanaspapa.com | grep -i cf-cache-status     # twice; t
 
 ## 6. Look at it
 
-- The strip at the top says "Live", and all lamps on the big wall have their place.
-- Press the button in all five positions. "Behind Git's back" should be undone by Argo CD, not by glove. The printout says
+- The line under the drawing says "Live", and every part has its blocks.
+- Press all five buttons under "Now pull one out". The last one should be undone by Argo CD, not by glove. The list below says
   who it was.
-- Show the guards a manifest with only `latest` switched on. That's the one that gets as far as Kyverno.
+- Show the guards a request with only "Take whatever image is the latest". That's the one that gets as far as Kyverno.
+- Measure the way under "Cloudflare". It should name the building that's near you.
 - Wake one of the apps. This couldn't be tried on the copy.
 - `kubectl -n keyhole logs deployment/glove` should have no complaints, except for "no answer" while keyhole was starting.
 
@@ -94,7 +95,7 @@ curl -sI https://homelab.thanaspapa.com | grep -i cf-cache-status     # twice; t
 
 | | |
 |---|---|
-| The button and the guards | `replicas: 0` in `deploy/k8s/glove.yaml` in keyhole's repo. The page says that it's locked, and the rest goes on. |
+| The five buttons and the guards | `replicas: 0` in `deploy/k8s/glove.yaml` in keyhole's repo. The page says that glove isn't there, and the rest goes on. |
 | The page | Take `homelab` out of `tunnel_hostnames` in `external/cloudflare/locals.tf`, and apply that. |
 
 Do it through Git. Argo CD undoes what's only changed in the cluster, which is the point of the fifth experiment.

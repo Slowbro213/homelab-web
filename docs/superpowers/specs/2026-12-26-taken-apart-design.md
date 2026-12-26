@@ -24,7 +24,9 @@ other one. Whoever pulls out a block pulls it out of the real cluster.
 
 Next to that stands the owner's PC, with a cable to each thing that it decides about: NixOS on the laptops, Git for Kubernetes,
 Terraform for Cloudflare and Tailscale. It's the brain, but not the heart: when it's off, all of this goes on. Keyhole knows
-nothing about it, so the page says that this part isn't live. Tailscale is a dark plate with nine dots, one for each dashboard.
+nothing about it, so the page says that this part isn't live. Tailscale is the dark plate below, on which the laptops, the PC and
+the phone stand, because it connects them. A dark cable goes from it up into the cluster, to its ten pods: one that looks after
+them, and one door for each of nine dashboards. Dark is only what's in the private network.
 
 "Only here for you" has keyhole's three programs, this page, and a glass box with the three programs that visitors may break.
 
@@ -32,27 +34,31 @@ nothing about it, so the page says that this part isn't live. Tailscale is a dar
 
 White paper, black ink, sheets of colored acrylic, and Host Grotesk. Lines have three widths. Every color belongs to one layer,
 in the drawing, on buttons and in the list of chapters. Yellow is whatever is there for visitors. Red is only for trouble. Dots
-that move are questions when they're white, and changes when they're black. There's one light look, because it's paper.
+that move are questions when they're white, wishes when they're yellow, and changes when they're black. There's one light look,
+because it's paper.
 
 It's drawn on a canvas with an orthographic view of our own, about 40 KB with everything. A library for 3D would be ten times
 that, and couldn't draw ink lines without tricks.
 
 ## The page
 
-On a phone the drawing takes the upper half and stays there. On a wide screen it takes the right side. The chapters:
+On a phone the drawing takes the upper half and stays there. On a wide screen, and on a phone that's held sideways, it takes the
+right side. The chapters:
 
 1. All of it, and two buttons: take it apart, or break something at once.
 2. The two laptops, closed, and then each one opened, with its last 24 hours.
 3. NixOS, and Kubernetes with its town.
-4. The layers, one at a time. A tap on a block or on a name opens a card about it. Apps that sleep can be woken up.
+4. The layers, one at a time. A tap on a block or on a name opens a card about it, and shows who may talk to it, and to whom it
+   may talk. The card lies on the text and never on the drawing. Apps that sleep can be woken up.
 5. Cloudflare, with the time that the visitor's own request takes, and Tailscale.
-6. The PC, and how a change gets from it into the cluster.
+6. The PC, and how a change gets from it into the cluster. Whoever likes can send one on its way and follow it.
 7. Keyhole: how this page knows all of this, and why strangers may touch it.
 8. Pull one out: the five experiments. The guards: six switches and three gates.
-9. What went wrong so far. All of it again, to look around.
+9. What went wrong so far, with the parts that it was about. All of it again, to look around, and to put it back together.
 
-Without JavaScript there's no drawing, and all of the texts. With reduced motion, nothing flies and nothing turns by itself.
-While the homelab can't be reached, places are empty outlines, and the buttons play recordings that are called that.
+Without JavaScript there's a picture of the drawing and all of the texts, and nothing that couldn't work. With reduced motion,
+nothing flies, no dots travel, and nothing turns by itself. Nothing on the page moves because of somebody else, or while numbers
+come in. While the homelab can't be reached, places are empty outlines, and the buttons play recordings that are called that.
 
 ## Left out on purpose
 

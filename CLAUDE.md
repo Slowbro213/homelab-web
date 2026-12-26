@@ -4,13 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`homelab.thanaspapa.com`: one static page that shows the owner's homelab live, as the control room of a power station. A
-lamp is a pod, a lit line is a network rule, and the red button really breaks something. The page is only half of it. The
-other half is [`keyhole`](https://git.thanaspapa.com/thanas-papa/keyhole), whose three programs tell the page how the
+`homelab.thanaspapa.com`: one static page that shows the owner's homelab live, as a drawing that comes apart while one reads.
+A sheet is a layer, a block is a pod, and visitors can really break the three in the glass box. The page is only half of it.
+The other half is [`keyhole`](https://git.thanaspapa.com/thanas-papa/keyhole), whose three programs tell the page how the
 homelab is (`lookout`), do what visitors wish (`glove`), and stand between both and the visitors (`keyhole`). The rights and
 fences around them are in the homelab repo.
 
-The design is in `docs/superpowers/specs/`, with what was left out on purpose. How it gets online is in the README and in
+The design is in `docs/superpowers/specs/2026-12-26-taken-apart-design.md`, with what was left out on purpose. The document of
+the day before is about an earlier look, and still right about keyhole. How it gets online is in the README and in
 `docs/going-online.md`. **A push to `main` on Gitea puts it online**, so ask before pushing.
 
 ## Commands
@@ -18,33 +19,42 @@ The design is in `docs/superpowers/specs/`, with what was left out on purpose. H
 ```bash
 npm ci --ignore-scripts          # once: only TypeScript and Node's types
 ./build.sh                       # types, all tests without a browser, and dist/
-node --test --test-name-pattern "no stream" web/panel/connection.test.ts
-go test ./internal/pages -run TestTicks
+node --test --test-name-pattern "no stream" web/live/connection.test.ts
+go test ./internal/pages -run TestWide
 
 (cd ../keyhole && go run ./cmd/pretend)          # a made-up homelab, or: pretend degraded|stale|unknown
 go run ./cmd/site serve -keyhole http://localhost:8082 -lamps http://localhost:8083
 
-node web/checks/run.mjs          # nine checks in Firefox, or only: run.mjs press map
+node web/checks/run.mjs          # nine checks in Firefox, or only: run.mjs press drawing
 CHROMIUM=/path node web/checks/run.mjs
+KEYHOLE=../keyhole dev/preview.sh        # what's committed, on localhost:8080, until: preview.sh down
 ```
 
 - After a change to the page, run the browser checks. They aren't part of `build.sh`.
 - After a change that has to do with the cluster, use `dev/copy.sh` (Docker, about 4 GB of memory). It installs what's
   **committed** in this repo, in `$KEYHOLE` and in `$HOMELAB`. Then `dev/fence.sh` tries everything that glove must not be
-  able to do, `dev/guards.mjs` shows the guards all 64 manifests, and `dev/visit.mjs` presses the button in a browser.
-- Never develop or run checks against the real keyhole. `dev/record.mjs` is made for it, but it presses the real button.
+  able to do, `dev/guards.mjs` shows the guards all 64 manifests, and `dev/visit.mjs` breaks the three in a browser.
+- Never develop or run checks against the real keyhole. `dev/record.mjs` is made for it, but it really breaks something.
 
 ## Rules
 
 - **Three of the owner's projects are never named,** in the site, the code, a test or a commit message. They count in the
-  totals and appear as "another project". Lookout does that for its answers. If a part is missing on the map, don't add it
-  without asking.
+  totals and appear as "another project". Lookout does that for its answers. If a part is missing in the drawing, don't add
+  it without asking.
 - **Nothing that isn't checked goes on the page.** Every number and claim in `content/` and `web/pages/` comes from the
   homelab's repo, its notes or a measurement. If you can't find where one comes from, ask.
 - **A reading is never shown as current when it isn't.** `null` means that nobody knows, and isn't 0. After five minutes the
-  lamps go dark (`tooOld` in `connection.ts`). A recording is always called one.
-- Red means trouble, and nothing else is red except for the button.
-- Copy and comments: plain words, short sentences, American spelling, in the owner's voice, honest about limits.
+  blocks are only empty outlines (`tooOld` in `connection.ts`). A recording is always called one.
+- About the owner's PC, phone and private network, the page only says what it says now: no names of devices, no addresses and
+  no specs, because the owner hasn't published them. Keyhole can't see any of it, and the page says so.
+- Copy and comments: plain words, short sentences, American spelling, in the owner's voice, honest about limits. No dashes
+  between parts of a sentence.
+
+## What means what
+
+Round is cachyos and square is tux. Higher is more memory. Each color belongs to one layer. Yellow is there for visitors, dark
+is only in the private network, and red is trouble and nothing else. White dots are questions, yellow ones wishes, black ones
+changes. That's the same in the drawing and in the text, so don't use one of them for something else.
 
 ## How it's put together
 
@@ -53,16 +63,20 @@ CHROMIUM=/path node web/checks/run.mjs
   the list in `protocol/parts.txt`.
 - `protocol/` is a copy from keyhole's repo. After a change there, copy it again. Both sides have to agree on `v`.
 - `content/routes.json` is made by `cmd/routes` from the cluster's network rules. Don't edit it.
-- **One instrument, one name:** `web/pages/x.html`, `web/look/x.css` and `web/panel/x.ts` belong together. `main.ts` hands
-  every piece of news from `connection.ts` to each of them.
-- What works without a browser is in files that don't import `dom.ts`, because that one needs a window. Those have tests.
+- **`web/live/`** is what keyhole says and what follows from it. `homelab.ts` has all of it for the others. **`web/model/`** is
+  the drawing: `scenes.ts` says where everything is in each scene, and the rest draws it. **`web/chapters/`** is what has to do
+  with the page. `stage.ts` has the canvas, and knows which chapter is on the screen by its `data-scene`.
+- A chapter is `web/pages/x.html`, `web/look/x.css` and `web/chapters/x.ts`, and the last one exports `begin(homelab, stage)`.
+- What can be worked out without a browser doesn't import `dom.ts`, and has tests.
+- The stage only draws when something has changed. Whoever changes something calls `stage.wake()`.
+- "Wide" is one media query, for screens and for phones held sideways. It's in `dom.ts` and in the CSS, and a test compares
+  them.
 - Node drops the types itself, so only syntax that it can drop is allowed (`erasableSyntaxOnly`), and imports end in `.ts`.
 - The security policy in `web/_headers` forbids inline scripts and `style` attributes. Setting a style from a script is fine.
   A new address to fetch from has to be added to `connect-src`.
-- Everything lies on tiles of 24 pixels (`--t`), because the map's router draws its lines on them. Don't break that grid in
-  `map.css`.
 - What needs JavaScript has the class `live` and is hidden without it.
-- `web/panel/recordings.json` is what the button plays while the homelab doesn't answer. It's written by `dev/record.mjs` and
+- Whoever reads something doesn't want it to jump: what comes in later has its room from the beginning. `rest.mjs` checks that.
+- `web/live/recordings.json` is what the buttons play while the homelab doesn't answer. It's written by `dev/record.mjs` and
   not by hand. It's part of the script, because the page can come from Cloudflare's cache when nothing else can be loaded.
 
 ## In the checks
@@ -70,3 +84,5 @@ CHROMIUM=/path node web/checks/run.mjs
 - Every check starts homelabs and browsers of its own, on ports from 20000 on, so they can run at the same time.
 - Firefox only gives clicks to one window of each browser. A check that clicks needs `visitor()`, not `open()`.
 - Keyhole limits visitors by address. A check that asks a lot pretends to be several with `CF-Connecting-IP`.
+- To wait for something, use `tab.until()`, which waits in the page. Node 22 can only send Firefox 4096 messages in all.
+- `still()` waits until the drawing doesn't move. Where questions travel, it always moves: start, cloudflare, pull and all.

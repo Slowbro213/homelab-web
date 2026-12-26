@@ -43,7 +43,7 @@ export function begin(_: Homelab, stage: Stage) {
     key.setAttribute("aria-disabled", "true");
     say(took, "Asking.");
     const trip = await measure(), split = trip.near !== null && trip.all !== null && trip.near < trip.all;
-    ruler.toggleAttribute("data-empty", !split);
+    ruler.hidden = !split;
     for (const [part, time] of [[toCloud!, split ? trip.near! : 1], [toHome!, split ? trip.all! - trip.near! : 1]] as const) {
       part.style.setProperty("--long", time.toFixed(1));
       say(part, split ? ms(time) : "");

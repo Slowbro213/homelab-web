@@ -31,9 +31,13 @@ export function begin(homelab: Homelab, stage: Stage) {
     stage.point(i < 0 ? null : [steps[i]!.dataset.at!]);
   };
   const go = async () => {
-    const mine = ++turn, stop = (i: number) => stage.model.highest(steps[i]!.dataset.at!, steps[i]!.dataset.pod)?.key ?? "";
+    const mine = ++turn, stop = (i: number) => stage.pod(steps[i]!.dataset.at!, steps[i]!.dataset.pod);
+    let follow = true;
+    // Whoever scrolls by themselves wants to look at something else.
+    for (const event of ["wheel", "touchmove"] as const) addEventListener(event, () => { follow = false; }, { once: true, passive: true });
     for (const i of steps.keys()) {
       at(i);
+      if (follow) steps[i]!.scrollIntoView({ block: "nearest" });
       if (!calm.matches) stage.send({ path: i ? [stop(i - 1), stop(i)] : [...stage.model.cable("git").slice(0, 2), stop(0)], lasts: 800, kind: "change" });
       await new Promise((done) => setTimeout(done, each));
       if (mine !== turn) return;
@@ -50,9 +54,14 @@ export function begin(homelab: Homelab, stage: Stage) {
 
   // ---- what Argo CD did lately ----
   const list = get("changes");
-  let shown = "";
+  let shown = "", last = Infinity;
   homelab.hear((news) => {
-    const changes = news.panel && !isOld(news, Date.now()) ? news.panel.facts.changes.slice(0, 5) : [];
+    const changes = news.panel && !isOld(news, Date.now()) ? news.panel.facts.changes.slice(0, 5) : [], newest = changes[0]?.at;
+    if (newest) {
+      // That's me, right now.
+      if (newest > last) stage.send({ path: [...stage.model.cable("git"), stage.pod("argocd", "argocd-application-controller")], lasts: 1400, kind: "change" });
+      last = newest;
+    }
     const lines = changes.map((c) => ({ app: c.app, ago: ago(news.panel!.now * 1000, c.at * 1000), link: address(c) })), now = JSON.stringify(lines);
     if (now === shown) return;
     shown = now;

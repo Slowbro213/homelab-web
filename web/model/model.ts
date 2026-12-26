@@ -10,13 +10,16 @@ import { scenes, type Level, type LineName, type Scene } from "./scenes.ts";
 import { blocks, film, moving, plain, system, type Crew, type Growth, type Sheet, type Spot } from "./sheets.ts";
 import { between, limit, type Place, type Point } from "./space.ts";
 
-/** Something on its way: a question from a visitor, or a change of mine. */
-export type Dot = { path: string[]; from: number; lasts: number; kind: "question" | "change"; back: boolean; lost?: boolean };
+/** Something on its way: a question from a visitor, something that a visitor wishes for, or a change of mine. */
+export type Dot = { path: string[]; from: number; lasts: number; kind: keyof typeof dots; back: boolean; lost?: boolean };
+/** Two parts, of which the first may talk to the second. */
+export type Rule = { from: string; to: string };
 export type Label = { at: string; text: string; strong?: boolean };
 
 const nothing: Level = { z: 0, see: 0, sorted: 0 };
 /** So much at the bottom of the canvas belongs to the line about how the homelab is. */
 const foot = 34;
+const dots = { question: [4.6, paper], wish: [5.6, ""], change: [5, ink] } as const;
 
 export class Model {
   pen: Pen;
@@ -31,8 +34,9 @@ export class Model {
   layers: Sheet[] = [];
   machines: Partial<Record<Home, Machine>> = {};
   grown = new Map<string, Growth>();
-  /** The part that somebody has chosen, and the only ones that matter right now. */
+  /** The part that somebody has chosen, with the rules about it, and the only ones that matter right now. */
   chosen = "";
+  rules: Rule[] = [];
   focus: Set<string> | null = null;
   dots: Dot[] = [];
   labels: Label[] = [];
@@ -61,15 +65,15 @@ export class Model {
 
   level(id: string): Level { return this.now.at[id] ?? nothing; }
   color(id: string): string { return this.colors[id] ?? "#9aa0aa"; }
-  #faded = (part: string) => this.focus ? !this.focus.has(part) : this.chosen !== "" && this.chosen !== part;
+  #faded = (part: string) => this.chosen === "" ? this.focus !== null && !this.focus.has(part)
+    : this.chosen !== part && !this.rules.some((r) => r.from === part || r.to === part);
 
   /** Where something is in space, if it can be seen. */
   place(key: string): Place | null { return this.#places.get(key) ?? null; }
   spot(key: string): Point | null { const place = this.place(key); return place && this.pen.eye.at(...place); }
   /** The highest block of a part. */
-  highest(part: string, like = ""): Block | null {
-    return this.layers.flatMap((l) => l.blocks).filter((b) => b.part === part && b.there && b.key.startsWith(like)).toSorted((a, b) => b.own.h - a.own.h)[0] ?? null;
-  }
+  highest(part: string, like = ""): Block | null { return this.#blocks(part).find((b) => b.there && b.key.startsWith(like)) ?? null; }
+  #blocks(part: string): Block[] { return this.layers.flatMap((l) => l.blocks).filter((b) => b.part === part).toSorted((a, b) => b.own.h - a.own.h); }
 
   draw(time: number) {
     const { pen, now, cut } = this, { eye } = pen;
@@ -100,7 +104,9 @@ export class Model {
         this.#seen("kubernetes", (z) => {
           plain(pen, { name: "Kubernetes", color: this.color("kubernetes") }, z);
           const town = order.filter((o) => o.level.sorted < 0.004).flatMap(({ layer }) => this.#crew(layer, 0, 1));
-          if (town.length && now.town > 0.01) blocks(pen, { blocks: town.map((b) => ({ ...b, h: b.h * now.town, see: b.see * limit(now.town * 2) })), z: z + sheet.thick }, this.grown, this.#faded, ground.see > 0.6 ? this.spots : null);
+          if (!town.length || now.town < 0.01) return;
+          this.#settle(town, z + sheet.thick, now.town);
+          blocks(pen, { blocks: town.map((b) => ({ ...b, h: b.h * now.town, see: b.see * limit(now.town * 2) })), z: z + sheet.thick }, this.grown, this.#faded, ground.see > 0.6 ? this.spots : null);
         });
       } },
       ...order.filter((o) => o.level.sorted >= 0.004).map(({ layer, level }) => ({ z: level.z, draw: () => this.#layer(layer, level, ground.see * now.town) })),
@@ -132,11 +138,16 @@ export class Model {
     return layer.blocks.map((block) => ({ block, ...moving(block, sorted), see, color: this.color(layer.id) }));
   }
 
+  /** Remembers where the tops of some blocks are. */
+  #settle(crew: Crew["blocks"], z: number, high = 1) {
+    for (const { block, x, y, h } of crew) this.#places.set(block.key, [x, y, z + h * high * (this.grown.get(block.key)?.size ?? 1)]);
+  }
+
   #layer(layer: Sheet, { z, see, sorted }: Level, below: number) {
-    const { pen } = this, high = z + sheet.thick, boxed = layer.id === "you";
+    const { pen } = this, high = z + sheet.thick, boxed = layer.id === "you", above = this.level("in").z - high, room = above < 0 ? glovebox.box.h : above;
     pen.see = see;
     if (see > 0.01) plain(pen, { name: layer.name, color: this.color(layer.id) }, z);
-    if (boxed && see > 0.01) { pen.see = see; glovebox.glass(pen, high, this.color("you"), false); }
+    if (boxed && see > 0.01) { pen.see = see; glovebox.glass(pen, high, room, this.color("you"), false); }
     // On the way out of the town, the blocks can already be seen when their sheet can't.
     const own = below + (see - below) * limit(sorted * 1.4), crew = this.#crew(layer, sorted, 1), inside = crew.filter((c) => c.block.part === "tailscale" && c.block.there);
     if (inside.length && see > 0.01) { pen.see = see * limit(sorted * 3 - 2) * (this.#faded("tailscale") ? 0.3 : 1); film(pen, inside, high, outside.tail.color); }
@@ -145,13 +156,13 @@ export class Model {
       // Whatever matters can be seen well, even on a sheet that can't.
       if (this.focus && own > 0.1) for (const c of crew) if (this.focus.has(c.block.part)) c.see = Math.min(1, own * 3.4) / own;
       blocks(pen, { blocks: crew, z: high }, this.grown, this.#faded, this.spots);
-      for (const { block, x, y, h } of crew) if (block.there) this.#places.set(block.key, [x, y, high + h * (this.grown.get(block.key)?.size ?? 1)]);
+      this.#settle(crew, high);
     }
     if (boxed && see > 0.01) {
       pen.see = see * limit(sorted * 3 - 2);
       glovebox.names(pen, crew.map((c) => ({ ...c, see: this.#faded(c.block.part) ? 0.3 : 1 })), high, (key) => (layer.blocks.find((b) => b.key === key)?.own.h ?? 0) * (this.grown.get(key)?.size ?? 1));
       pen.see = see;
-      glovebox.glass(pen, high, this.color("you"), true);
+      glovebox.glass(pen, high, room, this.color("you"), true);
     }
     pen.see = 1;
   }
@@ -215,8 +226,23 @@ export class Model {
     };
     this.#cables();
     this.#programs(thin);
+    this.#strings();
     this.#people();
     this.#dots(time);
+  }
+
+  /** Who may talk to the chosen part, and to whom it may talk. Each string is plugged into the one that gets asked. */
+  #strings() {
+    const { pen } = this, { eye } = pen, end = (part: string): Place | null => {
+      const all = this.#blocks(part), it = all.find((b) => b.there) ?? all[0];
+      return it ? this.place(it.key) : null;
+    };
+    const strings = this.rules.map(({ from, to }) => [end(from), end(to)]).filter((s): s is [Place, Place] => s[0] !== null && s[1] !== null).map(([a, b]) => {
+      const up = 2 + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * 0.16;
+      return [eye.at(...a), eye.at((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 + up * 2), eye.at(...b)] as const;
+    });
+    for (const [width, color] of [[4.2, "rgba(255,255,255,.75)"], [1.5, ink]] as const) for (const string of strings) pen.arc(string, width, color);
+    for (const [, , to] of strings) pen.dot(to, 3.2);
   }
 
   /** What keyhole's programs have to do with each other, and with everything else. */
@@ -230,7 +256,10 @@ export class Model {
     }
     thin("look", [lookout, keyhole], { width: 1.6 });
     thin("act", [keyhole, glove], { width: 1.6 });
-    if (glove) thin("act", [glove, [Math.sign(glove[0]) * glovebox.box.w / 2, glove[1], glove[2]]], { width: 1.6 });
+    if (!glove) return;
+    const edge: Place = [Math.sign(glove[0]) * glovebox.box.w / 2, glove[1], glove[2]];
+    this.#places.set("box", edge);
+    thin("act", [glove, edge], { width: 1.6 });
   }
 
   /** The visitor is above whatever they can reach: the cloud if it's there, or else the tunnel, or keyhole itself. */
@@ -251,13 +280,13 @@ export class Model {
   }
 
   #dots(time: number) {
-    const { pen } = this;
+    const { pen } = this, you = this.now.lines.you ?? 0;
     this.dots = this.dots.filter((d) => time - d.from < d.lasts * 1.35);
     for (const { path, from, lasts, kind, back, lost } of this.dots) {
       const stops = path.map((key) => this.spot(key)).filter((p) => p !== null);
       if (stops.length < 2 || time < from) continue;
       const way = back && !lost ? [...stops, ...stops.slice(0, -1).reverse()] : stops, t = (time - from) / lasts, here = along(way, t), late = limit((t - 1) / 0.35);
-      pen.see = 1 - late;
+      pen.see = (1 - late) * (kind === "change" ? 1 : you);
       if (t < 1) {
         for (let i = 0; i < 6; i++) pen.line([along(way, Math.max(0, t - 0.024 * (i + 1))), along(way, Math.max(0, t - 0.024 * i))], 2.8 - i * 0.42);
       }
@@ -265,7 +294,7 @@ export class Model {
         const [x, y] = here;
         pen.line([[x - 6, y - 6], [x + 6, y + 6]], 3, trouble);
         pen.line([[x + 6, y - 6], [x - 6, y + 6]], 3, trouble);
-      } else if (t < 1) pen.dot(here, kind === "question" ? 4.6 : 5, kind === "question" ? paper : ink, ink, 2.2);
+      } else if (t < 1) { const [r, color] = dots[kind]; pen.dot(here, r, color || this.color("you"), ink, 2.2); }
     }
     pen.see = 1;
   }

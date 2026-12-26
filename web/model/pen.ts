@@ -210,6 +210,17 @@ export class Pen {
     return points;
   }
 
+  /** A string between two points, which a third one pulls to its side. */
+  arc([from, by, to]: readonly [Point, Point, Point], width = 1.4, color = ink) {
+    const { c } = this;
+    c.beginPath();
+    c.moveTo(...from);
+    c.quadraticCurveTo(...by, ...to);
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.stroke();
+  }
+
   dot([x, y]: Point, r: number, fill: string = ink, stroke: string | null = null, width = 2) {
     const { c } = this;
     c.beginPath();

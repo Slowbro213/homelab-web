@@ -43,6 +43,8 @@
 @media (min-width: 900px) {
   .stage { --high: 100vh; top: 0; grid-area: 1 / 2 / 3 / 3; height: 100vh; }
   .stage::after { content: none; }
+  /* A sheet that's bigger than the drawing doesn't end like cut off next to the text. */
+  #model { mask-image: linear-gradient(90deg, transparent, #000 44px); }
   .status { bottom: 26px; left: 0; font-size: 15px; }
   .contents-key { right: 24px; bottom: 16px; }
   .contents { inset: auto 24px 24px auto; }

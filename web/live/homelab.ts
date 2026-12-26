@@ -2,7 +2,7 @@
 import { Connection, type News } from "./connection.ts";
 import { play, stop, type Played } from "./player.ts";
 import { boxed } from "./pods.ts";
-import { read, type Day, type Experiment, type Lamp, type Verdict } from "./protocol.ts";
+import { read, type Day, type Experiment, type Lamp, type Panel, type Verdict } from "./protocol.ts";
 import { Runs, type Follower } from "./runs.ts";
 import { Tape } from "./tape.ts";
 import { path } from "./verdict.ts";
@@ -27,6 +27,7 @@ export class Homelab {
   #visible = false;
   #missed = 0;
   #day: { day: Day; asked: number } | null = null;
+  #boxed: { panel: Panel | null; lamps: Lamp[] | null } = { panel: null, lamps: null };
 
   constructor(address: string) {
     this.#address = address;
@@ -43,7 +44,9 @@ export class Homelab {
   /** What's in the glass box. Without a line of their own, visitors see what the last look around has found. */
   get lamps(): Lamp[] | null {
     const { box, crowded, there, panel } = this.news;
-    return box?.lamps ?? (there && crowded ? boxed(panel) : null);
+    if (box || !there || !crowded) return box?.lamps ?? null;
+    if (this.#boxed.panel !== panel) this.#boxed = { panel, lamps: boxed(panel) };
+    return this.#boxed.lamps;
   }
 
   hear(what: (news: News) => void) { this.#hearers.push(what); what(this.news); }

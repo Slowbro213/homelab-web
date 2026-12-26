@@ -17,6 +17,7 @@ export type Scene = {
 /** From where the whole stack is looked at, and from where a single sheet is, so that it fills more of the screen. */
 const far = { yaw: -0.62, pitch: 0.55 }, near = { yaw: -0.8, pitch: 0.62 };
 export const layers = ["keep", "watch", "run", "visit", "you", "in"] as const;
+export const isLayer = (id: string) => (layers as readonly string[]).includes(id);
 
 type Short = { look: Place; wide: number; high: number; yaw: number; pitch: number; open?: Partial<Scene["open"]>; before?: number; town?: number; gates?: number; lines?: Scene["lines"]; at: Record<string, [z: number, see?: number, sorted?: number]> };
 const scene = ({ look, wide, high, yaw, pitch, at, open, lines = {}, before = 0, town = 1, gates = 0 }: Short): Scene => ({
@@ -55,7 +56,7 @@ export const scenes: Record<string, Scene> = {
   brain: scene({ yaw: far.yaw, pitch: 0.6, look: [13.8, 9.8, 28], wide: 124, high: 104, town: 0, at: { ...both, nixos: [10], run: [37], cloud: [67], tailnet: [0], phone: [0], pc: [0] }, lines: { nixos: 1, git: 1, terraform: 1 } }),
   change: scene({ ...far, look: [12, 8.9, 31.7], wide: 117, high: 100, at: { keep: [2], watch: [16], run: [30], visit: [44], you: [58], pc: [0] }, lines: { git: 1 } }),
   you: scene({ look: [-19, 0, 31], wide: 58, high: 74, yaw: -0.74, pitch: 0.6, at: { kubernetes: [6, 0.8], you: [38] }, lines: { you: 1, look: 1, act: 1 } }),
-  pull: scene({ look: [-2, 0, 43], wide: 60, high: 76, yaw: -0.68, pitch: 0.58, at: { kubernetes: [6, 0.16], you: [30], in: [62, 0.3] }, lines: { you: 1 } }),
+  pull: scene({ look: [-5.5, 0, 43], wide: 65, high: 78, yaw: -0.68, pitch: 0.58, at: { kubernetes: [6, 0.16], you: [30], in: [62, 0.3] }, lines: { you: 1 } }),
   guards: scene({ look: [0, 0, 15], wide: 74, high: 78, yaw: -1.02, pitch: 0.52, town: 0, gates: 1, at: { kubernetes: [4] } }),
   log: scene({ ...far, look: [0, 0, 51], wide: 90, high: 128, at: { ...both, ...stack } }),
   all: whole,
@@ -91,7 +92,7 @@ export function blend(a: Scene, b: Scene, t: number): Scene {
 /** Where something is that a scene doesn't mention. */
 function gone(scene: Scene, other: Level, id: string): Level {
   const ground = scene.at.kubernetes;
-  if (ground && (layers as readonly string[]).includes(id)) return { z: ground.z, see: 0, sorted: 0 };
+  if (ground && isLayer(id)) return { z: ground.z, see: 0, sorted: 0 };
   return { z: other.z, see: 0, sorted: other.sorted };
 }
 

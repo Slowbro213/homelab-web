@@ -50,15 +50,15 @@ export class Seats {
 }
 
 /** Keyhole's programs and this page have places of their own next to the box, on whichever laptop they run. */
-const places: Record<string, { x: number; y: number; w: number; h: number; name: string }> = {
+const places: Record<string, { x: number; right?: number; y: number; w: number; h: number; name: string }> = {
   keyhole: { x: 35.8, y: 5.4, w: 8.4, h: 5.6, name: "keyhole" },
   lookout: { x: 36.2, y: -8.2, w: 5, h: 3.4, name: "lookout" },
   glove: { x: 23.6, y: 5.6, w: 5, h: 3.4, name: "glove" },
-  "homelab-web": { x: 24.4, y: -8.2, w: 5, h: 1.6, name: "this page" },
+  "homelab-web": { x: 24.4, right: 29, y: -8.2, w: 5, h: 1.6, name: "this page" }, // on the right, a lamp would hide its name
 };
 export function place(program: string, home: Home): { x: number; y: number; w: number; h: number; name: string } | null {
   const it = places[program];
-  return it ? { ...it, x: home === "cachyos" ? -it.x : it.x } : null;
+  return it ? { ...it, x: home === "cachyos" ? -it.x : it.right ?? it.x } : null;
 }
 
 /** Where some parts want to be on other sheets, so that lines to them are short. */
@@ -122,9 +122,9 @@ export function hole(pen: Pen, at: Place, size: number, color = ink) {
 
 const foot = rounded(box.w, box.d, 0.01, 1);
 
-/** The two walls behind the lamps, or the two in front of them. */
-export function glass(pen: Pen, z: number, color: string, front: boolean) {
-  const { eye } = pen, { w, d, y, h } = box, j = (eye.cos > 0 ? 1 : -1) * (front ? 1 : -1), i = (eye.sin > 0 ? 1 : -1) * (front ? 1 : -1);
+/** The two walls behind the lamps, or the two in front of them. They're only as high as there's room for. */
+export function glass(pen: Pen, z: number, room: number, color: string, front: boolean) {
+  const { eye } = pen, { w, d, y } = box, h = Math.min(box.h, room), j = (eye.cos > 0 ? 1 : -1) * (front ? 1 : -1), i = (eye.sin > 0 ? 1 : -1) * (front ? 1 : -1);
   const pane = mix(color, paper, 0.25, front ? 0.16 : 0.34), a = w / 2, b = d / 2;
   if (!front) {
     pen.shape(foot.map(([px, py]): Place => [px, y + py, z]), lighter(color, 0.62, 0.7), ink, 0.9);

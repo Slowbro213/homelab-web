@@ -23,7 +23,7 @@
 .card dl { margin-top: 14px; }
 .card dl div { margin-top: 6px; }
 .card dt { display: inline; font-weight: 600; }
-.card dt::after { content: ":"; }
+.card dt::after { content: ": "; }
 .card dd { display: inline; }
 .card dd button { padding: 3px 0; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .18em; }
 .card details { margin-top: 8px; }

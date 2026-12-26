@@ -13,6 +13,9 @@
 .path li::before { content: ""; position: absolute; top: 14px; left: 12px; width: 11px; height: 11px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); }
 .path li:not(:last-child)::after { content: ""; position: absolute; top: 28px; bottom: -11px; left: 17px; width: 1.5px; background: var(--ink); }
 .path b { font-weight: 600; }
+/* On a phone, the drawing covers the upper half. */
+.path li { scroll-margin: 56svh 0 24px; }
+@media (min-width: 900px) { .path li { scroll-margin: 40px 0; } }
 .path li[data-now] { background: color-mix(in srgb, var(--run) 15%, white); }
 .path li[data-now]::before { background: var(--ink); }
 

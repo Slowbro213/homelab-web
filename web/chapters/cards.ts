@@ -3,11 +3,12 @@ import { isOld } from "../live/connection.ts";
 import type { Homelab } from "../live/homelab.ts";
 import { rows, size, span, where } from "../live/pods.ts";
 import { many } from "../live/words.ts";
-import { all, get, make, say } from "./dom.ts";
+import { all, get, make, say, words } from "./dom.ts";
 import type { Stage } from "./stage.ts";
 
 export function begin(homelab: Homelab, stage: Stage) {
   const cards = new Map(all(".card").map((c) => [c.dataset.part!, c])), chips = all<HTMLButtonElement>(".chips button"), drawing = get("stage");
+  const rules = [...cards].flatMap(([from, { dataset }]) => words(dataset.asks).map((to) => ({ from, to })));
   let open: HTMLElement | null = null;
 
   const tell = () => {
@@ -35,7 +36,7 @@ export function begin(homelab: Homelab, stage: Stage) {
       card.toggleAttribute("data-above", drawing.getBoundingClientRect().top > innerHeight * 0.2);
       card.scrollTop = 0;
       tell();
-      stage.choose(id, card.dataset.title);
+      stage.choose(id, card.dataset.title, rules.filter((r) => r.from === id || r.to === id));
       for (const chip of chips) chip.setAttribute("aria-expanded", `${chip.dataset.part === id}`);
     });
     card.addEventListener("toggle", (e) => {

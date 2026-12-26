@@ -49,6 +49,7 @@ export function begin(homelab: Homelab, stage: Stage) {
       sending = true;
       said = { title: "", text: plans[what], until: Date.now() + 15_000 };
       tell();
+      if (homelab.news.there) stage.send({ path: stage.way(stage.pod("keyhole", "keyhole")), lasts: 800, kind: "wish" });
       const no = await homelab.press(what);
       sending = false;
       said = no ? { title: "Not now.", text: no, until: Date.now() + 6000 } : null;
@@ -66,8 +67,19 @@ export function begin(homelab: Homelab, stage: Stage) {
     list.replaceChildren(...story(run, presser(run.id)).map(({ ms, who, text }) => make("li", "", make("time", "", `${(ms / 1000).toFixed(1)} s`), make("p", "", make("b", "", who), ` ${text}`))));
   };
   homelab.follow({
-    begin: (now) => { said = null; run = now; write(); },
-    step: (_, now) => { run = now; write(); },
+    begin: (now) => {
+      said = null;
+      run = now;
+      write();
+      stage.send({ path: [stage.pod("keyhole", "keyhole"), stage.pod("keyhole", "glove")], lasts: 300, kind: "wish" });
+    },
+    step: (step, now) => {
+      run = now;
+      write();
+      // Whatever glove does itself can be seen. The rest is done by Kubernetes.
+      const mine = step.what === "deleted" ? now.what === "one" || now.what === "all" : step.what === "changed" || step.what === "helped" || step.what === "reverted" && now.what === "bad";
+      if (mine) stage.send({ path: [stage.pod("keyhole", "glove"), "box", ...step.lamp ? [step.lamp] : []], from: performance.now() + 250, lasts: 450, kind: "wish" });
+    },
     end: (now, count) => { run = now; write(); said = { ...report(now, count, !!homelab.news.recording), until: Infinity }; tell(); },
   });
 
